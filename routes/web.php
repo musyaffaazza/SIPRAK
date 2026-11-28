@@ -11,6 +11,7 @@ use App\Http\Controllers\Kaprog\PersetujuanPklController;
 use App\Http\Controllers\Kaprog\PenempatanIndustriController;
 use App\Http\Controllers\Kaprog\LaporanPklController;
 use App\Http\Controllers\WaliKelas\MuridController as WaliKelasMuridController;
+use App\Http\Controllers\Siswa\SiswaController as StudentController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn() => redirect()->route('login'));
@@ -40,6 +41,9 @@ Route::post('/login', function (\Illuminate\Http\Request $request) {
         $request->session()->regenerate();
 
         $user = \Illuminate\Support\Facades\Auth::user();
+        if ($user->siswa) {
+            return redirect()->route('siswa.dashboard');
+        }
         $guru = \App\Models\Guru::where('user_id', $user->id)->first();
 
         $isWaliKelas = str_contains(strtolower($user->username), 'walikelas')
@@ -293,6 +297,21 @@ Route::prefix('wali-kelas')->name('wali-kelas.')->middleware(['auth', 'role.only
     Route::get('/absensi/{siswa_id?}', [WaliKelasMuridController::class, 'absensi'])->name('absensi.index');
     Route::post('/absensi/{siswa_id}/supervisi', [WaliKelasMuridController::class, 'simpanSupervisi'])->name('absensi.supervisi');
     Route::get('/absensi/{siswa_id}/pdf', [WaliKelasMuridController::class, 'unduhAbsensiPdf'])->name('absensi.pdf');
+});
+
+Route::prefix('siswa')->name('siswa.')->middleware('auth')->group(function () {
+    Route::get('/', [StudentController::class, 'dashboard'])->name('dashboard');
+    Route::get('/ajukan-pkl', [StudentController::class, 'ajukanPkl'])->name('ajukan-pkl');
+    Route::post('/ajukan-pkl', [StudentController::class, 'simpanPengajuan'])->name('ajukan-pkl.store');
+    Route::get('/jurnal', [StudentController::class, 'jurnal'])->name('jurnal');
+        Route::get('/jurnal/tulis', [StudentController::class, 'tulisJurnal'])->name('jurnal.tulis');
+        Route::post('/jurnal', [StudentController::class, 'simpanJurnal'])->name('jurnal.store');
+    Route::get('/absensi', [StudentController::class, 'absensi'])->name('absensi');
+        Route::post('/absensi/hadir', [StudentController::class, 'simpanHadir'])->name('absensi.hadir');
+        Route::post('/absensi/izin', [StudentController::class, 'simpanIzin'])->name('absensi.izin');
+Route::post('/absensi/sakit', [StudentController::class, 'simpanSakit'])->name('absensi.sakit');
+        Route::post('/absensi/izin', [StudentController::class, 'simpanIzin'])->name('absensi.izin');
+    Route::get('/nilai', [StudentController::class, 'nilai'])->name('nilai');
 });
 
 

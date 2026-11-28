@@ -15,6 +15,7 @@ class DatabaseSeeder extends Seeder
             GuruSeeder::class,
             RombelSeeder::class,
             SiswaSeeder::class,
+            DemoSiswaSeeder::class,
         ]);
 
         if (!DB::table('users')->where('username', 'admin')->exists()) {
