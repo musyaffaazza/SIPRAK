@@ -24,6 +24,9 @@ class EnsureRole
                 || str_contains($username, 'wali')
                 || ($guru && $guru->rombelWali()->exists())
                 || in_array('Wali Kelas', $roles, true),
+            'pembimbing' => str_contains($username, 'pembimbing')
+                || in_array('Pembimbing PKL', $roles, true)
+                || in_array('Pembimbing', $roles, true),
             default => false,
         };
 

@@ -12,7 +12,7 @@ class GuruRplSeeder extends Seeder
     {
         DB::statement('SET FOREIGN_KEY_CHECKS=0;');
 
-        $keepNips = ['198801012026011001', '198901022026011002'];
+        $keepNips = ['198801012026011001', '198901022026011002', '197804122005011008'];
         $keepIds = DB::table('guru')->whereIn('nip', $keepNips)->pluck('id')->all();
 
         DB::table('jurusan')->whereNotNull('kaprog_guru_id')->update(['kaprog_guru_id' => null]);
@@ -57,6 +57,12 @@ class GuruRplSeeder extends Seeder
                 'nip' => '198901022026011002',
                 'nama' => 'Doni Setiawan, S.Kom.',
             ],
+            [
+                'username' => 'pembimbing.bambang',
+                'email' => 'bambang.wijaya@smkn1gunungputri.sch.id',
+                'nip' => '197804122005011008',
+                'nama' => 'Drs. Bambang Wijaya, M.Pd.',
+            ],
         ];
 
         foreach ($guruRpl as $data) {
@@ -88,9 +94,9 @@ class GuruRplSeeder extends Seeder
                     'pendidikan' => 'S1 Ilmu Komputer',
                     'email' => $data['email'],
                     'status_akun' => 'aktif',
-                    'roles_list' => json_encode(['Guru Kejuruan RPL']),
-                    'kelas_diampu' => 'Rekayasa Perangkat Lunak',
-                    'keterangan_diampu' => 'Guru produktif RPL',
+                    'roles_list' => json_encode($data['username'] === 'pembimbing.bambang' ? ['Pembimbing PKL'] : ['Guru Kejuruan RPL']),
+                    'kelas_diampu' => $data['username'] === 'pembimbing.bambang' ? 'Pembimbing PKL Industri' : 'Rekayasa Perangkat Lunak',
+                    'keterangan_diampu' => $data['username'] === 'pembimbing.bambang' ? 'Guru Pembimbing PKL DUDI' : 'Guru produktif RPL',
                     'jurusan_id' => $rpl->id,
                     'updated_at' => now(),
                 ]

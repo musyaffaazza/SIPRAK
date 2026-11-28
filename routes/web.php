@@ -12,6 +12,7 @@ use App\Http\Controllers\Kaprog\PenempatanIndustriController;
 use App\Http\Controllers\Kaprog\LaporanPklController;
 use App\Http\Controllers\WaliKelas\MuridController as WaliKelasMuridController;
 use App\Http\Controllers\Siswa\SiswaController as StudentController;
+use App\Http\Controllers\Pembimbing\DashboardController as PembimbingDashboardController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn() => redirect()->route('login'));
@@ -37,7 +38,8 @@ Route::post('/login', function (\Illuminate\Http\Request $request) {
         })->with('user')->first()?->user;
     }
 
-    if ($account && \Illuminate\Support\Facades\Auth::attempt(['username' => $account->username, 'password' => $password], $request->boolean('remember'))) {
+    if ($account && \Illuminate\Support\Facades\Hash::check($password, $account->password_hash)) {
+        \Illuminate\Support\Facades\Auth::login($account, $request->boolean('remember'));
         $request->session()->regenerate();
 
         $user = \Illuminate\Support\Facades\Auth::user();
@@ -59,6 +61,10 @@ Route::post('/login', function (\Illuminate\Http\Request $request) {
 
         if ($isKaprog) {
             return redirect()->route('kaprog.murid-pkl.index');
+        }
+
+        if ($guru && (in_array('Pembimbing PKL', (array) $guru->roles_list) || in_array('Pembimbing', (array) $guru->roles_list))) {
+            return redirect()->route('pembimbing.murid.index');
         }
 
         // Akun administrator (akun 'admin' bawaan, atau akun non-guru) tetap
@@ -220,6 +226,14 @@ Route::prefix('admin')->name('admin.')->middleware('admin.only')->group(function
 
     // Dapodik Sync
     Route::post('/dapodik/sync', fn() => redirect()->back()->with('success', 'Sinkronisasi data berhasil!'))->name('dapodik.sync');
+});
+
+Route::prefix('pembimbing')->name('pembimbing.')->middleware(['auth', 'role.only:pembimbing'])->group(function () {
+    Route::get('/', fn () => redirect()->route('pembimbing.murid.index'));
+    Route::get('/daftar-murid', [PembimbingDashboardController::class, 'index'])->name('murid.index');
+    Route::get('/jurnal', [PembimbingDashboardController::class, 'jurnal'])->name('jurnal.index');
+    Route::get('/absensi', [PembimbingDashboardController::class, 'absensi'])->name('absensi.index');
+    Route::get('/beri-nilai', [PembimbingDashboardController::class, 'nilai'])->name('nilai.index');
 });
 
 // Kaprog Routes
