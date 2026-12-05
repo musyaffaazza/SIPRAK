@@ -173,22 +173,12 @@
                         </button>
                     </div>
                 </form>
-
-                <!-- Institutional Constraint Notice (Admin Provisioned Only) -->
-                <div class="mt-6 pt-5 border-t border-slate-100 text-center" data-purpose="admin-provisioned-notice">
-                    <p class="text-xs text-slate-500 leading-relaxed">
-                        Belum memiliki akun atau terkendala login?
-                        <span class="block mt-0.5 text-slate-700 font-semibold">
-                            Hubungi Tim Hubin SMKN 1 Gunungputri.
-                        </span>
-                    </p>
-                </div>
             </div>
 
             <!-- Institutional Footer Copyright -->
             <footer class="mt-5 pt-3 text-center border-t border-slate-100" data-purpose="portal-footer">
                 <p class="text-[11px] text-slate-400 font-medium">
-                    &copy; 2025 SMKN 1 Gunungputri &bull; Terintegrasi Kurikulum Merdeka &amp; DUDI
+                    &copy; 2025 SMKN 1 Gunungputri
                 </p>
             </footer>
         </section>

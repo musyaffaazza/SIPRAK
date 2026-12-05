@@ -1,73 +1,1410 @@
-
 @extends('layouts.siswa')
 
+@section('title', $showForm ? 'Ajukan PKL - SIPRAK' : 'Status Pengajuan PKL - SIPRAK')
+
 @section('content')
+@php
+    $pengajuan = $siswa->pengajuanPkl;
+    $jurusanNama = $siswa->jurusan?->nama ?? 'Rekayasa Perangkat Lunak';
+    $jurusanSingkatan = $siswa->jurusan?->singkatan ?? 'RPL';
+    $existingDocName = $pengajuan?->dokumen_url ? basename($pengajuan->dokumen_url) : null;
+    $existingDocExt = $existingDocName ? strtoupper(pathinfo($existingDocName, PATHINFO_EXTENSION)) : 'PDF';
 
-@php($pengajuan = $siswa->pengajuanPkl)
+    if ($pengajuan?->status === 'disetujui') {
+        $gelombangLabel = 'Pengajuan Disetujui';
+        $gelombangClass = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+        $gelombangDot = 'bg-emerald-500';
+    } elseif ($pengajuan && $pengajuan->status !== 'draft') {
+        $gelombangLabel = 'Menunggu Verifikasi';
+        $gelombangClass = 'bg-amber-50 text-amber-800 border-amber-200';
+        $gelombangDot = 'bg-amber-500';
+    } else {
+        $gelombangLabel = 'Gelombang 2 Dibuka';
+        $gelombangClass = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+        $gelombangDot = 'bg-emerald-500';
+    }
+@endphp
 
-<div class="border-b pb-6">
-<p class="text-slate-500">Beranda › Formulir Pengajuan PKL</p>
-<h1 class="mt-4 text-4xl font-extrabold">Ajukan PKL</h1>
-<p class="mt-2 text-lg text-slate-500">Lengkapi data permohonan tempat Praktik Kerja Lapangan.</p>
-</div>
-<section class="mt-8 rounded-2xl border bg-white p-8">
-<h2 class="text-2xl font-bold">Data Siswa</h2>
-<div class="mt-5 grid gap-5 md:grid-cols-4">
-<div>
-<p class="text-slate-400">Nama</p>
-<b>{{ $siswa->nama }}</b>
-</div>
-<div>
-<p class="text-slate-400">NIS</p>
-<b>{{ $siswa->nis }}</b>
-</div>
-<div>
-<p class="text-slate-400">NISN</p>
-<b>{{ $siswa->nisn }}</b>
-</div>
-<div>
-<p class="text-slate-400">Kelas</p>
-<b>{{ $siswa->rombel?->nama_kode ?? '-' }}</b>
-</div>
-</div>
-</section>
-<form method="POST" enctype="multipart/form-data" action="{{ route('siswa.ajukan-pkl.store') }}" class="mt-8 rounded-2xl border bg-white p-8 space-y-6">
-@csrf
+@if(!$showForm && $pengajuan)
+@php
+    $industri = $pengajuan->industri;
+    $pembimbingSekolah = $siswa->penugasanPembimbing?->pembimbing ?? $industri?->pembimbingGuru;
+    $latestApproval = isset($approvals) ? $approvals->first() : null;
 
-<div>
-<label class="text-lg font-bold">Industri Tujuan <span class="text-rose-500">*</span>
-</label>
-<select id="industri" name="industri_id" required class="mt-3 w-full rounded-xl border-slate-300 p-4 text-lg">@foreach($industri as $item)<option value="{{ $item->id }}" data-alamat="{{ $item->alamat }}" data-lat="{{ $item->latitude }}" data-lng="{{ $item->longitude }}" @selected($pengajuan?->industri_id === $item->id)>{{ $item->nama }}</option>@endforeach</select>
-<p id="alamat-industri" class="mt-2 text-sm text-slate-500">
-</p>
-</div>
-<div class="grid gap-5 md:grid-cols-2">
-<label class="text-lg font-bold">Tanggal Mulai<input type="date" name="tanggal_mulai" value="{{ $pengajuan?->tanggal_mulai?->format('Y-m-d') }}" required class="mt-3 w-full rounded-xl border-slate-300 p-4">
-</label>
-<label class="text-lg font-bold">Tanggal Selesai<input type="date" name="tanggal_selesai" value="{{ $pengajuan?->tanggal_selesai?->format('Y-m-d') }}" required class="mt-3 w-full rounded-xl border-slate-300 p-4">
-</label>
-</div>
-<div>
-<label class="text-lg font-bold">Dokumen Pendukung</label>
-<input type="file" name="dokumen" accept=".pdf,.doc,.docx,.zip" class="mt-3 w-full rounded-xl border p-4">
-</div>
-<section class="rounded-2xl border p-5">
-<div class="flex justify-between">
-<h2 class="text-2xl font-bold">Lokasi Penempatan Industri</h2>
-<span id="koordinat" class="font-mono text-sm text-slate-500">
-</span>
-</div>
-<div class="mt-4 flex h-64 items-end rounded-xl bg-gradient-to-br from-sky-100 via-slate-100 to-emerald-100 p-5">
-<a id="peta" target="_blank" rel="noreferrer" class="rounded-xl bg-white/90 px-4 py-3 font-semibold text-[#285d76] shadow">Buka lokasi di Google Maps ↗</a>
-</div>
-<p id="alamat-peta" class="mt-3 text-lg text-slate-600">
-</p>
-</section>
-<label class="flex gap-3 text-slate-600">
-<input type="checkbox" required> Saya menyatakan data pengajuan sudah benar.</label>
-<button class="rounded-xl bg-[#285d76] px-8 py-4 text-lg font-bold text-white">Ajukan PKL →</button>
-</form>
-<script>const select=document.getElementById('industri'),alamat=document.getElementById('alamat-industri'),alamatPeta=document.getElementById('alamat-peta'),koordinat=document.getElementById('koordinat'),peta=document.getElementById('peta');function syncIndustry(){const o=select.options[select.selectedIndex],a=o.dataset.alamat||'Alamat belum tersedia',lat=o.dataset.lat,lng=o.dataset.lng;alamat.textContent='Lokasi: '+a;alamatPeta.textContent=a;koordinat.textContent=lat&&lng?'Koordinat: '+lat+', '+lng:'';peta.href=lat&&lng?`https://www.google.com/maps?q=${lat},${lng}`:'#'}syncIndustry();select.addEventListener('change',syncIndustry);</script>
+    $isApproved = $pengajuan->status === 'disetujui';
+    $isRejected = $pengajuan->status === 'ditolak';
 
+    if ($isApproved) {
+        $statusBadgeLabel = 'Pengajuan Disetujui';
+        $statusBadgeClass = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+        $statusBadgeDot = 'bg-emerald-500';
+    } elseif ($isRejected) {
+        $statusBadgeLabel = 'Perlu Revisi Berkas';
+        $statusBadgeClass = 'bg-rose-50 text-rose-700 border-rose-200';
+        $statusBadgeDot = 'bg-rose-500';
+    } else {
+        $statusBadgeLabel = match ($pengajuan->status) {
+            'menunggu_kaprog' => 'Menunggu Persetujuan Kaprog',
+            'menunggu_hubinmas' => 'Menunggu Verifikasi Pokja Hubin',
+            default => 'Menunggu Konfirmasi Pembimbing',
+        };
+        $statusBadgeClass = 'bg-amber-50 text-amber-800 border-amber-200';
+        $statusBadgeDot = 'bg-amber-500';
+    }
+
+    $tahapText = match ($pengajuan->status) {
+        'menunggu_walikelas' => 'Tahap Peninjauan Wali Kelas',
+        'menunggu_kaprog' => 'Tahap Peninjauan Kaprog',
+        'menunggu_hubinmas' => 'Tahap Peninjauan Pokja',
+        'disetujui' => 'Selesai Diverifikasi',
+        'ditolak' => 'Perlu Revisi Pengajuan',
+        default => 'Tahap Peninjauan Pokja',
+    };
+
+    $durasiBulan = ($pengajuan->tanggal_mulai && $pengajuan->tanggal_selesai)
+        ? max(1, (int) round($pengajuan->tanggal_mulai->diffInDays($pengajuan->tanggal_selesai) / 30))
+        : 4;
+    $estimasiJam = $durasiBulan * 160;
+
+    $catatanVerifikator = $latestApproval?->catatan;
+    if (!$catatanVerifikator) {
+        $catatanVerifikator = $isApproved
+            ? 'Selamat! Permohonan PKL di ' . ($industri?->nama ?? 'industri tujuan') . ' telah disetujui resmi. SK Penempatan dan surat pengantar telah terbit. Silakan unduh berkas dan ikuti pembekalan sekolah.'
+            : ($isRejected
+                ? 'Berkas memerlukan perbaikan. Klik Lihat Detail Formulir untuk memperbarui pengajuan Anda.'
+                : 'Berkas pengajuan sedang dalam antrean peninjauan Wali Kelas dan Tim Pokja Hubin.');
+    }
+
+    $verifikatorNama = $latestApproval?->guru_nama
+        ?? $pembimbingSekolah?->nama
+        ?? 'Tim Verifikator Pokja PKL';
+
+    $verifikatorSubtext = $isApproved
+        ? 'Disahkan oleh: Kaprog ' . $jurusanSingkatan . ' & Waka Hubinmas'
+        : ($isRejected
+            ? 'Silakan perbarui data atau dokumen pendukung Anda melalui tombol Lihat Detail Formulir.'
+            : 'Siswa dapat menyiapkan surat balasan resmi dari DU/DI setelah proses verifikasi selesai.');
+
+    $pembimbingWa = null;
+    if ($pembimbingSekolah?->no_hp) {
+        $digits = preg_replace('/[^0-9]/', '', $pembimbingSekolah->no_hp);
+        if ($digits !== '') {
+            $pembimbingWa = 'https://wa.me/' . (str_starts_with($digits, '0') ? '62' . substr($digits, 1) : $digits);
+        }
+    }
+
+    $jarakLabel = 'LOKASI MITRA INDUSTRI';
+    $mapEmbedUrl = null;
+    $googleMapsUrl = 'https://www.google.com/maps/search/?api=1&query=' . urlencode(($industri?->nama ?? '') . ' ' . ($industri?->alamat ?? ''));
+    if ($industri?->latitude && $industri?->longitude) {
+        $lat1 = deg2rad(-6.4472);
+        $lon1 = deg2rad(106.9056);
+        $lat2 = deg2rad((float) $industri->latitude);
+        $lon2 = deg2rad((float) $industri->longitude);
+        $dLat = $lat2 - $lat1;
+        $dLon = $lon2 - $lon1;
+        $a = sin($dLat / 2) ** 2 + cos($lat1) * cos($lat2) * sin($dLon / 2) ** 2;
+        $km = round(6371 * 2 * atan2(sqrt($a), sqrt(1 - $a)), 1);
+        $jarakLabel = 'JARAK: ±' . $km . ' KM DARI SEKOLAH';
+        $delta = 0.018;
+        $bbox = ((float) $industri->longitude - $delta) . ',' . ((float) $industri->latitude - $delta) . ',' . ((float) $industri->longitude + $delta) . ',' . ((float) $industri->latitude + $delta);
+        $mapEmbedUrl = 'https://www.openstreetmap.org/export/embed.html?bbox=' . urlencode($bbox) . '&layer=mapnik&marker=' . $industri->latitude . ',' . $industri->longitude;
+        $googleMapsUrl = 'https://www.google.com/maps?q=' . $industri->latitude . ',' . $industri->longitude;
+    }
+@endphp
+
+<div class="space-y-5">
+    {{-- Breadcrumb & Header --}}
+    <div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <nav class="flex items-center gap-1.5 text-xs font-medium text-slate-500" aria-label="Breadcrumb">
+                <a href="{{ route('siswa.dashboard') }}" class="hover:text-slate-800 transition">Beranda</a>
+                <span aria-hidden="true">›</span>
+                <a href="{{ route('siswa.ajukan-pkl') }}" class="hover:text-slate-800 transition">Ajukan PKL</a>
+                <span aria-hidden="true">›</span>
+                <span class="font-semibold text-slate-800">Status Pengajuan</span>
+            </nav>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1 text-xs font-bold {{ $statusBadgeClass }}">
+                    <span class="w-1.5 h-1.5 rounded-full {{ $statusBadgeDot }}" aria-hidden="true"></span>
+                    <span>{{ $statusBadgeLabel }}</span>
+                </span>
+
+                @if($isApproved)
+                    <a href="{{ route('siswa.ajukan-pkl', ['status' => 1]) }}"
+                       class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 shadow-2xs transition">
+                        <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                        </svg>
+                        <span>Segarkan Status</span>
+                    </a>
+
+                    <a href="{{ route('siswa.ajukan-pkl') }}"
+                       class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 shadow-2xs transition">
+                        <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                        </svg>
+                        <span>Lihat Detail Formulir</span>
+                    </a>
+                @endif
+            </div>
+        </div>
+
+        <div class="mt-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+                <h1 class="text-2xl sm:text-[26px] font-extrabold tracking-tight text-slate-900">Status Pengajuan</h1>
+                <p class="mt-0.5 text-xs sm:text-sm text-slate-500">
+                    Pantau perkembangan verifikasi berkas permohonan PKL secara transparan dan realtime.
+                </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                @if($isApproved)
+                    <span class="inline-flex items-center rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-mono text-xs font-semibold text-slate-700 shadow-2xs">
+                        ID: {{ $pengajuan->kode_pengajuan }}
+                    </span>
+                @else
+                    <a href="{{ route('siswa.ajukan-pkl', ['status' => 1]) }}"
+                       class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 px-3.5 py-2 text-xs font-bold text-slate-700 shadow-2xs transition">
+                        <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                        </svg>
+                        <span>Segarkan Status</span>
+                    </a>
+
+                    <a href="{{ route('siswa.ajukan-pkl') }}"
+                       class="inline-flex items-center gap-1.5 rounded-xl border border-sky-200 bg-[#eef5f8] hover:bg-[#e1edf3] px-3.5 py-2 text-xs font-bold text-[#1d516b] transition">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                        </svg>
+                        <span>Lihat Detail Formulir</span>
+                    </a>
+                @endif
+            </div>
+        </div>
+    </div>
+
+    {{-- Stepper Card: Alur Verifikasi Tahapan --}}
+    <section class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-2xs">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+                <h2 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-slate-900">Alur Verifikasi Tahapan</h2>
+                <p class="mt-0.5 text-xs text-slate-500">
+                    Tahapan peninjauan berkas permohonan PKL oleh Tim Hubin dan Guru Pembimbing sekolah.
+                </p>
+            </div>
+            @if($isApproved)
+                <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-bold text-emerald-700">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <span>Status: Selesai 100% [SK Terbit]</span>
+                </span>
+            @else
+                <div class="text-xs text-slate-500">
+                    ID Pengajuan: <strong class="font-mono text-slate-900">{{ $pengajuan->kode_pengajuan }}</strong>
+                </div>
+            @endif
+        </div>
+
+        <div class="mt-7 relative">
+            <div class="hidden sm:block absolute top-5 left-[16%] right-[16%] h-0.5 bg-slate-200" aria-hidden="true">
+                <div class="h-full bg-emerald-500 transition-all duration-300" style="width: {{ $isApproved ? '100%' : '50%' }};"></div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 relative">
+                {{-- Step 1: Diajukan --}}
+                <div class="flex flex-col items-center text-center">
+                    <div class="w-10 h-10 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-2xs ring-4 ring-white relative z-10">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M5 13l4 4L19 7"/>
+                        </svg>
+                    </div>
+                    <p class="mt-2.5 text-[10px] font-bold uppercase tracking-wider text-emerald-700">Diajukan</p>
+                    <p class="mt-0.5 text-xs font-extrabold text-slate-900">{{ $isApproved ? 'Pengajuan Terdaftar' : 'Diajukan' }}</p>
+                    <p class="mt-0.5 text-[11px] {{ $isApproved ? 'text-slate-500 font-medium' : 'text-emerald-700 font-bold' }}">Selesai Diverifikasi</p>
+                    <p class="mt-0.5 text-[10px] text-slate-500">
+                        {{ $pengajuan->dibuat_pada ? $pengajuan->dibuat_pada->locale('id')->translatedFormat('l, d M Y · H:i') . ' WIB' : '-' }}
+                    </p>
+                </div>
+
+                {{-- Step 2: Diproses --}}
+                <div class="flex flex-col items-center text-center">
+                    @if($isApproved)
+                        <div class="w-10 h-10 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-2xs ring-4 ring-white relative z-10">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M5 13l4 4L19 7"/>
+                            </svg>
+                        </div>
+                        <p class="mt-2.5 text-[10px] font-bold uppercase tracking-wider text-emerald-700">Diproses</p>
+                        <p class="mt-0.5 text-xs font-extrabold text-slate-900">Verifikasi Pokja &amp; Mitra</p>
+                        <p class="mt-0.5 text-[11px] text-slate-500">Tahap Peninjauan Pokja</p>
+                        <p class="mt-0.5 text-[10px] text-slate-500">
+                            {{ $latestApproval?->diproses_pada ? \Carbon\Carbon::parse($latestApproval->diproses_pada)->locale('id')->translatedFormat('l, d M Y · H:i') . ' WIB' : ($pengajuan->updated_at ? $pengajuan->updated_at->locale('id')->translatedFormat('l, d M Y · H:i') . ' WIB' : 'Tahap Selesai') }}
+                        </p>
+                    @elseif($isRejected)
+                        <div class="w-10 h-10 rounded-full bg-rose-500 text-white flex items-center justify-center shadow-2xs ring-4 ring-white relative z-10">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 9v2m0 4h.01M12 3a9 9 0 110 18 9 9 0 010-18z"/>
+                            </svg>
+                        </div>
+                        <p class="mt-2.5 text-xs font-extrabold text-slate-900">Diproses</p>
+                        <p class="mt-0.5 text-[11px] font-bold text-rose-700">{{ $tahapText }}</p>
+                        <p class="mt-0.5 text-[10px] text-slate-500">Memerlukan Perbaikan</p>
+                    @else
+                        <div class="w-10 h-10 rounded-full bg-amber-500 text-white flex items-center justify-center shadow-2xs ring-4 ring-white relative z-10">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                        </div>
+                        <p class="mt-2.5 text-xs font-extrabold text-slate-900">Diproses</p>
+                        <p class="mt-0.5 text-[11px] font-bold text-amber-700">{{ $tahapText }}</p>
+                        <p class="mt-0.5 text-[10px] text-slate-500">Sedang Berlangsung</p>
+                    @endif
+                </div>
+
+                {{-- Step 3: Disetujui --}}
+                <div class="flex flex-col items-center text-center">
+                    @if($isApproved)
+                        <div class="w-10 h-10 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-2xs ring-4 ring-white relative z-10">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M5 13l4 4L19 7"/>
+                            </svg>
+                        </div>
+                        <p class="mt-2.5 text-[10px] font-bold uppercase tracking-wider text-emerald-700">Disetujui</p>
+                        <p class="mt-0.5 text-xs font-extrabold text-slate-900">Surat Keputusan Terbit</p>
+                        <p class="mt-0.5 text-[11px] text-slate-500">Penerbitan Surat Resmi</p>
+                        <p class="mt-0.5 text-[10px] text-slate-500">
+                            {{ $pengajuan->updated_at ? $pengajuan->updated_at->locale('id')->translatedFormat('l, d M Y · H:i') . ' WIB' : 'Siap Melaksanakan PKL' }}
+                        </p>
+                    @else
+                        <div class="w-10 h-10 rounded-full bg-white border-2 border-slate-200 text-slate-400 flex items-center justify-center ring-4 ring-white relative z-10">
+                            <span class="w-2.5 h-2.5 rounded-full border-2 border-slate-300"></span>
+                        </div>
+                        <p class="mt-2.5 text-xs font-extrabold text-slate-500">Disetujui</p>
+                        <p class="mt-0.5 text-[11px] font-semibold text-slate-500">Penerbitan Surat Resmi</p>
+                        <p class="mt-0.5 text-[10px] text-slate-500">Menunggu Konfirmasi Akhir</p>
+                    @endif
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-7 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-[11px] text-slate-600">
+            <div class="flex flex-wrap items-center gap-4">
+                <span class="inline-flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500" aria-hidden="true"></span>
+                    <span>Tahap Selesai</span>
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full {{ $isApproved ? 'bg-sky-500' : 'bg-amber-500' }}" aria-hidden="true"></span>
+                    <span>Sedang Diproses</span>
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-slate-300" aria-hidden="true"></span>
+                    <span>Tahap Berikutnya</span>
+                </span>
+            </div>
+
+            <div>
+                @if($isApproved)
+                    Terakhir diperbarui: <strong class="text-slate-800">{{ $pengajuan->updated_at ? $pengajuan->updated_at->locale('id')->translatedFormat('d M Y, H:i') . ' WIB' : '-' }}</strong>
+                @else
+                    Estimasi verifikasi: <strong class="text-slate-800">1 - 2 Hari Kerja</strong>
+                @endif
+            </div>
+        </div>
+    </section>
+
+    {{-- Catatan Verifikator --}}
+    <section class="rounded-2xl border {{ $isApproved ? 'border-emerald-200 bg-emerald-50/70' : ($isRejected ? 'border-rose-200 bg-rose-50/70' : 'border-amber-200 bg-amber-50/70') }} p-5 shadow-2xs">
+        <div class="flex items-start gap-3.5">
+            <span class="w-9 h-9 rounded-xl {{ $isApproved ? 'bg-emerald-100 text-emerald-700' : ($isRejected ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-700') }} flex items-center justify-center shrink-0" aria-hidden="true">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
+                </svg>
+            </span>
+
+            <div class="flex-1 min-w-0">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h2 class="text-[11px] font-bold uppercase tracking-wider {{ $isApproved ? 'text-emerald-900' : ($isRejected ? 'text-rose-900' : 'text-amber-900') }}">
+                        {{ $isApproved ? 'Catatan Verifikator / Koordinator Pokja Hubin' : 'Catatan Verifikator / Pembimbing Hubin' }}
+                    </h2>
+                    <span class="text-[11px] font-medium {{ $isApproved ? 'px-2.5 py-0.5 rounded-md bg-emerald-100/80 text-emerald-800 font-semibold' : ($isRejected ? 'text-rose-800' : 'text-amber-800') }}">
+                        {{ $latestApproval?->diproses_pada ? \Carbon\Carbon::parse($latestApproval->diproses_pada)->locale('id')->translatedFormat('d M Y · H:i') . ' WIB' : ($pengajuan->updated_at ? $pengajuan->updated_at->locale('id')->translatedFormat('d M Y · H:i') . ' WIB' : '-') }}
+                    </span>
+                </div>
+
+                <div class="mt-2.5 rounded-xl border {{ $isApproved ? 'border-emerald-200/80 text-slate-800 font-medium' : ($isRejected ? 'border-rose-200/80 text-rose-950 font-bold' : 'border-amber-200/80 text-amber-950 font-bold') }} bg-white/95 px-4 py-3 text-sm">
+                    “{{ $catatanVerifikator }}”
+                </div>
+
+                <p class="mt-2.5 text-[11px] {{ $isApproved ? 'text-emerald-800' : ($isRejected ? 'text-rose-900' : 'text-amber-900') }}">
+                    Oleh: <strong>{{ $verifikatorNama }}</strong> · {{ $verifikatorSubtext }}
+                </p>
+            </div>
+        </div>
+    </section>
+
+    @if($isApproved)
+        {{-- Approved Layout: Ringkasan Penempatan (with embedded map) + Tindakan Lanjutan & Berkas Resmi --}}
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
+            <section class="lg:col-span-2 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-2xs space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
+                    <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-slate-800">
+                        <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+                        </svg>
+                        <span>Ringkasan Data Penempatan PKL</span>
+                    </div>
+                    <span class="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-bold text-emerald-700">
+                        {{ $industri?->status_kemitraan ?: 'DUDI Prioritas' }}
+                    </span>
+                </div>
+
+                <div class="rounded-xl border border-slate-200 bg-slate-50/50 p-4">
+                    <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Perusahaan Mitra (DU/DI)</p>
+                    <p class="mt-1 text-sm font-extrabold text-slate-900">{{ $industri?->nama ?? '-' }}</p>
+                    <p class="mt-0.5 text-xs text-slate-600">Divisi: {{ $industri?->bidang_usaha ?? 'Teknologi Informasi' }}</p>
+                    <div class="mt-2 flex items-start gap-1.5 text-[11px] text-slate-500">
+                        <svg class="w-3.5 h-3.5 text-slate-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        </svg>
+                        <span>{{ $industri?->alamat ?? '-' }}</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
+                    <div class="rounded-xl border border-slate-200 bg-slate-50/50 p-4">
+                        <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Periode Pelaksanaan</p>
+                        <p class="mt-1.5 text-sm font-extrabold text-slate-900">
+                            {{ $pengajuan->tanggal_mulai?->locale('id')->translatedFormat('d M Y') ?? '-' }} - {{ $pengajuan->tanggal_selesai?->locale('id')->translatedFormat('d M Y') ?? '-' }}
+                        </p>
+                        <p class="mt-0.5 text-[11px] text-slate-500">Durasi: {{ $durasiBulan }} Bulan (~{{ $estimasiJam }} Jam Kerja)</p>
+                    </div>
+
+                    <div class="rounded-xl border border-slate-200 bg-slate-50/50 p-4">
+                        <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Status Kesiapan Siswa</p>
+                        <p class="mt-1.5 text-xs font-extrabold text-emerald-700 inline-flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500" aria-hidden="true"></span>
+                            <span>Siap Penempatan</span>
+                        </p>
+                        <p class="mt-1 text-[11px] text-slate-500">Pakta integritas terunggah &amp; valid</p>
+                    </div>
+
+                    <div class="rounded-xl border border-slate-200 bg-slate-50/50 p-4">
+                        <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Pembimbing Sekolah</p>
+                        <p class="mt-1.5 text-sm font-extrabold text-slate-900">{{ $pembimbingSekolah?->nama ?? 'Belum Ditugaskan' }}</p>
+                        <p class="mt-0.5 text-[11px] text-slate-500">NIP: {{ $pembimbingSekolah?->nip ?? '-' }}</p>
+                        <p class="mt-0.5 text-[11px] font-semibold text-slate-600">Guru Kejuruan {{ $jurusanSingkatan }}</p>
+                    </div>
+
+                    <div class="rounded-xl border border-slate-200 bg-slate-50/50 p-4">
+                        <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Pembimbing Industri</p>
+                        <p class="mt-1.5 text-sm font-extrabold text-slate-900">{{ $industri?->pembimbing_nama ?? $industri?->kontak_nama ?? 'Belum Ditentukan' }}</p>
+                        <p class="mt-0.5 text-[11px] text-slate-500">{{ $industri?->kontak_jabatan ?? 'Mentor Lapangan' }}</p>
+                        <p class="mt-0.5 text-[11px] font-semibold text-emerald-700">{{ $industri?->nama ?? '-' }}</p>
+                    </div>
+                </div>
+
+                <div>
+                    <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-2">Kelengkapan Berkas Administrasi</p>
+                    <div class="flex flex-wrap gap-2 text-[11px] font-bold">
+                        <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-emerald-700">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7"/></svg>
+                            <span>Portofolio Siswa (Lengkap)</span>
+                        </span>
+                        <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-emerald-700">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7"/></svg>
+                            <span>Surat Pengantar (Terbit)</span>
+                        </span>
+                        <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-emerald-700">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7"/></svg>
+                            <span>Surat Balasan Industri (Tervalidasi)</span>
+                        </span>
+                    </div>
+                </div>
+
+                <div class="pt-3 border-t border-slate-100">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div class="flex items-center gap-2 text-sm font-bold text-slate-800">
+                            <svg class="w-4 h-4 text-slate-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            </svg>
+                            <span>Lokasi Penempatan Industri</span>
+                        </div>
+                        <span class="font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-600">{{ $jarakLabel }}</span>
+                    </div>
+
+                    <div class="relative h-52 rounded-xl overflow-hidden border border-slate-200 bg-gradient-to-br from-sky-50 via-slate-100 to-emerald-50">
+                        @if($mapEmbedUrl)
+                            <iframe src="{{ $mapEmbedUrl }}"
+                                    title="Peta lokasi penempatan industri"
+                                    loading="lazy"
+                                    class="w-full h-full border-0"
+                                    referrerpolicy="no-referrer-when-downgrade"></iframe>
+                        @else
+                            <div class="absolute inset-0 flex items-center justify-center text-xs font-medium text-slate-500">
+                                Pratinjau lokasi {{ $industri?->nama ?? 'industri' }}
+                            </div>
+                        @endif
+
+                        <div class="absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+                            <div class="pointer-events-auto inline-flex items-center gap-2 rounded-xl bg-white/95 backdrop-blur-xs border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-800 shadow-sm max-w-full">
+                                <svg class="w-3.5 h-3.5 text-[#1d516b] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                </svg>
+                                <span class="truncate">{{ $industri?->nama ?? '-' }}</span>
+                            </div>
+
+                            <a href="{{ $googleMapsUrl }}"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               class="pointer-events-auto inline-flex items-center gap-1 rounded-xl bg-white/95 backdrop-blur-xs border border-slate-200 hover:bg-white px-3 py-1.5 text-xs font-bold text-[#1d516b] shadow-sm transition">
+                                <span>Google Maps</span>
+                                <span aria-hidden="true">↗</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {{-- Right Sidebar: Tindakan Lanjutan & Berkas Resmi --}}
+            <aside class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-2xs space-y-4">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-wider text-slate-800">
+                        <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                        </svg>
+                        <span>Tindakan Lanjutan &amp; Berkas Resmi</span>
+                    </div>
+                    <span class="text-[11px] font-semibold text-slate-500 shrink-0">3 Berkas</span>
+                </div>
+
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    Unduh surat keputusan dan dokumen resmi PKL untuk diserahkan kepada pihak HRD/Pembimbing DU/DI pada hari pertama penempatan.
+                </p>
+
+                <div class="space-y-2.5">
+                    <a href="{{ route('siswa.ajukan-pkl.surat-pengantar', ['jenis' => 'sk']) }}"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="flex items-center justify-between gap-3 rounded-xl bg-[#0b1f33] hover:bg-[#132f4c] text-white p-3.5 shadow-2xs transition">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center shrink-0" aria-hidden="true">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                                </svg>
+                            </span>
+                            <div class="min-w-0">
+                                <p class="text-xs font-bold truncate">Unduh SK Penempatan PKL (PDF)</p>
+                                <p class="text-[10px] text-slate-300 mt-0.5">Ber-barcode Resmi · Siap Cetak</p>
+                            </div>
+                        </div>
+                        <svg class="w-4 h-4 shrink-0 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                        </svg>
+                    </a>
+
+                    <a href="{{ route('siswa.ajukan-pkl.surat-pengantar', ['jenis' => 'pengantar']) }}"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-900 p-3.5 transition">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center shrink-0" aria-hidden="true">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                                </svg>
+                            </span>
+                            <div class="min-w-0">
+                                <p class="text-xs font-bold truncate">Unduh Surat Pengantar Sekolah (PDF)</p>
+                                <p class="text-[10px] text-slate-500 mt-0.5">Tanda Tangan Kepsek · Siap Cetak</p>
+                            </div>
+                        </div>
+                        <svg class="w-4 h-4 shrink-0 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                        </svg>
+                    </a>
+
+                    <a href="{{ route('siswa.ajukan-pkl.surat-pengantar', ['jenis' => 'pedoman']) }}"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-900 p-3.5 transition">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center shrink-0" aria-hidden="true">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                                </svg>
+                            </span>
+                            <div class="min-w-0">
+                                <p class="text-xs font-bold truncate">Unduh Buku Pedoman &amp; Logbook Siswa</p>
+                                <p class="text-[10px] text-slate-500 mt-0.5">Pedoman PKL {{ date('Y') }} · Ringkasan</p>
+                            </div>
+                        </div>
+                        <svg class="w-4 h-4 shrink-0 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                        </svg>
+                    </a>
+                </div>
+
+                <div class="pt-3 border-t border-slate-100 space-y-2.5">
+                    @if($pembimbingWa)
+                        <a href="{{ $pembimbingWa }}"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 px-4 py-2.5 text-xs font-bold text-emerald-700 transition">
+                            <span>Hubungi Guru Pembimbing (WhatsApp)</span>
+                        </a>
+                    @else
+                        <button type="button" disabled title="Nomor WhatsApp pembimbing belum tersedia"
+                                class="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-100 px-4 py-2.5 text-xs font-bold text-slate-400 cursor-not-allowed">
+                            <span>Hubungi Guru Pembimbing (WhatsApp)</span>
+                        </button>
+                    @endif
+
+                    <a href="{{ route('siswa.ajukan-pkl.surat-pengantar', ['jenis' => 'semua']) }}"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 px-4 py-2.5 text-xs font-bold text-slate-700 transition">
+                        <span>Unduh Semua Berkas (.PDF)</span>
+                    </a>
+                </div>
+            </aside>
+        </div>
+    @else
+        {{-- Pending / Rejected Layout: Ringkasan Data Permohonan & Tindakan Lanjutan --}}
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <section class="lg:col-span-2 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-2xs">
+                <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-500 pb-4 border-b border-slate-100">
+                    Ringkasan Data Permohonan
+                </h2>
+
+                <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-5 text-xs">
+                    <div>
+                        <p class="text-slate-500">Perusahaan Mitra (DUDI):</p>
+                        <p class="mt-1 text-sm font-extrabold text-slate-900">{{ $industri?->nama ?? '-' }}</p>
+                        <p class="mt-0.5 text-[11px] text-slate-500">Divisi: {{ $industri?->bidang_usaha ?? 'Teknologi Informasi' }}</p>
+                    </div>
+
+                    <div>
+                        <p class="text-slate-500">Periode Pelaksanaan:</p>
+                        <p class="mt-1 text-sm font-extrabold text-slate-900">
+                            {{ $pengajuan->tanggal_mulai?->locale('id')->translatedFormat('d M Y') ?? '-' }} - {{ $pengajuan->tanggal_selesai?->locale('id')->translatedFormat('d M Y') ?? '-' }}
+                        </p>
+                        <p class="mt-0.5 text-[11px] text-slate-500">Durasi: {{ $durasiBulan }} Bulan (~{{ $estimasiJam }} Jam Kerja)</p>
+                    </div>
+
+                    <div>
+                        <p class="text-slate-500">Dokumen Portofolio:</p>
+                        @if($existingDocName)
+                            <div class="mt-1.5 flex items-center gap-2 min-w-0">
+                                <span class="px-1.5 py-0.5 rounded bg-rose-50 border border-rose-200 text-rose-600 text-[10px] font-extrabold shrink-0">
+                                    {{ $existingDocExt }}
+                                </span>
+                                <span class="font-bold text-slate-800 truncate">{{ $existingDocName }}</span>
+                            </div>
+                        @else
+                            <p class="mt-1 text-xs font-medium text-slate-500">Tidak ada dokumen terlampir</p>
+                        @endif
+                    </div>
+
+                    <div>
+                        <p class="text-slate-500">Guru Pembimbing Sekolah:</p>
+                        <p class="mt-1 text-sm font-extrabold text-slate-900">{{ $pembimbingSekolah?->nama ?? 'Belum Ditugaskan' }}</p>
+                        <p class="mt-0.5 text-[11px] text-slate-500">NIP: {{ $pembimbingSekolah?->nip ?? '-' }}</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-2xs flex flex-col justify-between">
+                <div>
+                    <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Tindakan Lanjutan</h2>
+                    <p class="mt-2.5 text-xs text-slate-600 leading-relaxed">
+                        Segera unggah surat balasan resmi dari <strong class="text-slate-800">{{ $industri?->nama ?? 'mitra industri' }}</strong> setelah dokumen fisik ditandatangani oleh HRD mitra.
+                    </p>
+                </div>
+
+                <div class="mt-5 space-y-2.5">
+                    <button type="button"
+                            id="btn-open-surat-balasan"
+                            class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#1d516b] hover:bg-[#153e52] px-4 py-2.5 text-xs font-bold text-white shadow-2xs transition">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+                        </svg>
+                        <span>Unggah Surat Balasan</span>
+                    </button>
+
+                    <a href="{{ route('siswa.ajukan-pkl.surat-pengantar') }}"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 px-4 py-2.5 text-xs font-bold text-slate-700 transition">
+                        <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                        </svg>
+                        <span>Unduh Surat Pengantar Resmi</span>
+                    </a>
+                </div>
+            </section>
+        </div>
+
+        {{-- Lokasi Penempatan Industri --}}
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-2xs">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2 text-sm font-bold text-slate-800">
+                    <svg class="w-4 h-4 text-slate-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    </svg>
+                    <span>Lokasi Penempatan Industri</span>
+                </div>
+                <span class="font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-600">{{ $jarakLabel }}</span>
+            </div>
+
+            <div class="relative h-56 sm:h-64 rounded-xl overflow-hidden border border-slate-200 bg-gradient-to-br from-sky-50 via-slate-100 to-emerald-50">
+                @if($mapEmbedUrl)
+                    <iframe src="{{ $mapEmbedUrl }}"
+                            title="Peta lokasi penempatan industri"
+                            loading="lazy"
+                            class="w-full h-full border-0"
+                            referrerpolicy="no-referrer-when-downgrade"></iframe>
+                @else
+                    <div class="absolute inset-0 flex items-center justify-center text-xs font-medium text-slate-500">
+                        Pratinjau lokasi {{ $industri?->nama ?? 'industri' }}
+                    </div>
+                @endif
+
+                <div class="absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+                    <div class="pointer-events-auto inline-flex items-center gap-2 rounded-xl bg-white/95 backdrop-blur-xs border border-slate-200 px-3.5 py-2 text-xs font-semibold text-slate-800 shadow-sm max-w-full">
+                        <svg class="w-3.5 h-3.5 text-[#1d516b] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        </svg>
+                        <span class="truncate">{{ $industri?->nama ?? '-' }} · {{ $industri?->alamat ?? '-' }}</span>
+                    </div>
+
+                    <a href="{{ $googleMapsUrl }}"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="pointer-events-auto inline-flex items-center gap-1.5 rounded-xl bg-white/95 backdrop-blur-xs border border-slate-200 hover:bg-white px-3.5 py-2 text-xs font-bold text-[#1d516b] shadow-sm transition">
+                        <span>Buka di Google Maps</span>
+                        <span aria-hidden="true">↗</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+    @endif
+</div>
+
+{{-- Modal Unggah Surat Balasan --}}
+<div id="modal-surat-balasan"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="modal-balasan-title"
+     class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+    <div id="modal-balasan-panel" class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+        <div class="flex items-start justify-between gap-3 pb-3 border-b border-slate-100">
+            <div>
+                <h2 id="modal-balasan-title" class="text-base font-extrabold text-slate-900">Unggah Surat Balasan Industri</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Format PDF, JPG, atau PNG (Maks. 5 MB)</p>
+            </div>
+            <button type="button"
+                    id="btn-close-balasan"
+                    aria-label="Tutup dialog"
+                    class="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+
+        <form method="POST" action="{{ route('siswa.ajukan-pkl.surat-balasan') }}" enctype="multipart/form-data" class="mt-4 space-y-4">
+            @csrf
+            <div>
+                <label for="input-surat-balasan" class="block text-xs font-bold text-slate-700 mb-1.5">
+                    Pilih File Surat Balasan Resmi
+                </label>
+                <input id="input-surat-balasan"
+                       type="file"
+                       name="surat_balasan"
+                       accept=".pdf,.jpg,.jpeg,.png"
+                       required
+                       class="w-full rounded-xl border border-slate-300 bg-slate-50 p-2.5 text-xs text-slate-700 file:mr-3 file:rounded-lg file:border-0 file:bg-[#1d516b] file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-white">
+            </div>
+
+            <div class="flex items-center justify-end gap-2 pt-2">
+                <button type="button"
+                        id="btn-batal-balasan"
+                        class="rounded-xl border border-slate-200 bg-white hover:bg-slate-50 px-4 py-2 text-xs font-bold text-slate-700">
+                    Batal
+                </button>
+                <button type="submit"
+                        class="rounded-xl bg-[#1d516b] hover:bg-[#153e52] px-4 py-2 text-xs font-bold text-white shadow-2xs">
+                    Simpan Surat Balasan
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    (function () {
+        const modal = document.getElementById('modal-surat-balasan');
+        const panel = document.getElementById('modal-balasan-panel');
+        const openBtn = document.getElementById('btn-open-surat-balasan');
+        const closeBtn = document.getElementById('btn-close-balasan');
+        const cancelBtn = document.getElementById('btn-batal-balasan');
+
+        function openModal() {
+            modal?.classList.remove('hidden');
+            document.getElementById('input-surat-balasan')?.focus();
+        }
+        function closeModal() {
+            modal?.classList.add('hidden');
+            openBtn?.focus();
+        }
+
+        openBtn?.addEventListener('click', openModal);
+        closeBtn?.addEventListener('click', closeModal);
+        cancelBtn?.addEventListener('click', closeModal);
+        modal?.addEventListener('click', (e) => {
+            if (panel && !panel.contains(e.target)) closeModal();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && modal && !modal.classList.contains('hidden')) closeModal();
+        });
+    })();
+</script>
+@else
+<div class="space-y-5">
+    {{-- Breadcrumb & Header --}}
+    <div>
+        <nav class="flex items-center gap-1.5 text-xs font-medium text-slate-500" aria-label="Breadcrumb">
+            <a href="{{ route('siswa.dashboard') }}" class="hover:text-slate-800 transition">Beranda</a>
+            <span aria-hidden="true">›</span>
+            <span class="font-semibold text-slate-800">Formulir Pengajuan PKL</span>
+        </nav>
+
+        <div class="mt-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+                <h1 class="text-2xl sm:text-[26px] font-extrabold tracking-tight text-slate-900">Ajukan PKL</h1>
+                <p class="mt-0.5 text-xs sm:text-sm text-slate-500">
+                    Lengkapi data permohonan tempat Praktik Kerja Lapangan untuk verifikasi Pokja Hubin.
+                </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
+                @if($pengajuan && $pengajuan->status !== 'draft')
+                    <a href="{{ route('siswa.ajukan-pkl', ['status' => 1]) }}"
+                       class="inline-flex items-center gap-1.5 rounded-xl border border-sky-200 bg-[#eef5f8] hover:bg-[#e1edf3] px-3.5 py-1.5 text-xs font-bold text-[#1d516b] transition">
+                        <span>Lihat Status Pengajuan</span>
+                        <span aria-hidden="true">→</span>
+                    </a>
+                @endif
+
+                <span class="inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold {{ $gelombangClass }}">
+                    <span class="w-1.5 h-1.5 rounded-full {{ $gelombangDot }}" aria-hidden="true"></span>
+                    <span>{{ $gelombangLabel }}</span>
+                </span>
+            </div>
+        </div>
+    </div>
+
+    {{-- Top Card: Student Identity (Read-only) --}}
+    <section class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-2xs">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b border-slate-100">
+            <div class="flex items-center gap-3.5">
+                <div class="w-11 h-11 rounded-full bg-[#0f2942] text-white font-bold text-sm flex items-center justify-center shrink-0">
+                    {{ $siswa->initials }}
+                </div>
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h2 class="text-base font-extrabold text-slate-900">{{ $siswa->nama }}</h2>
+                        <span class="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
+                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M5 13l4 4L19 7"/>
+                            </svg>
+                            <span>Terverifikasi Dapodik</span>
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-0.5">Siswa Aktif Tingkat Akhir · SMK Negeri 1 Gunungputri</p>
+                </div>
+            </div>
+
+            <span class="inline-flex items-center gap-1.5 self-start sm:self-auto rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-500 shrink-0">
+                <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                </svg>
+                <span>Auto-filled (Read-only)</span>
+            </span>
+        </div>
+
+        <div class="pt-4 grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div>
+                <p class="text-[11px] font-medium text-slate-500">Nomor Induk Siswa (NIS)</p>
+                <p class="mt-1 text-sm font-bold text-slate-900 tabular-nums">{{ $siswa->nis ?? '-' }}</p>
+            </div>
+            <div>
+                <p class="text-[11px] font-medium text-slate-500">NISN Siswa</p>
+                <p class="mt-1 text-sm font-bold text-slate-900 tabular-nums">{{ $siswa->nisn ?? '-' }}</p>
+            </div>
+            <div>
+                <p class="text-[11px] font-medium text-slate-500">Kelas &amp; Rombel</p>
+                <p class="mt-1 text-sm font-bold text-slate-900">{{ $siswa->rombel?->nama_kode ?? $siswa->rombel?->nama_rombel ?? '-' }}</p>
+            </div>
+            <div>
+                <p class="text-[11px] font-medium text-slate-500">Kompetensi Keahlian</p>
+                <p class="mt-1 text-sm font-bold text-[#1d516b]">{{ $jurusanNama }}</p>
+            </div>
+        </div>
+    </section>
+
+    {{-- Main Form Card --}}
+    <form id="form-ajukan-pkl"
+          method="POST"
+          enctype="multipart/form-data"
+          action="{{ route('siswa.ajukan-pkl.store') }}"
+          class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-2xs space-y-6">
+        @csrf
+        <input type="hidden" name="hapus_dokumen" id="hapus-dokumen" value="0">
+        <input type="hidden" name="action" id="form-action" value="ajukan">
+
+        {{-- Industri Tujuan --}}
+        <div>
+            <label for="industri" class="block text-[11px] font-bold uppercase tracking-wider text-slate-700">
+                Industri Tujuan <span class="text-rose-500">*</span>
+            </label>
+            <div class="relative mt-2">
+                <select id="industri"
+                        name="industri_id"
+                        required
+                        class="w-full appearance-none rounded-xl border border-slate-300 bg-white pl-4 pr-10 py-3 text-sm font-medium text-slate-900 focus:border-[#1d516b] focus:outline-none focus:ring-2 focus:ring-[#1d516b]/20 transition">
+                    @forelse($industri as $item)
+                        @php
+                            $sisaKuota = max(0, (int) ($item->kuota ?? 0) - (int) ($item->kuota_terisi ?? 0));
+                        @endphp
+                        <option value="{{ $item->id }}"
+                                data-nama="{{ $item->nama }}"
+                                data-alamat="{{ $item->alamat }}"
+                                data-lat="{{ $item->latitude }}"
+                                data-lng="{{ $item->longitude }}"
+                                data-kuota="{{ $sisaKuota }}"
+                                @selected((int) old('industri_id', $pengajuan?->industri_id) === (int) $item->id)>
+                            {{ $item->nama }}{{ $item->bidang_usaha ? ' - ' . $item->bidang_usaha : '' }}
+                        </option>
+                    @empty
+                        <option value="" disabled selected>Belum ada industri aktif tersedia</option>
+                    @endforelse
+                </select>
+                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-500">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="mt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 text-xs">
+                <div class="flex items-center gap-1.5 text-slate-600">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" aria-hidden="true"></span>
+                    <span>Sisa kuota lowongan: <strong id="kuota-industri" class="text-slate-800">-</strong> (Jurusan {{ $jurusanSingkatan }})</span>
+                </div>
+                <div class="text-slate-500">
+                    Lokasi: <span id="alamat-industri">-</span>
+                </div>
+            </div>
+        </div>
+
+        {{-- Tanggal Mulai & Tanggal Selesai --}}
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+                <label for="tanggal_mulai" class="block text-[11px] font-bold uppercase tracking-wider text-slate-700">
+                    Tanggal Mulai <span class="text-rose-500">*</span>
+                </label>
+                <input id="tanggal_mulai"
+                       type="date"
+                       name="tanggal_mulai"
+                       value="{{ old('tanggal_mulai', $pengajuan?->tanggal_mulai?->format('Y-m-d')) }}"
+                       required
+                       class="mt-2 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-medium text-slate-900 focus:border-[#1d516b] focus:outline-none focus:ring-2 focus:ring-[#1d516b]/20 transition">
+                <p class="mt-1.5 text-[11px] text-slate-500">Sesuai Kalender Akademik Semester Genap</p>
+            </div>
+
+            <div>
+                <label for="tanggal_selesai" class="block text-[11px] font-bold uppercase tracking-wider text-slate-700">
+                    Tanggal Selesai <span class="text-rose-500">*</span>
+                </label>
+                <input id="tanggal_selesai"
+                       type="date"
+                       name="tanggal_selesai"
+                       value="{{ old('tanggal_selesai', $pengajuan?->tanggal_selesai?->format('Y-m-d')) }}"
+                       required
+                       class="mt-2 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-medium text-slate-900 focus:border-[#1d516b] focus:outline-none focus:ring-2 focus:ring-[#1d516b]/20 transition">
+                <p class="mt-1.5 text-[11px] text-slate-500">Penarikan serentak peserta PKL (Durasi standar 4 bulan / ~640 jam)</p>
+            </div>
+        </div>
+
+        {{-- Dokumen Pendukung (Opsional) --}}
+        <div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <label for="dokumen-input" class="text-[11px] font-bold uppercase tracking-wider text-slate-700">
+                    Dokumen Pendukung (Opsional)
+                </label>
+                <span class="text-[11px] font-medium text-slate-500">PDF, DOCX, atau ZIP (Maks. 5 MB)</span>
+            </div>
+
+            <label id="dropzone"
+                   for="dokumen-input"
+                   class="mt-2 flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50/70 hover:bg-slate-50 hover:border-[#1d516b]/60 px-6 py-8 text-center transition cursor-pointer">
+                <span class="w-11 h-11 rounded-full bg-white border border-slate-200 text-slate-500 flex items-center justify-center shadow-2xs" aria-hidden="true">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+                    </svg>
+                </span>
+                <span class="mt-3 text-xs font-medium text-slate-700">
+                    <strong class="text-[#1d516b]">Klik untuk mengunggah</strong> atau seret dan lepas berkas di sini
+                </span>
+                <span class="mt-1 text-[11px] text-slate-500">
+                    Unggah CV, sertifikat kompetensi, portofolio, atau surat izin orang tua bermaterai.
+                </span>
+                <input id="dokumen-input"
+                       type="file"
+                       name="dokumen"
+                       accept=".pdf,.doc,.docx,.zip"
+                       class="sr-only">
+            </label>
+
+            <div id="file-preview"
+                 class="mt-3 {{ $existingDocName ? 'flex' : 'hidden' }} items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <span id="file-ext-badge"
+                          class="w-9 h-9 rounded-lg bg-rose-50 border border-rose-200 text-rose-600 font-extrabold text-[11px] flex items-center justify-center shrink-0">
+                        {{ $existingDocExt }}
+                    </span>
+                    <div class="min-w-0">
+                        <p id="file-name" class="text-xs font-bold text-slate-900 truncate">{{ $existingDocName ?? '' }}</p>
+                        <p id="file-meta" class="text-[11px] text-slate-500">Tersimpan di sistem</p>
+                    </div>
+                </div>
+                <button type="button"
+                        id="remove-file-btn"
+                        aria-label="Hapus berkas lampiran"
+                        class="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        {{-- Lokasi Penempatan Industri --}}
+        <section class="rounded-xl border border-slate-200 bg-slate-50/50 p-4 sm:p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2 text-sm font-bold text-slate-800">
+                    <svg class="w-4 h-4 text-slate-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    </svg>
+                    <span>Lokasi Penempatan Industri</span>
+                </div>
+                <span id="jarak-sekolah" class="font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-600">
+                    LOKASI MITRA INDUSTRI
+                </span>
+            </div>
+
+            <div class="relative h-56 sm:h-64 rounded-xl overflow-hidden border border-slate-200 bg-gradient-to-br from-sky-50 via-slate-100 to-emerald-50">
+                <iframe id="map-iframe"
+                        title="Peta lokasi penempatan industri"
+                        loading="lazy"
+                        class="hidden w-full h-full border-0"
+                        referrerpolicy="no-referrer-when-downgrade"></iframe>
+
+                <div id="map-fallback" class="absolute inset-0 flex items-center justify-center text-xs font-medium text-slate-500">
+                    Pratinjau koordinat lokasi industri
+                </div>
+
+                <div class="absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+                    <div class="pointer-events-auto inline-flex items-center gap-2 rounded-xl bg-white/95 backdrop-blur-xs border border-slate-200 px-3.5 py-2 text-xs font-semibold text-slate-800 shadow-sm max-w-full">
+                        <svg class="w-3.5 h-3.5 text-[#1d516b] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        </svg>
+                        <span id="alamat-peta" class="truncate">-</span>
+                    </div>
+
+                    <a id="peta"
+                       href="https://www.google.com/maps"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="pointer-events-auto inline-flex items-center gap-1.5 rounded-xl bg-white/95 backdrop-blur-xs border border-slate-200 hover:bg-white px-3.5 py-2 text-xs font-bold text-[#1d516b] shadow-sm transition">
+                        <span>Buka di Google Maps</span>
+                        <span aria-hidden="true">↗</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        {{-- Declaration Checkbox --}}
+        <label class="flex items-start gap-2.5 text-xs text-slate-600 leading-relaxed cursor-pointer">
+            <input type="checkbox"
+                   name="pernyataan"
+                   required
+                   class="mt-0.5 w-4 h-4 rounded border-slate-300 text-[#1d516b] focus:ring-[#1d516b]">
+            <span>
+                Saya menyatakan bahwa seluruh data yang diisi telah sesuai dengan arahan Guru Pembimbing dan wali murid. Saya bersedia mengikuti seluruh regulasi K3 serta tata tertib di industri tujuan.
+            </span>
+        </label>
+
+        {{-- Submit Buttons --}}
+        <div class="flex flex-wrap items-center gap-3 pt-1">
+            <button type="button"
+                    id="btn-open-konfirmasi"
+                    class="inline-flex items-center gap-2 rounded-xl bg-[#1d516b] hover:bg-[#153e52] px-6 py-2.5 text-xs sm:text-sm font-bold text-white shadow-2xs transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1d516b]">
+                <span>Ajukan</span>
+                <span aria-hidden="true">→</span>
+            </button>
+
+            <button type="submit"
+                    id="btn-simpan-draft"
+                    formnovalidate
+                    class="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white hover:bg-slate-50 px-5 py-2.5 text-xs sm:text-sm font-semibold text-slate-700 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400">
+                Simpan Draf
+            </button>
+        </div>
+    </form>
+</div>
+
+{{-- Modal Konfirmasi Pengajuan PKL --}}
+<div id="modal-konfirmasi-pkl"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="modal-konfirmasi-title"
+     class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+    <div id="modal-konfirmasi-panel"
+         class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200">
+        <div class="flex items-start justify-between gap-3">
+            <div class="flex items-start gap-3">
+                <span class="w-10 h-10 rounded-xl bg-[#eef5f8] border border-sky-100 text-[#1d516b] flex items-center justify-center shrink-0" aria-hidden="true">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    </svg>
+                </span>
+                <div>
+                    <h2 id="modal-konfirmasi-title" class="text-base font-extrabold text-slate-900">Konfirmasi Pengajuan PKL</h2>
+                    <p class="mt-0.5 text-xs text-slate-500">Pastikan data dan dokumen yang Anda kirimkan sudah benar dan lengkap.</p>
+                </div>
+            </div>
+
+            <button type="button"
+                    id="btn-close-konfirmasi"
+                    aria-label="Tutup dialog"
+                    class="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+
+        <div class="mt-5 rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-2.5 text-xs">
+            <div class="flex items-start justify-between gap-4">
+                <span class="text-slate-500 shrink-0">Siswa Pemohon</span>
+                <span class="text-right text-slate-900">
+                    <strong>{{ $siswa->nama }}</strong>
+                    <span class="text-slate-500">({{ $siswa->rombel?->nama_kode ?? $siswa->rombel?->nama_rombel ?? '-' }} · {{ $siswa->nis ?? '-' }})</span>
+                </span>
+            </div>
+
+            <div class="flex items-start justify-between gap-4">
+                <span class="text-slate-500 shrink-0">Industri Tujuan</span>
+                <strong id="konfirmasi-industri" class="text-right text-[#1d516b]">-</strong>
+            </div>
+
+            <div class="flex items-start justify-between gap-4">
+                <span class="text-slate-500 shrink-0">Periode Pelaksanaan</span>
+                <span class="text-right text-slate-900">
+                    <strong id="konfirmasi-periode">-</strong>
+                    <span id="konfirmasi-durasi" class="text-emerald-700 font-semibold"></span>
+                </span>
+            </div>
+
+            <div class="flex items-center justify-between gap-4">
+                <span class="text-slate-500 shrink-0">Dokumen Terlampir</span>
+                <div class="flex items-center justify-end gap-2 min-w-0">
+                    <span id="konfirmasi-dok-badge"
+                          class="hidden px-1.5 py-0.5 rounded bg-rose-50 border border-rose-200 text-rose-600 text-[10px] font-extrabold shrink-0">
+                        PDF
+                    </span>
+                    <span id="konfirmasi-dokumen" class="font-semibold text-slate-800 truncate">Tidak ada lampiran</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-4 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5 flex items-start gap-2.5 text-xs text-emerald-800 leading-relaxed">
+            <svg class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            <span>
+                Pengajuan yang telah dikirimkan akan diverifikasi oleh Guru Pembimbing dan Pokja Hubin. Data tujuan industri tidak dapat diubah selama proses verifikasi berlangsung.
+            </span>
+        </div>
+
+        <div class="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+            <button type="button"
+                    id="btn-periksa-kembali"
+                    class="rounded-xl border border-slate-200 bg-white hover:bg-slate-50 px-5 py-2.5 text-xs font-bold text-slate-700 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400">
+                Periksa Kembali
+            </button>
+
+            <button type="button"
+                    id="btn-kirim-pengajuan"
+                    class="inline-flex items-center gap-1.5 rounded-xl bg-[#1d516b] hover:bg-[#153e52] px-5 py-2.5 text-xs font-bold text-white shadow-2xs transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1d516b]">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M5 13l4 4L19 7"/>
+                </svg>
+                <span>Ya, Kirim Pengajuan</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function () {
+        const select = document.getElementById('industri');
+        const kuotaEl = document.getElementById('kuota-industri');
+        const alamatEl = document.getElementById('alamat-industri');
+        const alamatPetaEl = document.getElementById('alamat-peta');
+        const jarakEl = document.getElementById('jarak-sekolah');
+        const petaEl = document.getElementById('peta');
+        const iframeEl = document.getElementById('map-iframe');
+        const fallbackEl = document.getElementById('map-fallback');
+
+        const schoolLat = -6.4472;
+        const schoolLng = 106.9056;
+
+        function calcDistanceKm(lat1, lon1, lat2, lon2) {
+            const R = 6371;
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLon = (lon2 - lon1) * Math.PI / 180;
+            const a = Math.sin(dLat / 2) * Math.sin(dLat / 2)
+                + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180)
+                * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+            return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        }
+
+        function syncIndustry() {
+            if (!select || select.selectedIndex < 0) return;
+            const opt = select.options[select.selectedIndex];
+            if (!opt || !opt.value) return;
+
+            const nama = opt.dataset.nama || opt.textContent.trim();
+            const alamat = opt.dataset.alamat || 'Alamat belum tersedia';
+            const kuota = opt.dataset.kuota ?? '0';
+            const lat = parseFloat(opt.dataset.lat);
+            const lng = parseFloat(opt.dataset.lng);
+
+            kuotaEl.textContent = kuota + ' Siswa';
+            alamatEl.textContent = alamat;
+            alamatPetaEl.textContent = nama + ' · ' + alamat;
+
+            if (!Number.isNaN(lat) && !Number.isNaN(lng)) {
+                const km = calcDistanceKm(schoolLat, schoolLng, lat, lng).toFixed(1);
+                jarakEl.textContent = 'JARAK: ±' + km + ' KM DARI SEKOLAH';
+                petaEl.href = `https://www.google.com/maps?q=${lat},${lng}`;
+
+                const delta = 0.018;
+                const bbox = `${lng - delta},${lat - delta},${lng + delta},${lat + delta}`;
+                iframeEl.src = `https://www.openstreetmap.org/export/embed.html?bbox=${encodeURIComponent(bbox)}&layer=mapnik&marker=${lat},${lng}`;
+                iframeEl.classList.remove('hidden');
+                fallbackEl.classList.add('hidden');
+            } else {
+                jarakEl.textContent = 'LOKASI MITRA INDUSTRI';
+                petaEl.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(nama + ' ' + alamat)}`;
+                iframeEl.classList.add('hidden');
+                fallbackEl.classList.remove('hidden');
+            }
+        }
+
+        syncIndustry();
+        if (select) {
+            select.addEventListener('change', syncIndustry);
+        }
+
+        const dropzone = document.getElementById('dropzone');
+        const fileInput = document.getElementById('dokumen-input');
+        const preview = document.getElementById('file-preview');
+        const fileNameEl = document.getElementById('file-name');
+        const fileMetaEl = document.getElementById('file-meta');
+        const fileExtBadge = document.getElementById('file-ext-badge');
+        const removeBtn = document.getElementById('remove-file-btn');
+        const hapusInput = document.getElementById('hapus-dokumen');
+
+        function formatBytes(bytes) {
+            if (bytes < 1024) return bytes + ' B';
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+            return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+        }
+
+        function showSelectedFile(file) {
+            if (!file) return;
+            const ext = (file.name.split('.').pop() || 'FILE').toUpperCase().slice(0, 4);
+            fileExtBadge.textContent = ext;
+            fileNameEl.textContent = file.name;
+            fileMetaEl.textContent = formatBytes(file.size) + ' · Siap dilampirkan';
+            hapusInput.value = '0';
+            preview.classList.remove('hidden');
+            preview.classList.add('flex');
+        }
+
+        if (fileInput) {
+            fileInput.addEventListener('change', () => {
+                if (fileInput.files && fileInput.files[0]) {
+                    showSelectedFile(fileInput.files[0]);
+                }
+            });
+        }
+
+        if (dropzone && fileInput) {
+            ['dragenter', 'dragover'].forEach((evt) => {
+                dropzone.addEventListener(evt, (e) => {
+                    e.preventDefault();
+                    dropzone.classList.add('border-[#1d516b]', 'bg-[#eef5f8]/60');
+                });
+            });
+            ['dragleave', 'drop'].forEach((evt) => {
+                dropzone.addEventListener(evt, (e) => {
+                    e.preventDefault();
+                    dropzone.classList.remove('border-[#1d516b]', 'bg-[#eef5f8]/60');
+                });
+            });
+            dropzone.addEventListener('drop', (e) => {
+                const files = e.dataTransfer?.files;
+                if (files && files.length > 0) {
+                    const dt = new DataTransfer();
+                    dt.items.add(files[0]);
+                    fileInput.files = dt.files;
+                    showSelectedFile(files[0]);
+                }
+            });
+        }
+
+        if (removeBtn && fileInput) {
+            removeBtn.addEventListener('click', () => {
+                fileInput.value = '';
+                hapusInput.value = '1';
+                preview.classList.add('hidden');
+                preview.classList.remove('flex');
+            });
+        }
+
+        const form = document.getElementById('form-ajukan-pkl');
+        const actionInput = document.getElementById('form-action');
+        const btnOpenModal = document.getElementById('btn-open-konfirmasi');
+        const btnDraft = document.getElementById('btn-simpan-draft');
+        const modal = document.getElementById('modal-konfirmasi-pkl');
+        const modalPanel = document.getElementById('modal-konfirmasi-panel');
+        const btnCloseModal = document.getElementById('btn-close-konfirmasi');
+        const btnPeriksa = document.getElementById('btn-periksa-kembali');
+        const btnKirim = document.getElementById('btn-kirim-pengajuan');
+        const mulaiInput = document.getElementById('tanggal_mulai');
+        const selesaiInput = document.getElementById('tanggal_selesai');
+
+        const konfIndustri = document.getElementById('konfirmasi-industri');
+        const konfPeriode = document.getElementById('konfirmasi-periode');
+        const konfDurasi = document.getElementById('konfirmasi-durasi');
+        const konfDokBadge = document.getElementById('konfirmasi-dok-badge');
+        const konfDokumen = document.getElementById('konfirmasi-dokumen');
+
+        const monthsShort = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+
+        function formatIndoDate(dateStr) {
+            if (!dateStr) return '-';
+            const parts = dateStr.split('-');
+            if (parts.length !== 3) return dateStr;
+            const y = parts[0];
+            const m = parseInt(parts[1], 10) - 1;
+            const d = parts[2].padStart(2, '0');
+            return `${d} ${monthsShort[m] ?? parts[1]} ${y}`;
+        }
+
+        function calcDurationLabel(startStr, endStr) {
+            if (!startStr || !endStr) return '';
+            const start = new Date(startStr + 'T00:00:00');
+            const end = new Date(endStr + 'T00:00:00');
+            const diffDays = Math.round((end - start) / (1000 * 60 * 60 * 24));
+            if (Number.isNaN(diffDays) || diffDays <= 0) return '';
+            const months = Math.max(1, Math.round(diffDays / 30));
+            return `(${months} Bulan)`;
+        }
+
+        function openConfirmationModal() {
+            if (!form || !modal) return;
+            if (!form.reportValidity()) return;
+
+            const opt = select && select.selectedIndex >= 0 ? select.options[select.selectedIndex] : null;
+            konfIndustri.textContent = opt ? (opt.dataset.nama || opt.textContent.trim()) : '-';
+            konfPeriode.textContent = `${formatIndoDate(mulaiInput?.value)} - ${formatIndoDate(selesaiInput?.value)}`;
+            konfDurasi.textContent = calcDurationLabel(mulaiInput?.value, selesaiInput?.value);
+
+            const hasNewFile = fileInput && fileInput.files && fileInput.files[0];
+            const hasExisting = !preview.classList.contains('hidden') && fileNameEl && fileNameEl.textContent.trim() !== '';
+
+            if (hasNewFile) {
+                const file = fileInput.files[0];
+                const ext = (file.name.split('.').pop() || 'FILE').toUpperCase().slice(0, 4);
+                konfDokBadge.textContent = ext;
+                konfDokBadge.classList.remove('hidden');
+                konfDokumen.textContent = file.name;
+                konfDokumen.classList.remove('text-slate-500', 'italic');
+                konfDokumen.classList.add('text-slate-800');
+            } else if (hasExisting) {
+                konfDokBadge.textContent = fileExtBadge.textContent.trim() || 'PDF';
+                konfDokBadge.classList.remove('hidden');
+                konfDokumen.textContent = fileNameEl.textContent.trim();
+                konfDokumen.classList.remove('text-slate-500', 'italic');
+                konfDokumen.classList.add('text-slate-800');
+            } else {
+                konfDokBadge.classList.add('hidden');
+                konfDokumen.textContent = 'Tidak ada lampiran';
+                konfDokumen.classList.add('text-slate-500', 'italic');
+                konfDokumen.classList.remove('text-slate-800');
+            }
+
+            modal.classList.remove('hidden');
+            btnKirim?.focus();
+        }
+
+        function closeConfirmationModal() {
+            if (!modal) return;
+            modal.classList.add('hidden');
+            btnOpenModal?.focus();
+        }
+
+        btnOpenModal?.addEventListener('click', openConfirmationModal);
+        btnCloseModal?.addEventListener('click', closeConfirmationModal);
+        btnPeriksa?.addEventListener('click', closeConfirmationModal);
+
+        btnDraft?.addEventListener('click', () => {
+            if (actionInput) actionInput.value = 'draft';
+        });
+
+        btnKirim?.addEventListener('click', () => {
+            if (actionInput) actionInput.value = 'ajukan';
+            form?.submit();
+        });
+
+        modal?.addEventListener('click', (e) => {
+            if (modalPanel && !modalPanel.contains(e.target)) {
+                closeConfirmationModal();
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && modal && !modal.classList.contains('hidden')) {
+                closeConfirmationModal();
+            }
+        });
+    })();
+</script>
+@endif
 @endsection
-
