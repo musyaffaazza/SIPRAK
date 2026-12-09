@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpFoundation\Response;
 
 class EnsureRole
@@ -26,7 +27,8 @@ class EnsureRole
                 || in_array('Wali Kelas', $roles, true),
             'pembimbing' => str_contains($username, 'pembimbing')
                 || in_array('Pembimbing PKL', $roles, true)
-                || in_array('Pembimbing', $roles, true),
+                || in_array('Pembimbing', $roles, true)
+                || ($guru && DB::table('pembimbing_penugasan')->where('pembimbing_guru_id', $guru->id)->exists()),
             default => false,
         };
 

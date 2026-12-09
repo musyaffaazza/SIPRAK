@@ -63,7 +63,12 @@ Route::post('/login', function (\Illuminate\Http\Request $request) {
             return redirect()->route('kaprog.murid-pkl.index');
         }
 
-        if ($guru && (in_array('Pembimbing PKL', (array) $guru->roles_list) || in_array('Pembimbing', (array) $guru->roles_list))) {
+        $isPembimbing = $guru && (
+            in_array('Pembimbing PKL', (array) $guru->roles_list)
+            || in_array('Pembimbing', (array) $guru->roles_list)
+            || \Illuminate\Support\Facades\DB::table('pembimbing_penugasan')->where('pembimbing_guru_id', $guru->id)->exists()
+        );
+        if ($isPembimbing) {
             return redirect()->route('pembimbing.murid.index');
         }
 
@@ -232,8 +237,11 @@ Route::prefix('pembimbing')->name('pembimbing.')->middleware(['auth', 'role.only
     Route::get('/', fn () => redirect()->route('pembimbing.murid.index'));
     Route::get('/daftar-murid', [PembimbingDashboardController::class, 'index'])->name('murid.index');
     Route::get('/jurnal', [PembimbingDashboardController::class, 'jurnal'])->name('jurnal.index');
+    Route::post('/jurnal/{id}/review', [PembimbingDashboardController::class, 'reviewJurnal'])->name('jurnal.review');
     Route::get('/absensi', [PembimbingDashboardController::class, 'absensi'])->name('absensi.index');
+    Route::post('/absensi/{id}/verifikasi', [PembimbingDashboardController::class, 'verifyAbsensi'])->name('absensi.verifikasi');
     Route::get('/beri-nilai', [PembimbingDashboardController::class, 'nilai'])->name('nilai.index');
+    Route::post('/beri-nilai', [PembimbingDashboardController::class, 'simpanNilai'])->name('nilai.store');
 });
 
 // Kaprog Routes
