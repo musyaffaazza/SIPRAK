@@ -148,12 +148,24 @@ class MuridPklController extends Controller
         }
 
         // Retrieve all matching records to format and apply status filter accurately
-        $allSiswas = $query->get();
+        $allSiswas = $query
+            ->withMax('pengajuanPkl', 'updated_at')
+            ->orderByDesc('pengajuan_pkl_max_updated_at')
+            ->orderByDesc('id')
+            ->get();
 
         $formattedList = $allSiswas->map(function ($s) {
             $profile = $this->primaryProfiles[$s->nisn] ?? null;
 
-            if ($profile) {
+            $waitingKaprog = $s->pengajuanPkl?->status === 'menunggu_kaprog';
+
+            if ($waitingKaprog) {
+                $posisi = 'Menunggu penempatan Kaprog';
+                $kehadiran = null;
+                $status = 'Menunggu Persetujuan Kaprog';
+                $avatarColor = 'amber';
+                $isWarningPosisi = false;
+            } elseif ($profile) {
                 $posisi = $profile['posisi'];
                 $kehadiran = $profile['kehadiran'];
                 $status = $profile['status'];
@@ -216,6 +228,8 @@ class MuridPklController extends Controller
                 'is_warning_posisi' => $isWarningPosisi,
                 'kehadiran' => $kehadiran,
                 'status' => $status,
+                'pengajuan_updated_at' => $s->pengajuan_pkl_max_updated_at ?? 0,
+                'pengajuan_id' => $s->pengajuanPkl?->id,
             ];
         });
 
@@ -227,9 +241,12 @@ class MuridPklController extends Controller
             })->values();
         }
 
-        // Sort: Keep primary students 01-12 first in exact order, then the rest
+        // Newest PKL submissions first; preserve primary order only for ties.
         $primaryKeys = array_keys($this->primaryProfiles);
         $sortedList = $formattedList->sort(function ($a, $b) use ($primaryKeys) {
+            if ($a->pengajuan_updated_at !== $b->pengajuan_updated_at) {
+                return $b->pengajuan_updated_at <=> $a->pengajuan_updated_at;
+            }
             $posA = array_search($a->nisn, $primaryKeys);
             $posB = array_search($b->nisn, $primaryKeys);
 

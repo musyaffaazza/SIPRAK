@@ -302,6 +302,7 @@
 
                 <!-- Card Actions: Tolak & Setujui -->
                 <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-3">
+                    @if(in_array($p->status, ['menunggu_walikelas', 'menunggu'], true))
                     <!-- Tombol Tolak (Toggle Drawer) -->
                     <button type="button"
                             @click="toggleReject('{{ $p->id }}')"
@@ -323,6 +324,11 @@
                             <span>Setujui & Bubuhkan E-Sign</span>
                         </button>
                     </form>
+                    @else
+                        <span class="px-4 py-2 text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl">
+                            Diteruskan ke Kaprog
+                        </span>
+                    @endif
                 </div>
 
                 <!-- Drawer Alasan Penolakan untuk Siswa -->

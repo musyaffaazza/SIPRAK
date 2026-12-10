@@ -10,7 +10,7 @@ class GuruRplSeeder extends Seeder
 {
     public function run(): void
     {
-        DB::statement('SET FOREIGN_KEY_CHECKS=0;');
+        if (DB::getDriverName() === 'mysql') DB::statement('SET FOREIGN_KEY_CHECKS=0;');
 
         $keepNips = ['198801012026011001', '198901022026011002', '197804122005011008'];
         $keepIds = DB::table('guru')->whereIn('nip', $keepNips)->pluck('id')->all();
@@ -36,7 +36,7 @@ class GuruRplSeeder extends Seeder
             ->where('email', '!=', 'admin@smkn1gunungputri.sch.id')
             ->delete();
 
-        DB::statement('SET FOREIGN_KEY_CHECKS=1;');
+        if (DB::getDriverName() === 'mysql') DB::statement('SET FOREIGN_KEY_CHECKS=1;');
 
         $rpl = DB::table('jurusan')->where('kode', 'RPL')->first();
 
@@ -58,10 +58,10 @@ class GuruRplSeeder extends Seeder
                 'nama' => 'Doni Setiawan, S.Kom.',
             ],
             [
-                'username' => 'pembimbing.bambang',
-                'email' => 'bambang.wijaya@smkn1gunungputri.sch.id',
-                'nip' => '197804122005011008',
-                'nama' => 'Drs. Bambang Wijaya, M.Pd.',
+                'username' => 'pembimbing',
+                'email' => 'pembimbing@smkn1gunungputri.sch.id',
+                'nip' => '197503152002121002',
+                'nama' => 'Drs. Bambang Wijaya',
             ],
         ];
 

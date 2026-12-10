@@ -462,10 +462,10 @@
                                         <span class="w-1.5 h-1.5 rounded-full bg-[#34d399]"></span>
                                         Aktif Magang
                                     </span>
-                                @elseif($siswa->status === 'Menunggu Konfirmasi')
+                                @elseif(in_array($siswa->status, ['Menunggu Konfirmasi', 'Menunggu Persetujuan Kaprog'], true))
                                     <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-amber-50 text-amber-800 border border-amber-200 rounded-full text-[11px] font-bold shadow-2xs">
                                         <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                                        Menunggu Konfirmasi
+                                        {{ $siswa->status === 'Menunggu Persetujuan Kaprog' ? 'Menunggu Persetujuan Kaprog' : 'Menunggu Konfirmasi' }}
                                     </span>
                                 @elseif($siswa->status === 'Selesai PKL')
                                     <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-sky-100 text-sky-800 border border-sky-200 rounded-full text-[11px] font-bold shadow-2xs">
@@ -478,6 +478,7 @@
                                     </span>
                                 @endif
                             </td>
+
                         </tr>
                     @empty
                         <tr>

@@ -12,7 +12,7 @@ class IndustriDisplaySeeder extends Seeder
 {
     public function run(): void
     {
-        DB::statement('SET FOREIGN_KEY_CHECKS=0;');
+        if (DB::getDriverName() === 'mysql') DB::statement('SET FOREIGN_KEY_CHECKS=0;');
 
         Industri::truncate();
         DB::table('industri_jurusan')->truncate();
@@ -204,6 +204,6 @@ class IndustriDisplaySeeder extends Seeder
             }
         }
 
-        DB::statement('SET FOREIGN_KEY_CHECKS=1;');
+        if (DB::getDriverName() === 'mysql') DB::statement('SET FOREIGN_KEY_CHECKS=1;');
     }
 }

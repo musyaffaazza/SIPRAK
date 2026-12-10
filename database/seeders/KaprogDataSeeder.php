@@ -17,7 +17,7 @@ class KaprogDataSeeder extends Seeder
 {
     public function run(): void
     {
-        DB::statement('SET FOREIGN_KEY_CHECKS=0;');
+        if (DB::getDriverName() === 'mysql') DB::statement('SET FOREIGN_KEY_CHECKS=0;');
 
         // 1. Create or update Kaprog User & Guru
         $kaprogUser = User::where('username', 'kaprog')->orWhere('username', 'kaprog_rpl')->first();
@@ -138,8 +138,6 @@ class KaprogDataSeeder extends Seeder
         // Setup additional teachers if they don't exist
         $teachersData = [
             ['nama' => 'Drs. Bambang Wijaya', 'nip' => '197503152002121002', 'email' => 'bambang.wijaya@smkn1gunungputri.sch.id', 'gender' => 'Laki-laki', 'role' => 'Pembimbing PKL'],
-            ['nama' => 'Siti Rahmawati, S.Kom', 'nip' => '198506202010012015', 'email' => 'siti.rahmawati@smkn1gunungputri.sch.id', 'gender' => 'Perempuan', 'role' => 'Pembimbing PKL'],
-            ['nama' => 'Dra. Hj. Nurhayati', 'nip' => '196811241994032001', 'email' => 'nurhayati@smkn1gunungputri.sch.id', 'gender' => 'Perempuan', 'role' => 'Wali Kelas XII RPL 2'],
             ['nama' => 'Ahmad Rofiq, S.Pd', 'nip' => '198204182008011009', 'email' => 'ahmad.rofiq@smkn1gunungputri.sch.id', 'gender' => 'Laki-laki', 'role' => 'Wali Kelas XII RPL 1'],
         ];
 
@@ -168,6 +166,17 @@ class KaprogDataSeeder extends Seeder
                 ]);
             }
             $guruMap[$t['nama']] = $g;
+        }
+
+        // Keep Wali Kelas role and rombel mapping aligned with login checks.
+        $waliRpl1 = $guruMap['Ahmad Rofiq, S.Pd'] ?? null;
+        if ($waliRpl1) {
+            $waliRpl1->update([
+                'roles_list' => ['Wali Kelas'],
+                'kelas_diampu' => 'XII RPL 1',
+                'keterangan_diampu' => 'Wali Kelas XII RPL 1',
+            ]);
+            Rombel::where('nama_kode', 'XII RPL 1')->update(['wali_kelas_guru_id' => $waliRpl1->id]);
         }
 
         // 4. Setup 28 Mitra DU/DI for RPL matching the screenshot
@@ -204,7 +213,7 @@ class KaprogDataSeeder extends Seeder
 
         $industriMap = [];
         foreach ($industrisData as $ind) {
-            $pembimbingGuru = $guruMap[$ind['pembimbing']] ?? null;
+            $pembimbingGuru = $guruMap[$ind['pembimbing']] ?? $guruMap['Drs. Bambang Wijaya'] ?? null;
             $industri = Industri::where('nama', $ind['nama'])->first();
             if (!$industri) {
                 $industri = Industri::create([
@@ -542,6 +551,6 @@ class KaprogDataSeeder extends Seeder
             }
         }
 
-        DB::statement('SET FOREIGN_KEY_CHECKS=1;');
+        if (DB::getDriverName() === 'mysql') DB::statement('SET FOREIGN_KEY_CHECKS=1;');
     }
 }

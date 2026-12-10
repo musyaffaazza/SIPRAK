@@ -69,7 +69,7 @@ class SiswaController extends Controller
             $perPage = 10;
         }
 
-        $siswas = (clone $query)->orderBy('id', 'asc')->paginate($perPage)->withQueryString();
+        $siswas = (clone $query)->orderByDesc('updated_at')->orderByDesc('id')->paginate($perPage)->withQueryString();
 
         // 4 KPI Summary Stats (Always whole school)
         $totalSiswa = Siswa::count();
@@ -338,7 +338,7 @@ class SiswaController extends Controller
             }
         }
 
-        $siswas = $query->orderBy('id', 'asc')->get();
+        $siswas = $query->orderByDesc('updated_at')->orderByDesc('id')->get();
 
         $columns = [
             ['label' => 'No', 'width' => 6, 'type' => 'number', 'align' => 'center'],

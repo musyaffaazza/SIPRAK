@@ -18,7 +18,7 @@ class WaliKelasSeeder extends Seeder
 {
     public function run(): void
     {
-        DB::statement('SET FOREIGN_KEY_CHECKS=0;');
+        if (DB::getDriverName() === 'mysql') DB::statement('SET FOREIGN_KEY_CHECKS=0;');
 
         // 1. Setup Jurusan RPL
         $jurusan = Jurusan::where('kode', 'RPL')->first();
@@ -114,9 +114,6 @@ class WaliKelasSeeder extends Seeder
         // 4. Setup Guru Pembimbing
         $pembimbingList = [
             ['nama' => 'Drs. Bambang Wijaya', 'nip' => '197503152002121002', 'email' => 'bambang.wijaya@smkn1gunungputri.sch.id'],
-            ['nama' => 'Budi Santoso, S.Kom', 'nip' => '198107222006041008', 'email' => 'budi.santoso@smkn1gunungputri.sch.id'],
-            ['nama' => 'Ir. Eko Prasetyo', 'nip' => '197904122005021005', 'email' => 'eko.prasetyo@smkn1gunungputri.sch.id'],
-            ['nama' => 'Dra. Hj. Nurhayati', 'nip' => '196811241994032001', 'email' => 'nurhayati@smkn1gunungputri.sch.id'],
         ];
 
         $guruMap = [];
@@ -329,7 +326,7 @@ class WaliKelasSeeder extends Seeder
             'UI/UX Designer', 'Network Engineer', 'IT Helpdesk', 'Database Support', 'QA Analyst'
         ];
 
-        $pembimbingNames = ['Drs. Bambang Wijaya', 'Budi Santoso, S.Kom', 'Ir. Eko Prasetyo', 'Dra. Hj. Nurhayati'];
+        $pembimbingNames = ['Drs. Bambang Wijaya'];
         $indKeys = array_keys($industriMap);
 
         $studentsToInsert = $primary;
@@ -445,7 +442,7 @@ class WaliKelasSeeder extends Seeder
 
                 // Pembimbing Penugasan
                 if ($sData['pembimbing']) {
-                    $guruPembimbing = $guruMap[$sData['pembimbing']] ?? null;
+                    $guruPembimbing = $guruMap[$sData['pembimbing']] ?? $guruMap['Drs. Bambang Wijaya'] ?? null;
                     if ($guruPembimbing) {
                         PembimbingPenugasan::create([
                             'siswa_id' => $siswa->id,
@@ -632,6 +629,6 @@ class WaliKelasSeeder extends Seeder
             }
         }
 
-        DB::statement('SET FOREIGN_KEY_CHECKS=1;');
+        if (DB::getDriverName() === 'mysql') DB::statement('SET FOREIGN_KEY_CHECKS=1;');
     }
 }

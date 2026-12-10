@@ -25,7 +25,9 @@ class DashboardController extends Controller
     {
         return Siswa::with(['rombel', 'pengajuanPkl.industri', 'penugasanPembimbing.pembimbing'])
             ->whereHas('penugasanPembimbing', fn ($query) => $query->where('pembimbing_guru_id', $guruId))
-            ->orderBy('nama');
+            ->withMax('pengajuanPkl', 'updated_at')
+            ->orderByDesc('pengajuan_pkl_max_updated_at')
+            ->orderByDesc('id');
     }
 
     public function index(Request $request)
@@ -39,7 +41,7 @@ class DashboardController extends Controller
                 ->orWhere('nis', 'like', "%{$search}%"));
         }
 
-        $students = $query->orderBy('nama')->get();
+        $students = $query->get();
         $selected = $students->firstWhere('nisn', '0068192341') ?? $students->first();
 
         return view('pembimbing.daftar-murid.index', compact('students', 'selected'));

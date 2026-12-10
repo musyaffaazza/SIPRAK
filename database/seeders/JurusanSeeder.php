@@ -11,6 +11,13 @@ class JurusanSeeder extends Seeder
     {
         DB::table('jurusan')->insert([
             [
+                'kode' => 'RPL',
+                'nama' => 'Rekayasa Perangkat Lunak',
+                'singkatan' => 'RPL',
+                'kaprog_guru_id' => null,
+                'status' => 'aktif',
+            ],
+            [
                 'kode' => 'PPLG',
                 'nama' => 'Pengembangan Perangkat Lunak dan Gim',
                 'singkatan' => 'PPLG',

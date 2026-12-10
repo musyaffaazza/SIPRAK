@@ -127,7 +127,9 @@ class MuridController extends Controller
         // All students in this rombel for stats
         $allRombelSiswas = Siswa::with(['pengajuanPkl.industri', 'penugasanPembimbing.pembimbing'])
             ->where('rombel_id', $rombelId)
-            ->get();
+            ->get()
+            ->sortByDesc(fn ($s) => $s->pengajuanPkl?->updated_at?->getTimestamp() ?? 0)
+            ->values();
 
         $totalSiswa = $allRombelSiswas->count();
 
@@ -427,15 +429,17 @@ class MuridController extends Controller
             ->whereHas('siswa', function($q) use ($rombel) {
                 $q->where('rombel_id', $rombel->id);
             })
+            ->orderByDesc('updated_at')
+            ->orderByDesc('id')
             ->get();
 
         $countMenunggu = $allPengajuans->whereIn('status', ['menunggu_walikelas', 'menunggu'])->count();
         $countDisetujui = $allPengajuans->whereIn('status', ['disetujui', 'menunggu_kaprog', 'menunggu_hubinmas'])->count();
         $countDitolak = $allPengajuans->where('status', 'ditolak')->count();
 
-        $menungguTabCount = max($countMenunggu, 3);
-        $disetujuiTabCount = $countDisetujui > 0 ? $countDisetujui : 31;
-        $ditolakTabCount = $countDitolak > 0 ? $countDitolak : 2;
+        $menungguTabCount = $countMenunggu;
+        $disetujuiTabCount = $countDisetujui;
+        $ditolakTabCount = $countDitolak;
 
         $menungguNav = $menungguTabCount;
 
@@ -490,7 +494,8 @@ class MuridController extends Controller
             );
         }
 
-        return back()->with('success', 'Semua berkas pengajuan PKL berhasil ditandatangani dan disetujui secara Batch e-Sign.');
+        return redirect()->route('wali-kelas.persetujuan.index', ['tab' => 'disetujui'])
+            ->with('success', 'Semua berkas pengajuan PKL berhasil ditandatangani dan diteruskan ke Kepala Program.');
     }
 
     /**
@@ -498,7 +503,11 @@ class MuridController extends Controller
      */
     public function approve(Request $request, $id)
     {
-        $pengajuan = PengajuanPkl::findOrFail($id);
+        $rombel = $this->resolveRombel($request);
+        $pengajuan = PengajuanPkl::whereKey($id)
+            ->whereIn('status', ['menunggu_walikelas', 'menunggu'])
+            ->whereHas('siswa', fn ($q) => $q->where('rombel_id', $rombel->id))
+            ->firstOrFail();
         $user = Auth::user();
         $guru = $user?->guru;
 
@@ -515,7 +524,8 @@ class MuridController extends Controller
             ]
         );
 
-        return back()->with('success', 'Pengajuan PKL berhasil disetujui dan diteruskan ke Kepala Program.');
+        return redirect()->route('wali-kelas.persetujuan.index', ['tab' => 'disetujui'])
+            ->with('success', 'Pengajuan PKL berhasil disetujui dan diteruskan ke Kepala Program.');
     }
 
     /**
@@ -523,7 +533,11 @@ class MuridController extends Controller
      */
     public function reject(Request $request, $id)
     {
-        $pengajuan = PengajuanPkl::findOrFail($id);
+        $rombel = $this->resolveRombel($request);
+        $pengajuan = PengajuanPkl::whereKey($id)
+            ->whereIn('status', ['menunggu_walikelas', 'menunggu'])
+            ->whereHas('siswa', fn ($q) => $q->where('rombel_id', $rombel->id))
+            ->firstOrFail();
         $user = Auth::user();
         $guru = $user?->guru;
 

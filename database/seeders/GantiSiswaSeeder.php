@@ -11,7 +11,7 @@ class GantiSiswaSeeder extends Seeder
 {
     public function run(): void
     {
-        DB::statement('SET FOREIGN_KEY_CHECKS=0;');
+        if (DB::getDriverName() === 'mysql') DB::statement('SET FOREIGN_KEY_CHECKS=0;');
 
         DB::table('penilaian')->truncate();
         DB::table('pembimbing_penugasan')->truncate();
@@ -29,7 +29,7 @@ class GantiSiswaSeeder extends Seeder
             DB::table('jurusan')->where('id', $tkj->id)->delete();
         }
 
-        DB::statement('SET FOREIGN_KEY_CHECKS=1;');
+        if (DB::getDriverName() === 'mysql') DB::statement('SET FOREIGN_KEY_CHECKS=1;');
 
         $rombel = DB::table('rombel')
             ->where('nama_kode', 'XII RPL 1')

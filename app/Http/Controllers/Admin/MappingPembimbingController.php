@@ -77,7 +77,7 @@ class MappingPembimbingController extends Controller
         }
 
         // Sort by ID / Featured NIS priority
-        $pengajuans = $query->orderBy('id', 'asc')->paginate(10)->withQueryString();
+        $pengajuans = $query->orderByDesc('updated_at')->orderByDesc('id')->paginate(10)->withQueryString();
 
         // 3 Summary Stats Cards
         $totalSiswaPkl = PengajuanPkl::where('status', 'disetujui')->count();

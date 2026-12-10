@@ -45,8 +45,8 @@ class PersetujuanPklController extends Controller
         } elseif ($activeTab === 'ditolak') {
             $query->where('status', 'ditolak');
         } else {
-            // Tab 'menunggu' (semua yang belum disetujui / butuh keputusan kaprog)
-            $query->whereIn('status', ['menunggu_kaprog', 'menunggu', 'draft', 'menunggu_walikelas']);
+            // Kaprog only sees submissions already approved by Wali Kelas.
+            $query->where('status', 'menunggu_kaprog');
         }
 
         // Filter Pencarian (Nama Siswa, NISN, Nama Perusahaan)
@@ -72,7 +72,7 @@ class PersetujuanPklController extends Controller
             });
         }
 
-        $records = $query->latest('dibuat_pada')->get();
+        $records = $query->orderByDesc('updated_at')->orderByDesc('dibuat_pada')->orderByDesc('id')->get();
 
         // Format data dinamis untuk tampilan view
         $antrean = $records->map(function ($p, $index) {
@@ -130,7 +130,7 @@ class PersetujuanPklController extends Controller
 
         // Hitung metrik dinamis riil dari database Admin
         $menungguCount = PengajuanPkl::whereHas('siswa', fn ($q) => $q->where('jurusan_id', $jurusanId))
-            ->whereIn('status', ['menunggu_kaprog', 'menunggu', 'draft', 'menunggu_walikelas'])
+            ->where('status', 'menunggu_kaprog')
             ->count();
 
         $disetujuiCount = PengajuanPkl::whereHas('siswa', fn ($q) => $q->where('jurusan_id', $jurusanId))
@@ -165,15 +165,17 @@ class PersetujuanPklController extends Controller
 
     public function approve(Request $request, $id)
     {
-        $pengajuan = PengajuanPkl::find($id);
-        if ($pengajuan) {
-            $pengajuan->update(['status' => 'disetujui']);
-            $pengajuan->siswa?->update(['status_pkl' => 'Sedang PKL']);
-            
-            // Update juga kuota industri terkait
-            if ($pengajuan->industri) {
-                $pengajuan->industri->increment('kuota_terisi');
-            }
+        $pengajuan = PengajuanPkl::whereKey($id)->where('status', 'menunggu_kaprog')->first();
+        if (!$pengajuan) {
+            return redirect()->back()->withErrors(['pengajuan' => 'Pengajuan harus disetujui Wali Kelas terlebih dahulu.']);
+        }
+
+        $pengajuan->update(['status' => 'disetujui']);
+        $pengajuan->siswa?->update(['status_pkl' => 'Sedang PKL']);
+
+        // Update juga kuota industri terkait
+        if ($pengajuan->industri) {
+            $pengajuan->industri->increment('kuota_terisi');
         }
 
         return redirect()->back()->with('success', 'Pengajuan PKL berhasil disetujui dengan E-Sign Kaprog terotentikasi BSrE/BSSN!');
@@ -183,35 +185,40 @@ class PersetujuanPklController extends Controller
     {
         $ids = $request->input('selected_ids', []);
         if (!empty($ids)) {
+            $ids = PengajuanPkl::whereIn('id', $ids)
+                ->where('status', 'menunggu_kaprog')
+                ->pluck('id');
             PengajuanPkl::whereIn('id', $ids)->update(['status' => 'disetujui']);
             
             $siswaIds = PengajuanPkl::whereIn('id', $ids)->pluck('siswa_id');
             Siswa::whereIn('id', $siswaIds)->update(['status_pkl' => 'Sedang PKL']);
         }
 
-        $count = count($ids) ?: 1;
+        $count = count($ids);
         return redirect()->back()->with('success', "Berhasil menyetujui {$count} berkas pengajuan PKL terpilih dengan Batch E-Sign!");
     }
 
     public function reject(Request $request, $id)
     {
         $catatan = $request->input('catatan', 'Pengajuan ditolak / perlu revisi industri.');
-        $pengajuan = PengajuanPkl::find($id);
-        if ($pengajuan) {
-            $pengajuan->update(['status' => 'ditolak']);
-            $pengajuan->siswa?->update(['status_pkl' => 'Belum PKL']);
+        $pengajuan = PengajuanPkl::whereKey($id)->where('status', 'menunggu_kaprog')->first();
+        if (!$pengajuan) {
+            return redirect()->back()->withErrors(['pengajuan' => 'Pengajuan harus disetujui Wali Kelas terlebih dahulu.']);
         }
+        $pengajuan->update(['status' => 'ditolak']);
+        $pengajuan->siswa?->update(['status_pkl' => 'Belum PKL']);
 
         return redirect()->back()->with('info', 'Catatan revisi telah berhasil dikirim ke Siswa dan Wali Kelas.');
     }
 
     public function dispensasi(Request $request, $id)
     {
-        $pengajuan = PengajuanPkl::find($id);
-        if ($pengajuan) {
-            $pengajuan->update(['status' => 'disetujui']);
-            $pengajuan->siswa?->update(['status_pkl' => 'Sedang PKL']);
+        $pengajuan = PengajuanPkl::whereKey($id)->where('status', 'menunggu_kaprog')->first();
+        if (!$pengajuan) {
+            return redirect()->back()->withErrors(['pengajuan' => 'Pengajuan harus disetujui Wali Kelas terlebih dahulu.']);
         }
+        $pengajuan->update(['status' => 'disetujui']);
+        $pengajuan->siswa?->update(['status_pkl' => 'Sedang PKL']);
 
         return redirect()->back()->with('success', 'Dispensasi khusus penempatan PKL berhasil disetujui.');
     }
