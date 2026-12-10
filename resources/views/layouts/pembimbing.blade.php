@@ -16,7 +16,15 @@
 <div class="flex min-h-[calc(100vh-5rem)]">
     <aside class="w-64 bg-white border-r p-5"><p class="text-xs font-bold tracking-wider text-slate-400 mb-4">MENU PEMBIMBING</p>@foreach([['pembimbing.murid.index','Daftar Murid'],['pembimbing.jurnal.index','Jurnal Murid'],['pembimbing.absensi.index','Absensi Murid'],['pembimbing.nilai.index','Beri Nilai']] as [$route,$label])<a href="{{ route($route) }}" class="block rounded-xl px-4 py-3 mb-1 {{ request()->routeIs($route) ? 'bg-[#0f2942] text-white font-bold' : 'text-slate-600' }}">{{ $label }}</a>@endforeach</aside>
     <main class="flex-1 p-8 max-w-7xl">
-        @if(session('success'))<div class="mb-5 rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-emerald-800 font-semibold">{{ session('success') }}</div>@endif
+        @if(session('success'))
+            <div id="success-toast" role="status" class="mb-5 flex items-center gap-3 rounded-2xl border border-emerald-200 bg-white px-4 py-3 text-emerald-800 shadow-lg shadow-emerald-900/5 transition duration-300" style="animation: toast-in .25s ease-out">
+                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-600" aria-hidden="true">✓</span>
+                <span class="font-semibold">{{ session('success') }}</span>
+                <button type="button" onclick="document.getElementById('success-toast').remove()" class="ml-auto rounded-lg p-1 text-emerald-500 transition hover:bg-emerald-50 hover:text-emerald-700" aria-label="Tutup notifikasi">×</button>
+            </div>
+            <style>@keyframes toast-in{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}</style>
+            <script>setTimeout(() => document.getElementById('success-toast')?.remove(), 3000);</script>
+        @endif
         @if($errors->any())<div class="mb-5 rounded-xl bg-rose-50 border border-rose-200 px-4 py-3 text-rose-800">{{ $errors->first() }}</div>@endif
         @yield('content')
     </main>

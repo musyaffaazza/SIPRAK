@@ -6,11 +6,7 @@
         <div><p class="text-sm text-slate-400">Guru Pembimbing › Beri Nilai</p><h1 class="text-3xl font-extrabold mt-2">Beri Nilai — {{ $student?->nama ?? 'Belum ada siswa' }}</h1></div>
         <a href="{{ route('pembimbing.murid.index') }}" class="px-4 py-2 bg-white border rounded-xl font-bold">Kembali</a>
     </div>
-    <form class="bg-white border rounded-2xl p-4">
-        <select name="siswa_id" onchange="this.form.submit()" class="px-4 py-3 bg-slate-50 border rounded-xl font-semibold">
-            @foreach($students as $item)<option value="{{ $item->id }}" @selected($student?->id === $item->id)>{{ $item->nama }} — {{ $item->nisn }}</option>@endforeach
-        </select>
-    </form>
+    <x-pembimbing.student-picker :students="$students" :student="$student" />
     @if($student)
     @php($teknis = $nilai?->nilai_teknis ?? 0)
     @php($sikap = $nilai?->nilai_sikap ?? 0)

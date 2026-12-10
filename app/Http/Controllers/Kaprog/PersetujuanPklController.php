@@ -111,7 +111,9 @@ class PersetujuanPklController extends Controller
                 'nama' => $siswa?->nama ?? 'Siswa RPL',
                 'initials' => $siswa?->initials ?? 'SW',
                 'kelas' => $rombel?->nama_kode ?? 'XII RPL',
-                'waktu_pengajuan' => $p->dibuat_pada ? $p->dibuat_pada->format('d M Y, H:i') . ' WIB' : '14 Mei 2025',
+                'waktu_pengajuan' => ($submittedAt = $p->getRawOriginal('dibuat_pada'))
+                    ? \Carbon\Carbon::parse($submittedAt, 'UTC')->setTimezone('Asia/Jakarta')->format('d M Y, H:i') . ' WIB'
+                    : '-',
                 'industri' => $industri?->nama ?? 'Mitra DU/DI',
                 'lokasi' => $industri?->wilayah ?? $industri?->alamat ?? 'Bogor',
                 'posisi' => $posisi,

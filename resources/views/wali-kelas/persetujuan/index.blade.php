@@ -156,7 +156,10 @@
                 $gender = $details['gender'] ?? ($siswa?->jenis_kelamin === 'P' ? 'Perempuan' : 'Laki-laki');
                 $avatarBg = $details['avatar_bg'] ?? 'bg-amber-100 text-amber-700';
                 $avatarInitials = $details['avatar_initials'] ?? strtoupper(substr($namaSiswa, 0, 2));
-                $submittedTime = $details['submitted_time'] ?? ($p->dibuat_pada ? $p->dibuat_pada->format('d M Y · H:i WIB') : '04 Sep 2026 · 09:15 WIB');
+                $submittedAt = $p->getRawOriginal('dibuat_pada');
+                $submittedTime = $submittedAt
+                    ? \Carbon\Carbon::parse($submittedAt, 'UTC')->setTimezone('Asia/Jakarta')->locale('id')->translatedFormat('d M Y · H:i') . ' WIB'
+                    : '-';
                 $companyName = $details['company_name'] ?? ($ind?->nama ?? 'Mitra DU/DI');
                 $bidang = $details['bidang'] ?? ($ind?->bidang_usaha ?? 'Teknologi Informasi');
                 $alamat = $details['alamat'] ?? ($ind?->alamat ?? 'Bogor');

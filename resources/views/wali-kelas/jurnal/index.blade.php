@@ -193,7 +193,7 @@
                     <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
                     </svg>
-                    <span>{{ \Carbon\Carbon::parse($selectedDate)->translatedFormat('l, d F Y') }} • 08:15 – 16:30 WIB</span>
+                    <span>{{ \Carbon\Carbon::parse($selectedDate)->translatedFormat('l, d F Y') }} • {{ $activeJurnal?->dibuat_pada ? \Carbon\Carbon::parse($activeJurnal->dibuat_pada, 'UTC')->setTimezone('Asia/Jakarta')->format('H:i') : '-' }} WIB</span>
                 </span>
             </div>
 
@@ -361,7 +361,7 @@
                                 <span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 text-[10px] font-bold">Foto Asli Kamera</span>
                             </div>
                             <div class="text-xs text-slate-500">
-                                Diambil: <strong class="text-slate-700 font-semibold">Senin, 07 Sep 2026 · 14:22:15 WIB</strong>
+                                Diambil: <strong class="text-slate-700 font-semibold">{{ $activeJurnal?->dibuat_pada ? \Carbon\Carbon::parse($activeJurnal->dibuat_pada, 'UTC')->setTimezone('Asia/Jakarta')->locale('id')->translatedFormat('l, d M Y · H:i:s') . ' WIB' : '-' }}</strong>
                             </div>
                             <p class="text-xs text-slate-600 leading-relaxed">
                                 Foto menunjukkan siswa saat melakukan perapihan cable organizer velcro strap pada rack server lantai 2 dan pengujian switch port status.
@@ -402,7 +402,7 @@
                                 Bpk. Hendra Kurniawan, S.T. <span class="font-normal text-slate-500">(Instruktur Mentor DU/DI)</span>
                             </div>
                             <div class="text-[10px] text-slate-400 mt-0.5">
-                                Diverifikasi pada: 07 Sep 2026 • 17:05 WIB
+                                Diverifikasi pada: {{ $activeJurnal?->ditinjau_pada ? \Carbon\Carbon::parse($activeJurnal->ditinjau_pada, 'UTC')->setTimezone('Asia/Jakarta')->locale('id')->translatedFormat('d M Y • H:i') . ' WIB' : '-' }}
                             </div>
                         </div>
                     </div>

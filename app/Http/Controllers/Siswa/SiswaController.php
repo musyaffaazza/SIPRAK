@@ -234,7 +234,7 @@ class SiswaController extends Controller
                 'deskripsi' => $data['kegiatan'],
                 'bukti_url' => $bukti,
                 'status' => $isDraft ? 'draft' : 'diajukan',
-                'dibuat_pada' => now(),
+                'dibuat_pada' => now('UTC'),
             ]
         );
 

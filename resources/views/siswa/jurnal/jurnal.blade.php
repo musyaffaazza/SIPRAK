@@ -110,12 +110,18 @@
                 <tbody class="divide-y divide-slate-100 text-xs">
                     @forelse($items as $item)
                         @php
-                            $hasCatatan = !empty($item->solusi) || $item->status === 'disetujui' || $item->status === 'ditolak';
+                            $hasCatatan = !empty($item->catatan_pembimbing);
                             $tanggalFormatted = \Carbon\Carbon::parse($item->tanggal)->locale('id')->translatedFormat('l, d M Y');
                             $tanggalLengkap = \Carbon\Carbon::parse($item->tanggal)->locale('id')->translatedFormat('l, d F Y');
                             $waktuFormatted = $item->dibuat_pada
-                                ? \Carbon\Carbon::parse($item->dibuat_pada)->format('H:i')
-                                : '16:30';
+                                ? \Carbon\Carbon::parse($item->dibuat_pada, 'UTC')->setTimezone('Asia/Jakarta')->format('H:i')
+                                : '-';
+                            $waktuTinjauFormatted = $item->ditinjau_pada
+                                ? \Carbon\Carbon::parse($item->ditinjau_pada, 'UTC')->setTimezone('Asia/Jakarta')->format('H:i')
+                                : $waktuFormatted;
+                            $tanggalTinjauLengkap = $item->ditinjau_pada
+                                ? \Carbon\Carbon::parse($item->ditinjau_pada, 'UTC')->setTimezone('Asia/Jakarta')->locale('id')->translatedFormat('l, d F Y')
+                                : $tanggalLengkap;
                             $absRecord = isset($absensiByDate) ? $absensiByDate->get($item->tanggal) : null;
                             $waktuKehadiran = ($absRecord && $absRecord->jam_masuk)
                                 ? substr($absRecord->jam_masuk, 0, 5) . ($absRecord->jam_keluar ? ' - ' . substr($absRecord->jam_keluar, 0, 5) : '') . ' WIB'
@@ -136,8 +142,11 @@
                                 'hasil' => $item->hasil,
                                 'kendala' => $item->kendala,
                                 'solusi' => $item->solusi,
+                                'catatan_pembimbing' => $item->catatan_pembimbing,
                                 'status' => $item->status,
                                 'has_catatan' => $hasCatatan,
+                                'tanggal_tinjau' => $tanggalTinjauLengkap,
+                                'waktu_tinjau' => $waktuTinjauFormatted,
                                 'reviewer' => $item->reviewer_nama ?: $pembimbingDefault,
                                 'bukti_url' => $item->bukti_url ? asset('storage/' . $item->bukti_url) : null,
                                 'bukti_name' => $item->bukti_url ? basename($item->bukti_url) : null,
@@ -539,10 +548,10 @@
             }
 
             reviewerNama.textContent = entry.reviewer || 'Pembimbing PKL';
-            reviewTime.textContent = `${entry.tanggal_lengkap} · ${entry.waktu} WIB`;
+            reviewTime.textContent = `${entry.tanggal_tinjau} · ${entry.waktu_tinjau} WIB`;
 
-            if (entry.solusi) {
-                reviewQuote.textContent = `“${entry.solusi}”`;
+            if (entry.catatan_pembimbing) {
+                reviewQuote.textContent = `“${entry.catatan_pembimbing}”`;
             } else if (entry.status === 'disetujui') {
                 reviewQuote.textContent = '“Pekerjaan dan dokumentasi jurnal telah diverifikasi dan disetujui oleh pembimbing.”';
             } else if (entry.status === 'ditolak') {

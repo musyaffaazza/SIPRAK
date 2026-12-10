@@ -94,10 +94,13 @@ class DashboardController extends Controller
             'guru_id' => $guru->id,
             'status' => $data['status'],
             'catatan_pembimbing' => $data['catatan'] ?? null,
-            'ditinjau_pada' => now(),
+            'ditinjau_pada' => now('UTC'),
         ]);
 
-        return back()->with('success', 'Jurnal berhasil ditinjau.');
+        return redirect()->route('pembimbing.jurnal.index', [
+            'siswa_id' => $jurnal->siswa_id,
+            'tanggal' => $jurnal->tanggal,
+        ])->with('success', 'Jurnal berhasil ditinjau.');
     }
 
     public function verifyAbsensi(Request $request, int $id)
@@ -109,6 +112,9 @@ class DashboardController extends Controller
         $guru = $this->guru($request);
         $absensi = DB::table('absensi')->where('id', $id)->firstOrFail();
         $this->assignedStudent((int) $absensi->siswa_id, $guru->id);
+        if (in_array($absensi->status_verifikasi, ['disetujui', 'ditolak'], true)) {
+            return back()->with('success', 'Absensi sudah diverifikasi.');
+        }
 
         DB::table('absensi')->where('id', $id)->update([
             'status_verifikasi' => $data['status_verifikasi'],

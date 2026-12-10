@@ -1193,11 +1193,15 @@
         const webcamSecEl = document.getElementById('webcam-sec');
         const webcamClockEl = document.getElementById('webcam-clock');
 
-        setInterval(() => {
-            const now = new Date();
-            const hh = String(now.getHours()).padStart(2, '0');
-            const mm = String(now.getMinutes()).padStart(2, '0');
-            const ss = String(now.getSeconds()).padStart(2, '0');
+        let serverNow = {{ now()->timestamp }} * 1000;
+        const jakartaTime = (timestamp) => Object.fromEntries(new Intl.DateTimeFormat('en-GB', {
+            timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false,
+        }).formatToParts(new Date(timestamp)).filter(({ type }) => type !== 'literal').map(({ type, value }) => [type, value]));
+        const updateClocks = () => {
+            const now = jakartaTime(serverNow);
+            const hh = now.hour;
+            const mm = now.minute;
+            const ss = now.second;
             const full = `${hh}:${mm}:${ss} WIB`;
             if (clockEl) clockEl.textContent = full;
             if (panelClockEl) panelClockEl.textContent = full;
@@ -1205,7 +1209,10 @@
             if (sakitClockEl) sakitClockEl.textContent = full;
             if (webcamSecEl) webcamSecEl.textContent = `${hh}:${mm}:${ss}`;
             if (webcamClockEl) webcamClockEl.textContent = `${hh}:${mm} WIB`;
-        }, 1000);
+            serverNow += 1000;
+        };
+        updateClocks();
+        setInterval(updateClocks, 1000);
     })();
 </script>
 @endsection

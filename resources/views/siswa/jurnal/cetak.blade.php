@@ -67,7 +67,7 @@
     <div class="box">
         <div class="muted">Review &amp; Catatan Pembimbing ({{ $pembimbing }})</div>
         <p style="margin-top:8px; font-style:italic;">
-            “{{ $entry->solusi ?: ($entry->status === 'disetujui' ? 'Jurnal harian telah diperiksa dan disetujui oleh pembimbing.' : 'Menunggu peninjauan pembimbing.') }}”
+            “{{ $entry->catatan_pembimbing ?: ($entry->status === 'disetujui' ? 'Jurnal harian telah diperiksa dan disetujui oleh pembimbing.' : 'Menunggu peninjauan pembimbing.') }}”
         </p>
     </div>
 </div>
