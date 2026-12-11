@@ -31,7 +31,7 @@
                 </p>
             </div>
 
-            <a href="{{ route('siswa.jurnal.tulis') }}"
+            <a href="{{ route('siswa.jurnal.tulis', ['baru' => 1]) }}"
                class="inline-flex items-center justify-center gap-2 self-start sm:self-auto rounded-xl bg-[#1d516b] hover:bg-[#153e52] px-4 py-2.5 text-xs sm:text-sm font-bold text-white shadow-2xs transition shrink-0">
                 <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 4v16m8-8H4"/>
@@ -153,7 +153,7 @@
                                 'bukti_ext' => $item->bukti_url ? strtoupper(pathinfo($item->bukti_url, PATHINFO_EXTENSION)) : 'IMG',
                                 'waktu_hadir' => $waktuKehadiran,
                                 'status_hadir' => $statusKehadiran,
-                                'edit_url' => route('siswa.jurnal.tulis', ['tanggal' => $item->tanggal]),
+                                'edit_url' => route('siswa.jurnal.tulis', ['id' => $item->id, 'tanggal' => $item->tanggal]),
                                 'cetak_url' => route('siswa.jurnal.cetak', $item->id),
                             ];
                         @endphp

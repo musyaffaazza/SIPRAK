@@ -83,6 +83,56 @@
         </section>
     @endif
 
+    {{-- Weekly attendance history --}}
+    <section class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-2xs">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="inline-flex items-center gap-2 text-sm font-extrabold text-slate-900">
+                <svg class="h-4 w-4 text-[#1d516b]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                Riwayat Presensi Pekan Ini
+            </h2>
+            <span class="text-xs font-medium text-slate-500">Total Kehadiran: <strong class="text-slate-700">{{ $persentasePekanIni }}%</strong></span>
+        </div>
+
+        @if($riwayatPekanIni->isNotEmpty())
+            <div class="mt-3 flex gap-3 overflow-x-auto pb-1">
+                @foreach($riwayatPekanIni as $riwayat)
+                    @php
+                        $tanggalRiwayat = \Carbon\Carbon::parse($riwayat->tanggal)->locale('id');
+                        $statusRiwayat = match ($riwayat->status) {
+                            'hadir' => $riwayat->tanggal === $todayDate ? 'Hari ini (Hadir)' : 'Selesai (Hadir)',
+                            'izin' => 'Izin',
+                            'sakit' => 'Sakit',
+                            default => 'Tidak Hadir',
+                        };
+                        $statusClass = match ($riwayat->status) {
+                            'hadir' => 'border-l-emerald-500 bg-[#eef4ff] text-emerald-700',
+                            'izin' => 'border-l-sky-500 bg-sky-50 text-sky-700',
+                            'sakit' => 'border-l-rose-500 bg-rose-50 text-rose-700',
+                            default => 'border-l-slate-400 bg-slate-50 text-slate-700',
+                        };
+                    @endphp
+                    <div class="min-w-[250px] flex-1 rounded-xl border border-slate-200 border-l-2 {{ $statusClass }} px-3.5 py-3">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="min-w-0">
+                                <p class="text-xs font-extrabold text-slate-900">{{ $tanggalRiwayat->translatedFormat('l, d M Y') }}</p>
+                                <p class="mt-0.5 text-xs text-slate-600">
+                                    Masuk: {{ $riwayat->jam_masuk ? substr($riwayat->jam_masuk, 0, 5) . ' WIB' : '-' }}
+                                    <span aria-hidden="true">•</span>
+                                    Pulang: {{ $riwayat->jam_keluar ? substr($riwayat->jam_keluar, 0, 5) : '-' }}
+                                </p>
+                            </div>
+                            <span class="shrink-0 rounded-md bg-white/70 px-2 py-1 text-[11px] font-bold">{{ $statusRiwayat }}</span>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        @else
+            <p class="mt-3 rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-5 text-center text-xs text-slate-500">Belum ada riwayat presensi pekan ini.</p>
+        @endif
+    </section>
+
     {{-- Main Card: Status Kehadiran --}}
     <section class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-2xs">
         <div class="flex flex-wrap items-start justify-between gap-3">

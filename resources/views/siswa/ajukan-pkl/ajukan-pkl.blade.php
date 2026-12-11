@@ -140,13 +140,13 @@
                         <span>Segarkan Status</span>
                     </a>
 
-                    <a href="{{ route('siswa.ajukan-pkl') }}"
-                       class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 shadow-2xs transition">
+                    <button type="button"
+                       class="btn-open-detail-formulir inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 shadow-2xs transition">
                         <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                         </svg>
                         <span>Lihat Detail Formulir</span>
-                    </a>
+                    </button>
                 @endif
             </div>
         </div>
@@ -697,6 +697,89 @@
         </section>
     @endif
 </div>
+
+@if($pengajuan && $pengajuan->status === 'disetujui')
+{{-- Read-only detail modal: approved applications must not return to editable form. --}}
+<div id="modal-detail-formulir"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="detail-formulir-title"
+     class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 p-4 backdrop-blur-sm">
+    <div id="detail-formulir-panel" class="mx-auto my-6 w-full max-w-4xl rounded-2xl border border-slate-200 bg-white shadow-2xl">
+        <div class="flex items-start justify-between gap-4 border-b border-slate-200 p-6">
+            <div class="flex items-start gap-3">
+                <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-sky-200 bg-sky-50 text-[#1d516b]" aria-hidden="true">▣</span>
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h2 id="detail-formulir-title" class="text-xl font-extrabold text-slate-900">Detail Formulir Pengajuan PKL Siswa</h2>
+                        <span class="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">✓ Disetujui</span>
+                    </div>
+                    <p class="mt-1 font-mono text-xs text-slate-500">ID Registrasi: {{ $pengajuan->kode_pengajuan }} · Diajukan pada {{ $pengajuan->dibuat_pada?->locale('id')->translatedFormat('d M Y, H:i') ?? '-' }} WIB</p>
+                </div>
+            </div>
+            <button type="button" id="btn-close-detail-formulir" aria-label="Tutup detail formulir" class="rounded-lg p-2 text-2xl leading-none text-slate-400 hover:bg-slate-100 hover:text-slate-700">&times;</button>
+        </div>
+
+        <div class="max-h-[75vh] space-y-6 overflow-y-auto p-6">
+            <section>
+                <h3 class="mb-3 text-sm font-extrabold uppercase tracking-wider text-slate-800">Data Identitas Siswa</h3>
+                <div class="grid gap-4 rounded-xl border border-slate-200 bg-slate-50/70 p-5 sm:grid-cols-2">
+                    <div><p class="text-[11px] font-bold uppercase text-slate-400">Nama Lengkap</p><p class="mt-1 font-bold text-slate-900">{{ $siswa->nama }}</p></div>
+                    <div><p class="text-[11px] font-bold uppercase text-slate-400">NIS / NISN</p><p class="mt-1 font-mono font-bold text-slate-900">{{ $siswa->nis ?? '-' }} / {{ $siswa->nisn ?? '-' }}</p></div>
+                    <div><p class="text-[11px] font-bold uppercase text-slate-400">Kelas & Jurusan</p><p class="mt-1 font-bold text-slate-900">{{ $siswa->rombel?->nama_kode ?? $siswa->rombel?->nama_rombel ?? '-' }} — {{ $jurusanNama }}</p></div>
+                    <div><p class="text-[11px] font-bold uppercase text-slate-400">Pembimbing Sekolah</p><p class="mt-1 font-bold text-slate-900">{{ $pembimbingSekolah?->nama ?? 'Belum Ditugaskan' }}</p></div>
+                    <div class="sm:col-span-2"><p class="text-[11px] font-bold uppercase text-slate-400">Kontak Siswa</p><p class="mt-1 text-slate-700">{{ $siswa->no_hp ?? '-' }} · {{ $siswa->email ?? '-' }}</p></div>
+                </div>
+            </section>
+
+            <section>
+                <h3 class="mb-3 text-sm font-extrabold uppercase tracking-wider text-slate-800">Data Mitra Industri (DU/DI) Pilihan</h3>
+                <div class="space-y-4 rounded-xl border border-slate-200 bg-slate-50/70 p-5">
+                    <div class="grid gap-4 sm:grid-cols-2"><div><p class="text-[11px] font-bold uppercase text-slate-400">Perusahaan DU/DI</p><p class="mt-1 font-bold text-slate-900">{{ $industri?->nama ?? '-' }}</p></div><div><p class="text-[11px] font-bold uppercase text-slate-400">Divisi / Bidang</p><p class="mt-1 font-bold text-slate-900">{{ $industri?->bidang_usaha ?? 'Teknologi Informasi' }}</p></div></div>
+                    <div><p class="text-[11px] font-bold uppercase text-slate-400">Alamat Kantor Penempatan</p><p class="mt-1 text-slate-700">{{ $industri?->alamat ?? '-' }}</p></div>
+                    <div><p class="text-[11px] font-bold uppercase text-slate-400">Periode Pelaksanaan</p><p class="mt-1 inline-flex rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 font-bold text-emerald-700">{{ $pengajuan->tanggal_mulai?->locale('id')->translatedFormat('d F Y') ?? '-' }} s.d. {{ $pengajuan->tanggal_selesai?->locale('id')->translatedFormat('d F Y') ?? '-' }} ({{ $durasiBulan }} Bulan · ~{{ $estimasiJam }} Jam Efektif)</p></div>
+                </div>
+            </section>
+
+            <section>
+                <h3 class="mb-3 text-sm font-extrabold uppercase tracking-wider text-slate-800">Kelengkapan Berkas Terlampir</h3>
+                <div class="grid gap-3 sm:grid-cols-2">
+                    <div class="flex items-center justify-between rounded-xl border border-slate-200 p-4"><span class="font-semibold text-slate-800">CV & Portofolio Siswa</span><span class="text-xs text-slate-500">{{ $existingDocName ?? 'Tidak ada' }}</span></div>
+                    <div class="flex items-center justify-between rounded-xl border border-slate-200 p-4"><span class="font-semibold text-slate-800">Surat Pengantar Sekolah</span><span class="text-xs font-bold text-emerald-700">Terbit</span></div>
+                    <div class="flex items-center justify-between rounded-xl border border-slate-200 p-4"><span class="font-semibold text-slate-800">Surat Balasan Industri</span><span class="text-xs font-bold text-emerald-700">Terverifikasi</span></div>
+                    <div class="flex items-center justify-between rounded-xl border border-slate-200 p-4"><span class="font-semibold text-slate-800">Pakta Integritas Siswa</span><span class="text-xs font-bold text-emerald-700">Bermaterai</span></div>
+                </div>
+            </section>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-slate-50 p-4">
+                <span class="text-sm font-semibold text-emerald-700">✓ Data terverifikasi Dapodik & Pokja Hubin</span>
+                <a href="{{ route('siswa.ajukan-pkl.surat-pengantar', ['jenis' => 'semua']) }}" target="_blank" rel="noopener noreferrer" class="rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-bold text-white hover:bg-slate-800">Cetak Formulir Lengkap (PDF)</a>
+            </div>
+        </div>
+    </div>
+</div>
+@endif
+
+<script>
+    (() => {
+        const modal = document.getElementById('modal-detail-formulir');
+        const panel = document.getElementById('detail-formulir-panel');
+        const close = document.getElementById('btn-close-detail-formulir');
+        const openers = document.querySelectorAll('.btn-open-detail-formulir');
+        const closeModal = () => modal?.classList.add('hidden');
+        openers.forEach((button) => button.addEventListener('click', () => {
+            modal?.classList.remove('hidden');
+            close?.focus();
+        }));
+        close?.addEventListener('click', closeModal);
+        modal?.addEventListener('click', (event) => {
+            if (event.target === modal || !panel?.contains(event.target)) closeModal();
+        });
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && !modal?.classList.contains('hidden')) closeModal();
+        });
+    })();
+</script>
 
 {{-- Modal Unggah Surat Balasan --}}
 <div id="modal-surat-balasan"

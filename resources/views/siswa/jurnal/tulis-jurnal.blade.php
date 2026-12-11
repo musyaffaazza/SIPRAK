@@ -65,6 +65,9 @@
           enctype="multipart/form-data"
           class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-2xs space-y-6">
         @csrf
+        @if($existingJurnal)
+            <input type="hidden" name="id" value="{{ $existingJurnal->id }}">
+        @endif
         <input type="hidden" name="tanggal" value="{{ $targetDate }}">
         <input type="hidden" name="hapus_bukti" id="hapus-bukti" value="0">
 
