@@ -41,50 +41,67 @@
 
             <div class="flex flex-wrap items-center gap-2.5 mt-2 text-xs">
                 <!-- NIS Badge -->
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white border border-slate-200/90 text-slate-700 font-semibold shadow-2xs">
-                    <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <span class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-slate-200/90 text-sm text-slate-700 font-semibold shadow-2xs">
+                    <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2"/>
                     </svg>
                     <span>NIS: <strong class="font-bold text-slate-900 font-mono">{{ $nisSiswa }}</strong></span>
                 </span>
 
                 <!-- Kelas Badge -->
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white border border-slate-200/90 text-slate-700 font-semibold shadow-2xs">
-                    <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <span class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-slate-200/90 text-sm text-slate-700 font-semibold shadow-2xs">
+                    <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5l4-2.222"/>
                     </svg>
                     <span>Kelas: <strong class="font-bold text-slate-900">{{ $rombelAktifNama ?? 'XII RPL 2' }}</strong></span>
                 </span>
 
                 <!-- Mitra Badge -->
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white border border-slate-200/90 text-slate-700 font-semibold shadow-2xs">
-                    <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <span class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-slate-200/90 text-sm text-slate-700 font-semibold shadow-2xs">
+                    <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
                     </svg>
                     <span>Mitra: <strong class="font-bold text-slate-900">{{ $industriNama }}</strong></span>
                 </span>
 
                 <!-- Ganti Siswa Dropdown -->
-                <div class="relative" x-data="{ openSiswa: false }">
+                <div class="relative" x-data="{ openSiswa: false, searchSiswa: '' }">
                     <button @click="openSiswa = !openSiswa"
-                            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-sky-50 border border-sky-200 text-sky-700 text-xs font-bold hover:bg-sky-100 transition shadow-2xs">
+                            class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-sky-50 border border-sky-200 text-sm font-bold text-sky-700 hover:bg-sky-100 transition shadow-2xs">
                         <span>Pilih Siswa Lain</span>
-                        <svg class="w-3 h-3 text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg class="w-4 h-4 text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
                         </svg>
                     </button>
                     <div x-show="openSiswa"
                          x-cloak
                          @click.away="openSiswa = false"
-                         class="absolute left-0 mt-2 w-64 bg-white border border-slate-200 rounded-xl shadow-xl z-30 max-h-72 overflow-y-auto divide-y divide-slate-100">
-                        <div class="p-2 text-[10px] font-bold uppercase text-slate-400 tracking-wider">Pilih Siswa Rombel</div>
+                         class="absolute left-0 mt-2 w-72 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl z-30">
+                        <div class="sticky top-0 z-10 border-b border-slate-100 bg-white p-3">
+                            <div class="mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">Pilih Siswa Rombel</div>
+                            <div class="relative">
+                                <svg class="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m21 21-4.35-4.35m2.1-5.4a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Z"/>
+                                </svg>
+                                <input type="search"
+                                       x-model="searchSiswa"
+                                       @click.stop
+                                       placeholder="Cari nama atau NISN..."
+                                       class="w-full rounded-lg border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-xs text-slate-700 outline-none transition focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-500/10">
+                            </div>
+                        </div>
+                        <div class="max-h-64 overflow-y-auto divide-y divide-slate-100">
                         @foreach($rombelStudents as $s)
                         <a href="{{ route('wali-kelas.absensi.index', ['siswa_id' => $s->id]) }}"
+                           data-search="{{ strtolower($s->nama . ' ' . $s->nisn) }}"
+                           x-show="!searchSiswa || $el.dataset.search.includes(searchSiswa.toLowerCase())"
                            class="flex items-center justify-between px-3 py-2 text-xs hover:bg-slate-50 {{ $s->id == $selectedSiswa->id ? 'bg-sky-50 font-bold text-sky-800' : 'text-slate-700' }}">
                             <span>{{ $s->nama }}</span>
                             <span class="text-[10px] text-slate-400 font-mono">{{ $s->nisn }}</span>
                         </a>
                         @endforeach
+                        <div x-show="searchSiswa && !Array.from($el.parentElement.children).some((item) => item.matches('a') && item.offsetParent !== null)" class="px-3 py-6 text-center text-xs text-slate-400">Siswa tidak ditemukan.</div>
+                        </div>
                     </div>
                 </div>
             </div>

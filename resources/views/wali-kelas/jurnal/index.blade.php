@@ -45,7 +45,7 @@
 
         <div class="flex items-center gap-3">
             <!-- Student Selector Dropdown -->
-            <div class="relative" x-data="{ openMurid: false }">
+            <div class="relative" x-data="{ openMurid: false, searchMurid: '' }">
                 <button @click="openMurid = !openMurid"
                         class="inline-flex items-center gap-2 px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-50 shadow-2xs transition">
                     <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -59,15 +59,32 @@
                 <div x-show="openMurid"
                      x-cloak
                      @click.away="openMurid = false"
-                     class="absolute right-0 mt-2 w-64 bg-white border border-slate-200 rounded-xl shadow-xl z-30 max-h-72 overflow-y-auto divide-y divide-slate-100">
-                    <div class="p-2 text-[10px] font-bold uppercase text-slate-400 tracking-wider">Pilih Siswa Rombel</div>
+                     class="absolute right-0 mt-2 w-72 bg-white border border-slate-200 rounded-xl shadow-xl z-30 overflow-hidden">
+                    <div class="sticky top-0 z-10 bg-white p-3 border-b border-slate-100">
+                        <div class="mb-2 text-[10px] font-bold uppercase text-slate-400 tracking-wider">Pilih Siswa Rombel</div>
+                        <div class="relative">
+                            <svg class="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m21 21-4.35-4.35m2.1-5.4a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Z"/>
+                            </svg>
+                            <input type="search"
+                                   x-model="searchMurid"
+                                   @click.stop
+                                   placeholder="Cari nama atau NISN..."
+                                   class="w-full rounded-lg border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-xs text-slate-700 outline-none transition focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-500/10">
+                        </div>
+                    </div>
+                    <div class="max-h-64 overflow-y-auto divide-y divide-slate-100">
                     @foreach($rombelStudents as $s)
                     <a href="{{ route('wali-kelas.jurnal.index', ['siswa_id' => $s->id]) }}"
+                       data-search="{{ strtolower($s->nama . ' ' . $s->nisn) }}"
+                       x-show="!searchMurid || $el.dataset.search.includes(searchMurid.toLowerCase())"
                        class="flex items-center justify-between px-3 py-2 text-xs hover:bg-slate-50 {{ $s->id == $selectedSiswa->id ? 'bg-sky-50/70 font-bold text-sky-800' : 'text-slate-700' }}">
                         <span>{{ $s->nama }}</span>
                         <span class="text-[10px] text-slate-400 font-mono">{{ $s->nisn }}</span>
                     </a>
                     @endforeach
+                    <div x-show="searchMurid && !Array.from($el.parentElement.children).some((item) => item.matches('a') && item.offsetParent !== null)" class="px-3 py-6 text-center text-xs text-slate-400">Siswa tidak ditemukan.</div>
+                    </div>
                 </div>
             </div>
 

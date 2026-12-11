@@ -26,5 +26,61 @@ class DemoSiswaSeeder extends Seeder
             ['user_id' => $userId],
             ['nis' => '212210408', 'nisn' => '0068492011', 'nama' => 'Raka Pratama', 'rombel_id' => $rombel?->id, 'jurusan_id' => $jurusan?->id, 'jenis_kelamin' => 'L', 'email' => 'raka.pratama@smkn1gunungputri.sch.id', 'status_akun' => 'aktif', 'status_pkl' => 'Siap Terjun']
         );
+
+        $azzaUser = DB::table('users')->where('username', 'azza')->first();
+        $azzaUserId = $azzaUser?->id ?? DB::table('users')->insertGetId([
+            'username' => 'azza',
+            'email' => 'azza@smkn1gunungputri.sch.id',
+            'password_hash' => Hash::make('password123'),
+            'tipe_akun' => 'siswa',
+            'dibuat_pada' => now(),
+        ]);
+
+        DB::table('users')->where('id', $azzaUserId)->update([
+            'email' => 'azza@smkn1gunungputri.sch.id',
+            'password_hash' => Hash::make('password123'),
+            'tipe_akun' => 'siswa',
+        ]);
+
+        $azzaId = DB::table('siswa')->where('user_id', $azzaUserId)->value('id');
+        if (!$azzaId) {
+            $azzaId = DB::table('siswa')->insertGetId([
+                'user_id' => $azzaUserId,
+                'nis' => '2026001',
+                'nisn' => '0080000001',
+                'nama' => 'Azza',
+                'rombel_id' => $rombel?->id,
+                'jurusan_id' => $jurusan?->id,
+                'jenis_kelamin' => 'L',
+                'email' => 'azza@smkn1gunungputri.sch.id',
+                'status_akun' => 'aktif',
+                'status_pkl' => 'Menunggu Konfirmasi',
+            ]);
+        } else {
+            DB::table('siswa')->where('id', $azzaId)->update([
+                'nama' => 'Azza',
+                'rombel_id' => $rombel?->id,
+                'jurusan_id' => $jurusan?->id,
+                'status_akun' => 'aktif',
+                'status_pkl' => 'Menunggu Konfirmasi',
+            ]);
+        }
+
+        $industriId = DB::table('industri')->value('id');
+        if ($azzaId && $industriId) {
+            DB::table('pengajuan_pkl')->updateOrInsert(
+                ['siswa_id' => $azzaId],
+                [
+                    'industri_id' => $industriId,
+                    'tanggal_mulai' => '2027-01-01',
+                    'tanggal_selesai' => '2027-06-30',
+                    'dokumen_url' => null,
+                    'status' => 'menunggu_walikelas',
+                    'dibuat_pada' => now(),
+                    'updated_at' => now(),
+                    'created_at' => now(),
+                ]
+            );
+        }
     }
 }

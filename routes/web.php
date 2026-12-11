@@ -309,6 +309,7 @@ Route::prefix('wali-kelas')->name('wali-kelas.')->middleware(['auth', 'role.only
 
     // Persetujuan PKL
     Route::get('/persetujuan', [WaliKelasMuridController::class, 'persetujuan'])->name('persetujuan.index');
+    Route::get('/persetujuan/{id}', [WaliKelasMuridController::class, 'showPersetujuan'])->name('persetujuan.show');
     Route::post('/persetujuan/batch-approve', [WaliKelasMuridController::class, 'batchApprove'])->name('persetujuan.batch-approve');
     Route::post('/persetujuan/{id}/approve', [WaliKelasMuridController::class, 'approve'])->name('persetujuan.approve');
     Route::post('/persetujuan/{id}/reject', [WaliKelasMuridController::class, 'reject'])->name('persetujuan.reject');
