@@ -41,6 +41,22 @@ class SiswaPengajuanPklTest extends TestCase
             ->assertSee('id="cari-industri"', false)
             ->assertSee('Cari nama, bidang, atau lokasi...');
 
+        $industriId = DB::table('industri')->insertGetId([
+            'nama' => 'PT Menunggu', 'alamat' => 'Bogor', 'kontak_nama' => 'PIC', 'kontak_no_hp' => '0812',
+            'kontak_email' => 'pic@menunggu.test', 'kuota' => 10, 'status' => 'aktif',
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+        DB::table('pengajuan_pkl')->insert([
+            'siswa_id' => $siswaId, 'industri_id' => $industriId, 'tanggal_mulai' => '2027-01-01',
+            'tanggal_selesai' => '2027-03-31', 'status' => 'menunggu_walikelas', 'dibuat_pada' => now(),
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+
+        $this->get(route('siswa.ajukan-pkl'))
+            ->assertOk()
+            ->assertSee('Status Pengajuan')
+            ->assertDontSee('id="form-ajukan-pkl"');
+
         $this->get(route('siswa.jurnal'))
             ->assertOk()
             ->assertSee('data-placement-alert', false)

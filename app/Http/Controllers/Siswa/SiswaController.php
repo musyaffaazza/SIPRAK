@@ -60,9 +60,9 @@ class SiswaController extends Controller
                 ->orderByDesc('approval.diproses_pada')
                 ->get();
         }
-        // Approved applications stay on read-only status page; they cannot be submitted again.
-        $showForm = $siswa->pengajuanPkl?->status !== 'disetujui'
-            && !($request->boolean('status') && $siswa->pengajuanPkl && $siswa->pengajuanPkl->status !== 'draft');
+        // Submitted applications stay on their status page after refresh.
+        $showForm = !$siswa->pengajuanPkl
+            || in_array($siswa->pengajuanPkl->status, ['draft', 'ditolak'], true);
         return view('siswa.ajukan-pkl.ajukan-pkl', compact('siswa', 'industri', 'approvals', 'showForm'));
     }
 
