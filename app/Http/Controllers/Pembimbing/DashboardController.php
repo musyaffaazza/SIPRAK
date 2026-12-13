@@ -33,7 +33,9 @@ class DashboardController extends Controller
     public function index(Request $request)
     {
         $guru = $this->guru($request);
-        $query = $this->studentsFor($guru->id);
+        $baseQuery = $this->studentsFor($guru->id);
+        $totalStudents = (clone $baseQuery)->count();
+        $query = clone $baseQuery;
 
         if ($search = trim((string) $request->get('search'))) {
             $query->where(fn ($q) => $q->where('nama', 'like', "%{$search}%")
@@ -41,10 +43,15 @@ class DashboardController extends Controller
                 ->orWhere('nis', 'like', "%{$search}%"));
         }
 
-        $students = $query->get();
+        $perPage = (int) $request->input('per_page', 7);
+        if (!in_array($perPage, [7, 10, 15, 25], true)) {
+            $perPage = 7;
+        }
+
+        $students = $query->paginate($perPage)->withQueryString();
         $selected = $students->firstWhere('nisn', '0068192341') ?? $students->first();
 
-        return view('pembimbing.daftar-murid.index', compact('students', 'selected'));
+        return view('pembimbing.daftar-murid.index', compact('students', 'selected', 'totalStudents', 'perPage'));
     }
 
     public function jurnal(Request $request)
