@@ -151,7 +151,7 @@
         <div>
             <div class="flex flex-wrap items-center justify-between gap-2">
                 <label for="kegiatan-input" class="text-sm font-extrabold text-slate-900">
-                    Apa yang kamu lakukan hari ini? <span class="text-rose-500">*</span>
+                    Judul Kegiatan <span class="text-rose-500">*</span>
                 </label>
                 <span class="inline-flex items-center rounded-md border border-sky-200 bg-[#eef5f8] px-2.5 py-1 text-[11px] font-bold text-[#1d516b]">
                     Kompetensi: {{ $jurusanKode }}
@@ -159,17 +159,38 @@
             </div>
 
             <p class="mt-1 text-xs text-slate-500">
+                Tulis ringkasan singkat pekerjaan utama hari ini.
+            </p>
+
+            <input id="kegiatan-input"
+                   type="text"
+                   name="kegiatan"
+                   required
+                   maxlength="255"
+                   value="{{ old('kegiatan', $existingJurnal?->kegiatan ?? '') }}"
+                   placeholder="Contoh: Konfigurasi VLAN pada switch core"
+                   class="mt-3 w-full rounded-xl border border-slate-300 bg-white p-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1d516b] focus:outline-none focus:ring-2 focus:ring-[#1d516b]/20 transition">
+        </div>
+
+        <div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <label for="deskripsi-input" class="text-sm font-extrabold text-slate-900">
+                    Rincian Aktivitas <span class="text-rose-500">*</span>
+                </label>
+            </div>
+
+            <p class="mt-1 text-xs text-slate-500">
                 Jelaskan tugas yang diselesaikan, kendala yang dihadapi, solusi teknis yang diterapkan, serta materi atau alat kerja baru yang dipelajari.
             </p>
 
-            <textarea id="kegiatan-input"
-                      name="kegiatan"
+            <textarea id="deskripsi-input"
+                      name="deskripsi"
                       required
                       minlength="50"
                       maxlength="1000"
                       rows="7"
                       placeholder="Contoh: Melakukan pengecekan konfigurasi switch core dan pembagian VLAN untuk ruang server NOC. Mengatasi masalah routing loop pada router mikrotik cabang serta mendokumentasikan topologi jaringan terkini..."
-                      class="mt-3 w-full rounded-xl border border-slate-300 bg-white p-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1d516b] focus:outline-none focus:ring-2 focus:ring-[#1d516b]/20 transition leading-relaxed">{{ old('kegiatan', $existingJurnal?->kegiatan ?? '') }}</textarea>
+                      class="mt-3 w-full rounded-xl border border-slate-300 bg-white p-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1d516b] focus:outline-none focus:ring-2 focus:ring-[#1d516b]/20 transition leading-relaxed">{{ old('deskripsi', $existingJurnal?->deskripsi ?? $existingJurnal?->kegiatan ?? '') }}</textarea>
 
             <div class="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
                 <span class="inline-flex items-center gap-1.5">
@@ -188,7 +209,7 @@
         <div>
             <div class="flex flex-wrap items-center justify-between gap-2">
                 <label for="bukti-input" class="text-sm font-extrabold text-slate-900">
-                    Dokumentasi <span class="font-normal text-slate-500">(opsional)</span>
+                    Foto Dokumentasi Kegiatan <span class="font-normal text-slate-500">(opsional)</span>
                 </label>
                 <span class="text-[11px] text-slate-500">Maksimal 1 berkas foto (hingga 5MB)</span>
             </div>
@@ -297,7 +318,7 @@
 
 <script>
     (function () {
-        const textarea = document.getElementById('kegiatan-input');
+        const textarea = document.getElementById('deskripsi-input');
         const charCount = document.getElementById('char-count');
 
         function updateCount() {

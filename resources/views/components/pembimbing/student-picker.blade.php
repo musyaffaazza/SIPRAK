@@ -27,7 +27,7 @@
             this.selected = item.id;
             this.selectedName = item.nama;
             this.open = false;
-            this.$refs.form.submit();
+            this.$nextTick(() => this.$refs.form.submit());
         }
     }"
     @click.outside="open = false"

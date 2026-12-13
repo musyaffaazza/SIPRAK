@@ -116,6 +116,25 @@ class SiswaPengajuanPklTest extends TestCase
             ->assertOk()
             ->assertSee(route('siswa.jurnal.tulis', ['baru' => 1]), false);
 
+        $this->post(route('siswa.jurnal.store'), [
+            'tanggal' => '2027-01-01',
+            'kegiatan' => 'Konfigurasi VLAN switch core',
+            'deskripsi' => 'Mengonfigurasi VLAN pada switch core, menguji konektivitas jaringan, dan mendokumentasikan hasil pengujian.',
+        ])->assertRedirect(route('siswa.jurnal'));
+
+        $this->assertDatabaseHas('jurnal', [
+            'siswa_id' => $siswaId,
+            'kegiatan' => 'Konfigurasi VLAN switch core',
+            'deskripsi' => 'Mengonfigurasi VLAN pada switch core, menguji konektivitas jaringan, dan mendokumentasikan hasil pengujian.',
+        ]);
+
+        $journalId = DB::table('jurnal')->where('siswa_id', $siswaId)->value('id');
+        $this->get(route('siswa.jurnal.tulis', ['id' => $journalId, 'tanggal' => '2027-01-01']))
+            ->assertOk()
+            ->assertSee('Judul Kegiatan')
+            ->assertSee('Rincian Aktivitas')
+            ->assertSee('Foto Dokumentasi Kegiatan');
+
         $this->get(route('siswa.ajukan-pkl'))
             ->assertOk()
             ->assertSee('modal-detail-formulir')

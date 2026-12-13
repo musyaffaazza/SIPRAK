@@ -96,7 +96,8 @@ class JurnalController extends SiswaController
         $journalId = $request->integer('id') ?: null;
         $data = $request->validate([
             'tanggal' => ['required', 'date'],
-            'kegiatan' => ['required', 'string', $isDraft ? 'min:10' : 'min:50', 'max:1000'],
+            'kegiatan' => ['required', 'string', 'max:255'],
+            'deskripsi' => ['required', 'string', $isDraft ? 'min:10' : 'min:50', 'max:1000'],
             'bukti' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:5120'],
         ]);
 
@@ -124,7 +125,7 @@ class JurnalController extends SiswaController
 
         $values = [
             'kegiatan' => $data['kegiatan'],
-            'deskripsi' => $data['kegiatan'],
+            'deskripsi' => $data['deskripsi'],
             'bukti_url' => $bukti,
             'status' => $isDraft ? 'draft' : 'diajukan',
             'dibuat_pada' => now('UTC'),
