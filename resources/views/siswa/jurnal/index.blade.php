@@ -214,40 +214,11 @@
             </table>
         </div>
 
-        <div class="px-5 sm:px-6 py-3.5 border-t border-slate-100 bg-white flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs text-slate-500">
-            <div>
-                Menampilkan <strong class="text-slate-800">{{ $items->firstItem() ?? 0 }}-{{ $items->lastItem() ?? 0 }}</strong> dari <strong class="text-slate-800">{{ $items->total() }}</strong> total entri jurnal
-            </div>
-
-            @if($items->hasPages())
-                <nav class="flex items-center gap-1 self-end sm:self-auto" aria-label="Navigasi halaman jurnal">
-                    @if($items->onFirstPage())
-                        <span class="w-8 h-8 rounded-lg border border-slate-200 text-slate-300 flex items-center justify-center cursor-not-allowed" aria-disabled="true">‹</span>
-                    @else
-                        <a href="{{ $items->previousPageUrl() }}" aria-label="Halaman sebelumnya"
-                           class="w-8 h-8 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 flex items-center justify-center transition">‹</a>
-                    @endif
-
-                    @foreach($items->getUrlRange(1, $items->lastPage()) as $page => $url)
-                        @if($page === $items->currentPage())
-                            <span class="w-8 h-8 rounded-lg bg-[#1d516b] text-white font-bold flex items-center justify-center shadow-2xs" aria-current="page">{{ $page }}</span>
-                        @elseif($page === 1 || $page === $items->lastPage() || abs($page - $items->currentPage()) <= 1)
-                            <a href="{{ $url }}"
-                               class="w-8 h-8 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 font-semibold flex items-center justify-center transition">{{ $page }}</a>
-                        @elseif($page === 2 || $page === $items->lastPage() - 1)
-                            <span class="px-1 text-slate-400">...</span>
-                        @endif
-                    @endforeach
-
-                    @if($items->hasMorePages())
-                        <a href="{{ $items->nextPageUrl() }}" aria-label="Halaman berikutnya"
-                           class="w-8 h-8 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 flex items-center justify-center transition">›</a>
-                    @else
-                        <span class="w-8 h-8 rounded-lg border border-slate-200 text-slate-300 flex items-center justify-center cursor-not-allowed" aria-disabled="true">›</span>
-                    @endif
-                </nav>
-            @endif
-        </div>
+        <x-slide-pagination
+            :paginator="$items"
+            label="entri jurnal"
+            wrapper-class="px-5 sm:px-6 py-3.5 border-t border-slate-100 bg-slate-50/70"
+        />
     </section>
 </div>
 

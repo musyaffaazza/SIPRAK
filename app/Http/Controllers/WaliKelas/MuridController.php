@@ -263,18 +263,7 @@ class MuridController extends Controller
             ];
         });
 
-        // Paginate: 7 items per page as shown in screenshot ("Menampilkan 1–7 dari 36 siswa")
-        $perPage = 7;
-        $currentPage = LengthAwarePaginator::resolveCurrentPage();
-        $currentItems = $formattedItems->slice(($currentPage - 1) * $perPage, $perPage)->values();
-
-        $paginatedStudents = new LengthAwarePaginator(
-            $currentItems,
-            $formattedItems->count(),
-            $perPage,
-            $currentPage,
-            ['path' => LengthAwarePaginator::resolveCurrentPath(), 'query' => $request->query()]
-        );
+        $paginatedStudents = $this->paginateCollection($formattedItems, $this->resolvePerPage($request), $request);
 
         return view('wali-kelas.murid.index', compact(
             'rombel',
@@ -494,17 +483,7 @@ class MuridController extends Controller
             });
         }
 
-        // Keep approval table readable: five students per page.
-        $pengajuans = $pengajuans->values();
-        $perPage = 5;
-        $currentPage = LengthAwarePaginator::resolveCurrentPage();
-        $pengajuans = new LengthAwarePaginator(
-            $pengajuans->forPage($currentPage, $perPage),
-            $pengajuans->count(),
-            $perPage,
-            $currentPage,
-            ['path' => LengthAwarePaginator::resolveCurrentPath(), 'query' => $request->query()]
-        );
+        $pengajuans = $this->paginateCollection($pengajuans->values(), $this->resolvePerPage($request), $request);
 
         return view('wali-kelas.persetujuan.index', compact(
             'rombel',
@@ -772,15 +751,7 @@ class MuridController extends Controller
                 ];
             })->values();
 
-            $perPage = 7;
-            $currentPage = LengthAwarePaginator::resolveCurrentPage();
-            $paginatedRows = new LengthAwarePaginator(
-                $attendanceRows->forPage($currentPage, $perPage),
-                $attendanceRows->count(),
-                $perPage,
-                $currentPage,
-                ['path' => LengthAwarePaginator::resolveCurrentPath(), 'query' => $request->query()]
-            );
+            $paginatedRows = $this->paginateCollection($attendanceRows, $this->resolvePerPage($request), $request);
             $averageAttendance = $attendanceRows->count() > 0 ? round($attendanceRows->avg('persen'), 1) : 0;
 
             return view('wali-kelas.absensi.overview', compact(

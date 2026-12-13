@@ -1,4 +1,4 @@
-﻿@extends('layouts.admin')
+@extends('layouts.admin')
 
 @section('title', 'SIPRAK SMKN 1 GUNUNGPUTRI - Master Data Jurusan')
 
@@ -455,37 +455,11 @@
         @endforelse
     </div>
 
-    <!-- Bottom Information & Pagination Bar -->
-    <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-2xs flex flex-wrap items-center justify-between gap-4">
-        <div class="flex items-center gap-2 text-xs font-medium text-slate-600">
-            <svg class="w-4 h-4 text-blue-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            <span>Menampilkan {{ $jurusans->firstItem() ?? 0 }} - {{ $jurusans->lastItem() ?? 0 }} dari {{ $jurusans->total() }} konsentrasi keahlian vokasi SMKN 1 Gunungputri</span>
-        </div>
-
-        <div class="flex items-center gap-2">
-            @if ($jurusans->onFirstPage())
-                <span class="px-3.5 py-1.5 rounded-xl text-slate-300 text-xs font-medium cursor-not-allowed">Sebelumnya</span>
-            @else
-                <a href="{{ $jurusans->previousPageUrl() }}" class="px-3.5 py-1.5 rounded-xl text-slate-600 text-xs font-semibold hover:bg-slate-100">Sebelumnya</a>
-            @endif
-
-            @foreach ($jurusans->getUrlRange(1, $jurusans->lastPage()) as $page => $url)
-                @if ($page == $jurusans->currentPage())
-                    <span class="w-7 h-7 flex items-center justify-center bg-[#0f2942] text-white text-xs font-bold rounded-lg shadow-xs">{{ $page }}</span>
-                @else
-                    <a href="{{ $url }}" class="w-7 h-7 flex items-center justify-center text-slate-600 text-xs font-semibold rounded-lg hover:bg-slate-100">{{ $page }}</a>
-                @endif
-            @endforeach
-
-            @if ($jurusans->hasMorePages())
-                <a href="{{ $jurusans->nextPageUrl() }}" class="px-3.5 py-1.5 rounded-xl text-slate-600 text-xs font-semibold hover:bg-slate-100">Selanjutnya</a>
-            @else
-                <span class="px-3.5 py-1.5 rounded-xl text-slate-300 text-xs font-medium cursor-not-allowed">Selanjutnya</span>
-            @endif
-        </div>
-    </div>
+    <x-slide-pagination
+        :paginator="$jurusans"
+        label="konsentrasi keahlian vokasi"
+        wrapper-class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-2xs"
+    />
     <!-- ==================== MODALS ==================== -->
 
     <!-- Modal 1: Tambah Jurusan -->

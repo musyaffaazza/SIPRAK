@@ -568,55 +568,11 @@
             </table>
         </div>
 
-        <!-- Pagination Footer -->
-        <div class="px-6 py-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs">
-            <div class="flex items-center gap-2 text-slate-500 font-medium">
-                <span>
-                    Menampilkan
-                    <strong class="text-slate-800">{{ $gurus->firstItem() ?? 0 }}</strong> -
-                    <strong class="text-slate-800">{{ $gurus->lastItem() ?? 0 }}</strong> dari
-                    <strong class="text-slate-800">{{ $gurus->total() }}</strong> Guru &amp; Tenaga Kependidikan
-                </span>
-                <span class="text-slate-300">•</span>
-                <div class="flex items-center gap-1.5">
-                    <select onchange="updatePerPage(this.value)"
-                            class="bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500">
-                        <option value="10" {{ request('per_page', 10) == 10 ? 'selected' : '' }}>10 baris per halaman</option>
-                        <option value="25" {{ request('per_page') == 25 ? 'selected' : '' }}>25 baris per halaman</option>
-                        <option value="50" {{ request('per_page') == 50 ? 'selected' : '' }}>50 baris per halaman</option>
-                        <option value="86" {{ request('per_page') == 86 ? 'selected' : '' }}>Semua (86 baris)</option>
-                    </select>
-                </div>
-            </div>
-
-            <!-- Page Navigation -->
-            <div class="flex items-center gap-1">
-                @if ($gurus->onFirstPage())
-                    <span class="px-2.5 py-1.5 rounded-lg text-slate-300 font-medium cursor-not-allowed">&lt; Sebelumnya</span>
-                @else
-                    <a href="{{ $gurus->previousPageUrl() }}" class="px-2.5 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100 font-semibold transition">&lt; Sebelumnya</a>
-                @endif
-
-                @foreach ($gurus->getUrlRange(1, min(5, $gurus->lastPage())) as $page => $url)
-                    @if ($page == $gurus->currentPage())
-                        <span class="w-8 h-8 rounded-lg bg-[#0f2942] text-white font-bold flex items-center justify-center shadow-xs">{{ $page }}</span>
-                    @else
-                        <a href="{{ $url }}" class="w-8 h-8 rounded-lg text-slate-600 hover:bg-slate-100 font-semibold flex items-center justify-center transition">{{ $page }}</a>
-                    @endif
-                @endforeach
-
-                @if($gurus->lastPage() > 5)
-                    <span class="px-1 text-slate-400 font-bold">...</span>
-                    <a href="{{ $gurus->url($gurus->lastPage()) }}" class="w-8 h-8 rounded-lg text-slate-600 hover:bg-slate-100 font-semibold flex items-center justify-center transition">{{ $gurus->lastPage() }}</a>
-                @endif
-
-                @if ($gurus->hasMorePages())
-                    <a href="{{ $gurus->nextPageUrl() }}" class="px-2.5 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100 font-semibold transition">Selanjutnya &gt;</a>
-                @else
-                    <span class="px-2.5 py-1.5 rounded-lg text-slate-300 font-medium cursor-not-allowed">Selanjutnya &gt;</span>
-                @endif
-            </div>
-        </div>
+        <x-slide-pagination
+            :paginator="$gurus"
+            label="Guru &amp; Tenaga Kependidikan"
+            wrapper-class="px-6 py-4 border-t border-slate-100 bg-slate-50/70"
+        />
     </div>
 
     <!-- ==================== MODAL TAMBAH GURU ==================== -->

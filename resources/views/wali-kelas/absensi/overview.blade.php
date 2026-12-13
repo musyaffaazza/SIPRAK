@@ -39,7 +39,11 @@
             @endforelse
             </tbody>
         </table></div>
-        <div class="flex flex-col gap-4 bg-[#f3f6fc] px-7 py-5 text-base text-slate-600 sm:flex-row sm:items-center sm:justify-between"><span>Menampilkan <strong class="text-slate-950">{{ $paginatedRows->firstItem() ?? 0 }}–{{ $paginatedRows->lastItem() ?? 0 }}</strong> dari {{ $paginatedRows->total() }} siswa binaan PKL</span><div class="flex items-center gap-2">@if($paginatedRows->onFirstPage())<span class="px-3 py-2 text-slate-400">Sebelumnya</span>@else<a href="{{ $paginatedRows->previousPageUrl() }}" class="px-3 py-2 font-bold text-slate-800">Sebelumnya</a>@endif<span class="rounded-lg bg-[#0f2942] px-4 py-2 font-bold text-white">{{ $paginatedRows->currentPage() }}</span>@if($paginatedRows->hasMorePages())<a href="{{ $paginatedRows->nextPageUrl() }}" class="px-3 py-2 font-bold text-slate-800">Selanjutnya</a>@else<span class="px-3 py-2 text-slate-400">Selanjutnya</span>@endif</div></div>
+        <x-slide-pagination
+            :paginator="$paginatedRows"
+            label="siswa binaan PKL"
+            wrapper-class="px-7 py-5 bg-[#f3f6fc]"
+        />
     </div>
 </div>
 @endsection

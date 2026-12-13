@@ -277,23 +277,14 @@ class MuridPklController extends Controller
         $persenDitempatkan = $totalSiswa > 0 ? round(($sudahDitempatkan / $totalSiswa) * 100, 1) : 0;
         $persenMenunggu = $totalSiswa > 0 ? round(($menungguKonfirmasi / $totalSiswa) * 100, 1) : 0;
 
-        // Pagination: 12 items per page (9 pages total for 108 students)
-        $perPage = 12;
-        $currentPage = LengthAwarePaginator::resolveCurrentPage();
-        $currentItems = $sortedList->slice(($currentPage - 1) * $perPage, $perPage)->values();
-
-        // Add sequence number "01", "02", ...
-        $currentItems = $currentItems->map(function ($item, $idx) use ($currentPage, $perPage) {
-            $item->no = str_pad(($currentPage - 1) * $perPage + $idx + 1, 2, '0', STR_PAD_LEFT);
-            return $item;
-        });
-
-        $paginatedSiswa = new LengthAwarePaginator(
-            $currentItems,
-            $sortedList->count(),
-            $perPage,
-            $currentPage,
-            ['path' => $request->url(), 'query' => $request->query()]
+        $perPage = $this->resolvePerPage($request);
+        $paginatedSiswa = $this->paginateCollection($sortedList, $perPage, $request);
+        $currentPage = $paginatedSiswa->currentPage();
+        $paginatedSiswa->setCollection(
+            $paginatedSiswa->getCollection()->map(function ($item, $idx) use ($currentPage, $perPage) {
+                $item->no = str_pad(($currentPage - 1) * $perPage + $idx + 1, 2, '0', STR_PAD_LEFT);
+                return $item;
+            })
         );
 
         // Semua siswa jurusan untuk modal Tambah

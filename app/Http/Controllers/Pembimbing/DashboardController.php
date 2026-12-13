@@ -43,10 +43,7 @@ class DashboardController extends Controller
                 ->orWhere('nis', 'like', "%{$search}%"));
         }
 
-        $perPage = (int) $request->input('per_page', 7);
-        if (!in_array($perPage, [7, 10, 15, 25], true)) {
-            $perPage = 7;
-        }
+        $perPage = $this->resolvePerPage($request);
 
         $students = $query->paginate($perPage)->withQueryString();
         $selected = $students->firstWhere('nisn', '0068192341') ?? $students->first();
@@ -58,9 +55,7 @@ class DashboardController extends Controller
     {
         $guru = $this->guru($request);
         $students = $this->studentsFor($guru->id)->get();
-        $student = $students->firstWhere('id', (int) $request->get('siswa_id'))
-            ?? $students->firstWhere('nisn', '0068192341')
-            ?? $students->first();
+        $student = $students->firstWhere('id', (int) $request->get('siswa_id')) ?? $students->first();
         $items = $student ? DB::table('jurnal')->where('siswa_id', $student->id)->orderByDesc('tanggal')->get() : collect();
         $active = $items->firstWhere('tanggal', $request->get('tanggal')) ?? $items->first();
 
@@ -71,8 +66,11 @@ class DashboardController extends Controller
     {
         $guru = $this->guru($request);
         $students = $this->studentsFor($guru->id)->get();
-        $student = $students->firstWhere('id', (int) $request->get('siswa_id')) ?? $students->firstWhere('nisn', '0068192341') ?? $students->first();
-        $items = $student ? DB::table('absensi')->where('siswa_id', $student->id)->orderByDesc('tanggal')->get() : collect();
+        $student = $students->firstWhere('id', (int) $request->get('siswa_id')) ?? $students->first();
+        $perPage = $this->resolvePerPage($request);
+        $items = $student
+            ? DB::table('absensi')->where('siswa_id', $student->id)->orderByDesc('tanggal')->paginate($perPage)->withQueryString()
+            : $this->paginateCollection(collect(), $perPage, $request);
         return view('pembimbing.absensi-murid.index', compact('students', 'student', 'items'));
     }
 
@@ -80,7 +78,7 @@ class DashboardController extends Controller
     {
         $guru = $this->guru($request);
         $students = $this->studentsFor($guru->id)->get();
-        $student = $students->firstWhere('id', (int) $request->get('siswa_id')) ?? $students->firstWhere('nisn', '0068192341') ?? $students->first();
+        $student = $students->firstWhere('id', (int) $request->get('siswa_id')) ?? $students->first();
         $nilai = $student ? DB::table('penilaian')->where('siswa_id', $student->id)->first() : null;
         $attendance = $student ? DB::table('absensi')->where('siswa_id', $student->id)->get() : collect();
         $kedisiplinan = $attendance->count() ? round($attendance->where('status', 'hadir')->count() / $attendance->count() * 100, 2) : 0;

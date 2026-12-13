@@ -533,15 +533,11 @@
             </table>
         </div>
 
-        <!-- Table Pagination Footer -->
-        <div class="p-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div class="text-xs text-slate-500 font-medium">
-                Menampilkan <span class="font-bold text-slate-800">{{ $pengajuans->firstItem() ?? 0 }}–{{ $pengajuans->lastItem() ?? 0 }}</span> dari <span class="font-bold text-slate-800">{{ $pengajuans->total() }}</span> data
-            </div>
-            <div>
-                {{ $pengajuans->links() }}
-            </div>
-        </div>
+        <x-slide-pagination
+            :paginator="$pengajuans"
+            label="data"
+            wrapper-class="p-4 border-t border-slate-100 bg-slate-50/70"
+        />
     </div>
 
     <!-- Bottom Preview Card (Empty State Simulation Preview) -->

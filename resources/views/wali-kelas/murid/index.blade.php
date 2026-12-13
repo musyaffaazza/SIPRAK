@@ -341,50 +341,11 @@
             </table>
         </div>
 
-        <!-- Table Footer: Pagination & Information -->
-        <div class="px-5 py-4 bg-white border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div class="text-xs font-medium text-slate-500">
-                Menampilkan <span class="font-bold text-slate-800">{{ $paginatedStudents->firstItem() ?? 1 }}–{{ $paginatedStudents->lastItem() ?? $paginatedStudents->count() }}</span> dari <span class="font-bold text-slate-800">{{ $paginatedStudents->total() }}</span> siswa kelas {{ $rombelAktifNama }}
-            </div>
-
-            <!-- Custom Pagination to match screenshot: Sebelumnya, 1, 2, 3, 4, 5, Selanjutnya -->
-            <div class="flex items-center gap-1.5">
-                @if($paginatedStudents->onFirstPage())
-                    <span class="px-3 py-1.5 text-xs font-semibold text-slate-400 bg-slate-50 border border-slate-200 rounded-lg cursor-not-allowed">
-                        Sebelumnya
-                    </span>
-                @else
-                    <a href="{{ $paginatedStudents->previousPageUrl() }}"
-                       class="px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition">
-                        Sebelumnya
-                    </a>
-                @endif
-
-                @foreach(range(1, $paginatedStudents->lastPage()) as $page)
-                    @if($page == $paginatedStudents->currentPage())
-                        <span class="w-8 h-8 flex items-center justify-center text-xs font-bold text-white bg-[#0f2942] rounded-lg shadow-xs">
-                            {{ $page }}
-                        </span>
-                    @else
-                        <a href="{{ $paginatedStudents->url($page) }}"
-                           class="w-8 h-8 flex items-center justify-center text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition">
-                            {{ $page }}
-                        </a>
-                    @endif
-                @endforeach
-
-                @if($paginatedStudents->hasMorePages())
-                    <a href="{{ $paginatedStudents->nextPageUrl() }}"
-                       class="px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition">
-                        Selanjutnya
-                    </a>
-                @else
-                    <span class="px-3 py-1.5 text-xs font-semibold text-slate-400 bg-slate-50 border border-slate-200 rounded-lg cursor-not-allowed">
-                        Selanjutnya
-                    </span>
-                @endif
-            </div>
-        </div>
+        <x-slide-pagination
+            :paginator="$paginatedStudents"
+            :label="'siswa kelas ' . $rombelAktifNama"
+            wrapper-class="px-5 py-4 bg-white border-t border-slate-100"
+        />
     </div>
 
     <!-- Modal 1: Detail Murid -->

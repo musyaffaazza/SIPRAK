@@ -63,11 +63,7 @@ class SiswaController extends Controller
             }
         }
 
-        // Pagination
-        $perPage = (int) $request->input('per_page', 10);
-        if (!in_array($perPage, [10, 25, 50, 100])) {
-            $perPage = 10;
-        }
+        $perPage = $this->resolvePerPage($request);
 
         $siswas = (clone $query)->orderByDesc('updated_at')->orderByDesc('id')->paginate($perPage)->withQueryString();
 

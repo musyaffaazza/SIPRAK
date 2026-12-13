@@ -479,64 +479,11 @@
         @endforelse
     </div>
 
-    <!-- Rows Selector & Pagination Footer -->
-    <div class="bg-white border border-slate-200 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-2xs mb-6">
-        <!-- Rows Selector -->
-        <div class="flex items-center gap-2 text-xs font-semibold text-slate-600">
-            <span>Menampilkan</span>
-            <form action="{{ route('kaprog.penempatan-industri.index') }}" method="GET" class="inline-block">
-                @if(request('search')) <input type="hidden" name="search" value="{{ request('search') }}"> @endif
-                @if(request('sektor')) <input type="hidden" name="sektor" value="{{ request('sektor') }}"> @endif
-                @if(request('wilayah')) <input type="hidden" name="wilayah" value="{{ request('wilayah') }}"> @endif
-                @if(request('sort')) <input type="hidden" name="sort" value="{{ request('sort') }}"> @endif
-
-                <select name="per_page"
-                        onchange="this.form.submit()"
-                        class="px-2.5 py-1 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold text-slate-800 focus:bg-white focus:outline-none focus:ring-1 focus:ring-sky-500 cursor-pointer">
-                    <option value="16" {{ ($perPage ?? 16) == 16 ? 'selected' : '' }}>16 Baris</option>
-                    <option value="28" {{ ($perPage ?? 16) == 28 ? 'selected' : '' }}>28 Baris (Semua)</option>
-                    <option value="8" {{ ($perPage ?? 16) == 8 ? 'selected' : '' }}>8 Baris</option>
-                </select>
-            </form>
-            <span>dari {{ $totalMitra }} Mitra Industri</span>
-        </div>
-
-        <!-- Pagination Controls -->
-        @if($industris->hasPages())
-            <div class="flex items-center gap-1 self-center sm:self-auto">
-                <!-- Previous Button -->
-                @if ($industris->onFirstPage())
-                    <span class="w-8 h-8 flex items-center justify-center text-xs font-bold text-slate-300 cursor-not-allowed">‹</span>
-                @else
-                    <a href="{{ $industris->previousPageUrl() }}" class="w-8 h-8 flex items-center justify-center text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-lg transition">‹</a>
-                @endif
-
-                <!-- Page Number Links -->
-                @foreach ($industris->getUrlRange(1, $industris->lastPage()) as $page => $url)
-                    @if ($page == $industris->currentPage())
-                        <span class="w-8 h-8 flex items-center justify-center bg-slate-900 text-white rounded-lg text-xs font-bold shadow-xs">
-                            {{ $page }}
-                        </span>
-                    @else
-                        <a href="{{ $url }}" class="w-8 h-8 flex items-center justify-center text-slate-600 hover:bg-slate-100 rounded-lg text-xs font-bold transition">
-                            {{ $page }}
-                        </a>
-                    @endif
-                @endforeach
-
-                <!-- Next Button -->
-                @if ($industris->hasMorePages())
-                    <a href="{{ $industris->nextPageUrl() }}" class="w-8 h-8 flex items-center justify-center text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-lg transition">›</a>
-                @else
-                    <span class="w-8 h-8 flex items-center justify-center text-xs font-bold text-slate-300 cursor-not-allowed">›</span>
-                @endif
-            </div>
-        @else
-            <div class="flex items-center gap-1">
-                <span class="w-8 h-8 flex items-center justify-center bg-slate-900 text-white rounded-lg text-xs font-bold shadow-xs">1</span>
-            </div>
-        @endif
-    </div>
+    <x-slide-pagination
+        :paginator="$industris"
+        label="Mitra Industri"
+        wrapper-class="bg-white border border-slate-200 rounded-2xl p-4 shadow-2xs mb-6"
+    />
 
     <!-- MODAL: Tambah Kuota Industri -->
     <div x-show="openModalTambah"

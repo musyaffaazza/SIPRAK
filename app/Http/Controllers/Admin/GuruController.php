@@ -70,11 +70,7 @@ class GuruController extends Controller
             }
         }
 
-        // Pagination
-        $perPage = (int) $request->input('per_page', 10);
-        if (!in_array($perPage, [10, 25, 50, 86, 100])) {
-            $perPage = 10;
-        }
+        $perPage = $this->resolvePerPage($request);
 
         $gurus = (clone $query)->orderBy('id', 'asc')->paginate($perPage)->withQueryString();
 

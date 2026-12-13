@@ -331,51 +331,11 @@
             </table>
         </div>
 
-        <!-- Pagination & Showing Info Footer -->
-        <div class="px-6 py-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs">
-            <div class="flex items-center gap-2 text-slate-500 font-medium">
-                <span>
-                    Menampilkan
-                    <strong class="text-slate-800">{{ $logs->firstItem() ?? 0 }}</strong> -
-                    <strong class="text-slate-800">{{ $logs->lastItem() ?? 0 }}</strong> dari
-                    <strong class="text-slate-800">{{ $logs->total() }}</strong> entri log aktivitas
-                </span>
-                <span class="text-slate-300">|</span>
-                <div class="flex items-center gap-1.5">
-                    <span>Tampilkan:</span>
-                    <select onchange="let u=new URL(location.href);u.searchParams.set('per_page',this.value);u.searchParams.delete('page');location.href=u.toString();"
-                            class="bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500">
-                        <option value="8" {{ request('per_page', 8) == 8 ? 'selected' : '' }}>8 baris</option>
-                        <option value="10" {{ request('per_page') == 10 ? 'selected' : '' }}>10 baris</option>
-                        <option value="25" {{ request('per_page') == 25 ? 'selected' : '' }}>25 baris</option>
-                        <option value="50" {{ request('per_page') == 50 ? 'selected' : '' }}>50 baris</option>
-                    </select>
-                </div>
-            </div>
-
-            <!-- Pagination Numbers -->
-            <div class="flex items-center gap-1">
-                @if ($logs->onFirstPage())
-                    <span class="px-3 py-1.5 rounded-lg text-slate-300 font-medium cursor-not-allowed">Sebelumnya</span>
-                @else
-                    <a href="{{ $logs->previousPageUrl() }}" class="px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100 font-semibold transition">Sebelumnya</a>
-                @endif
-
-                @foreach ($logs->getUrlRange(1, $logs->lastPage()) as $page => $url)
-                    @if ($page == $logs->currentPage())
-                        <span class="w-8 h-8 rounded-lg bg-[#0f2942] text-white font-bold flex items-center justify-center shadow-xs">{{ $page }}</span>
-                    @else
-                        <a href="{{ $url }}" class="w-8 h-8 rounded-lg text-slate-600 hover:bg-slate-100 font-semibold flex items-center justify-center transition">{{ $page }}</a>
-                    @endif
-                @endforeach
-
-                @if ($logs->hasMorePages())
-                    <a href="{{ $logs->nextPageUrl() }}" class="px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100 font-semibold transition">Selanjutnya</a>
-                @else
-                    <span class="px-3 py-1.5 rounded-lg text-slate-300 font-medium cursor-not-allowed">Selanjutnya</span>
-                @endif
-            </div>
-        </div>
+        <x-slide-pagination
+            :paginator="$logs"
+            label="entri log aktivitas"
+            wrapper-class="px-6 py-4 border-t border-slate-100 bg-slate-50/70"
+        />
     </div>
 
     <!-- Bottom Signature Footer -->

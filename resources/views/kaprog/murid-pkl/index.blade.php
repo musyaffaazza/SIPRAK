@@ -497,46 +497,11 @@
             </table>
         </div>
 
-        <!-- Table Pagination / Footer -->
-        <div class="px-4 sm:px-6 py-4 bg-white border-t border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <div class="text-xs font-semibold text-slate-500">
-                Menampilkan {{ $paginatedSiswa->firstItem() ?? 0 }}-{{ $paginatedSiswa->lastItem() ?? 0 }} dari {{ $paginatedSiswa->total() }} total siswa (3 Kelas RPL)
-            </div>
-
-            <!-- Pagination Navigation -->
-            @if($paginatedSiswa->hasPages())
-                <div class="flex items-center gap-1 self-center sm:self-auto">
-                    {{-- Previous Page Link --}}
-                    @if ($paginatedSiswa->onFirstPage())
-                        <span class="px-3 py-1.5 text-xs font-semibold text-slate-300 cursor-not-allowed">Previous</span>
-                    @else
-                        <a href="{{ $paginatedSiswa->previousPageUrl() }}" class="px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition">Previous</a>
-                    @endif
-
-                    {{-- Pagination Elements --}}
-                    @foreach ($paginatedSiswa->getUrlRange(1, min(9, $paginatedSiswa->lastPage())) as $page => $url)
-                        @if ($page == $paginatedSiswa->currentPage())
-                            <span class="w-8 h-8 flex items-center justify-center bg-slate-900 text-white rounded-lg text-xs font-bold shadow-xs">
-                                {{ $page }}
-                            </span>
-                        @elseif($page == 5 && $paginatedSiswa->lastPage() > 6)
-                            <span class="w-8 h-8 flex items-center justify-center text-slate-400 text-xs font-bold">...</span>
-                        @elseif($page < 5 || $page == $paginatedSiswa->lastPage())
-                            <a href="{{ $url }}" class="w-8 h-8 flex items-center justify-center text-slate-600 hover:bg-slate-100 rounded-lg text-xs font-bold transition">
-                                {{ $page }}
-                            </a>
-                        @endif
-                    @endforeach
-
-                    {{-- Next Page Link --}}
-                    @if ($paginatedSiswa->hasMorePages())
-                        <a href="{{ $paginatedSiswa->nextPageUrl() }}" class="px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition">Next</a>
-                    @else
-                        <span class="px-3 py-1.5 text-xs font-semibold text-slate-300 cursor-not-allowed">Next</span>
-                    @endif
-                </div>
-            @endif
-        </div>
+        <x-slide-pagination
+            :paginator="$paginatedSiswa"
+            label="total siswa (3 Kelas RPL)"
+            wrapper-class="px-4 sm:px-6 py-4 bg-white border-t border-slate-200"
+        />
     </div>
 
     <!-- MODAL 1: Tambah Penempatan Baru -->

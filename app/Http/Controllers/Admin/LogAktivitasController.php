@@ -16,10 +16,7 @@ class LogAktivitasController extends Controller
         $query = (clone $visibleLogs)->with('user');
         $this->applyFilters($query, $request);
 
-        $perPage = (int) $request->input('per_page', 8);
-        if (!in_array($perPage, [8, 10, 25, 50, 100])) {
-            $perPage = 8;
-        }
+        $perPage = $this->resolvePerPage($request);
 
         $logs = $query->orderBy('dibuat_pada', 'desc')
                       ->paginate($perPage)

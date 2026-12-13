@@ -147,4 +147,67 @@ class PembimbingDaftarMuridPaginationTest extends TestCase
             ->assertDontSee('Siswa Bimbingan 12')
             ->assertSee('Reset');
     }
+
+    public function test_pembimbing_can_select_another_student_to_grade(): void
+    {
+        $user = $this->seedPembimbingWithStudents(2);
+        $this->actingAs($user);
+        $selectedStudentId = DB::table('siswa')->where('nama', 'Siswa Bimbingan 01')->value('id');
+
+        $this->get(route('pembimbing.nilai.index', ['siswa_id' => $selectedStudentId]))
+            ->assertOk()
+            ->assertSee('Beri Nilai — Siswa Bimbingan 01');
+    }
+
+    public function test_slide_pagination_renders_across_all_roles(): void
+    {
+        $pembimbing = $this->seedPembimbingWithStudents(8);
+
+        $this->actingAs($pembimbing)
+            ->get(route('pembimbing.absensi.index'))
+            ->assertOk()
+            ->assertSee('data-slide-pagination', false);
+
+        $kaprogUser = User::create([
+            'username' => 'kaprog.slide',
+            'email' => 'kaprog.slide@example.test',
+            'password_hash' => Hash::make('password123'),
+            'tipe_akun' => 'guru',
+            'dibuat_pada' => now(),
+        ]);
+        Guru::create([
+            'user_id' => $kaprogUser->id,
+            'nip' => 'NIP-KAPROG-SLIDE',
+            'nama' => 'Kaprog Slide',
+            'roles_list' => ['Kaprog'],
+        ]);
+
+        foreach (['kaprog.murid-pkl.index', 'kaprog.penempatan-industri.index', 'kaprog.persetujuan.index'] as $routeName) {
+            $this->actingAs($kaprogUser->fresh())
+                ->get(route($routeName))
+                ->assertOk()
+                ->assertSee('data-slide-pagination', false);
+        }
+
+        $waliUser = User::create([
+            'username' => 'wali.slide',
+            'email' => 'wali.slide@example.test',
+            'password_hash' => Hash::make('password123'),
+            'tipe_akun' => 'guru',
+            'dibuat_pada' => now(),
+        ]);
+        Guru::create([
+            'user_id' => $waliUser->id,
+            'nip' => 'NIP-WALI-SLIDE',
+            'nama' => 'Wali Slide',
+            'roles_list' => ['Wali Kelas'],
+        ]);
+
+        foreach (['wali-kelas.murid.index', 'wali-kelas.persetujuan.index', 'wali-kelas.absensi.index'] as $routeName) {
+            $this->actingAs($waliUser->fresh())
+                ->get(route($routeName))
+                ->assertOk()
+                ->assertSee('data-slide-pagination', false);
+        }
+    }
 }

@@ -20,7 +20,7 @@ class PenempatanIndustriController extends Controller
         $jurusan = Jurusan::where('kode', 'RPL')->first();
         $jurusanId = $jurusan?->id ?? 1;
 
-        $perPage = (int) $request->get('per_page', 16);
+        $perPage = $this->resolvePerPage($request);
         $search = $request->get('search');
         $sektor = $request->get('sektor');
         $wilayah = $request->get('wilayah');

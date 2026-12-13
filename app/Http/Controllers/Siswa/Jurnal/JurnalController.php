@@ -21,7 +21,7 @@ class JurnalController extends SiswaController
             ->leftJoin('guru', 'guru.id', '=', 'jurnal.guru_id')
             ->select('jurnal.*', 'guru.nama as reviewer_nama')
             ->orderByDesc('jurnal.tanggal')
-            ->paginate(6)
+            ->paginate($this->resolvePerPage($request))
             ->withQueryString();
 
         $dates = $items->pluck('tanggal')->all();

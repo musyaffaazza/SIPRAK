@@ -1,20 +1,7 @@
 @extends('layouts.pembimbing')
 @section('title', 'Daftar Murid Pembimbing')
 @section('content')
-<div
-    x-data="{
-        open: false,
-        student: null,
-        prevUrl: @js($students->previousPageUrl()),
-        nextUrl: @js($students->nextPageUrl()),
-        handleKey(event) {
-            if (this.open || ['INPUT', 'TEXTAREA', 'SELECT'].includes(event.target.tagName)) return;
-            if (event.key === 'ArrowLeft' && this.prevUrl) window.location.href = this.prevUrl;
-            if (event.key === 'ArrowRight' && this.nextUrl) window.location.href = this.nextUrl;
-        }
-    }"
-    @keydown.window="handleKey($event)"
->
+<div x-data="{ open: false, student: null }">
     <div class="flex items-end justify-between mb-6">
         <div>
             <p class="text-sm text-slate-400">Guru Pembimbing › Siswa Bimbingan Antar-Kelas</p>
@@ -95,86 +82,7 @@
             </tbody>
         </table>
 
-        @php
-            $current = $students->currentPage();
-            $last = $students->lastPage();
-            $windowStart = max(2, $current - 1);
-            $windowEnd = min($last - 1, $current + 1);
-            if ($windowStart === 3) {
-                $windowStart = 2;
-            }
-            if ($windowEnd === $last - 2) {
-                $windowEnd = $last - 1;
-            }
-        @endphp
-
-        <div class="px-5 py-4 bg-slate-50/70 border-t flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div class="flex flex-wrap items-center gap-3 text-xs text-slate-500 font-medium">
-                <span>
-                    Menampilkan <b class="text-slate-800">{{ $students->firstItem() ?? 0 }}–{{ $students->lastItem() ?? 0 }}</b> dari <b class="text-slate-800">{{ $students->total() }}</b> siswa
-                </span>
-                <span class="px-2.5 py-1 rounded-full bg-white border text-slate-700 font-bold">
-                    Slide {{ $current }} / {{ max(1, $last) }}
-                </span>
-                <form method="GET" action="{{ route('pembimbing.murid.index') }}" class="inline-flex items-center gap-1.5">
-                    @if(request()->filled('search'))
-                        <input type="hidden" name="search" value="{{ request('search') }}">
-                    @endif
-                    <label for="per-page-select" class="text-slate-400">Tampil:</label>
-                    <select id="per-page-select" name="per_page" onchange="this.form.submit()" class="bg-white border rounded-lg px-2 py-1 text-xs font-semibold text-slate-700 outline-none focus:ring-2 focus:ring-sky-500">
-                        @foreach([7, 10, 15, 25] as $size)
-                            <option value="{{ $size }}" {{ $perPage == $size ? 'selected' : '' }}>{{ $size }} / slide</option>
-                        @endforeach
-                    </select>
-                </form>
-            </div>
-
-            <nav aria-label="Navigasi slide daftar murid" class="flex items-center gap-1.5">
-                @if($students->onFirstPage())
-                    <span class="px-3 py-1.5 text-xs font-semibold text-slate-400 bg-white border rounded-lg cursor-not-allowed">‹ Sebelumnya</span>
-                @else
-                    <a href="{{ $students->previousPageUrl() }}" class="px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white border hover:bg-slate-100 rounded-lg transition">‹ Sebelumnya</a>
-                @endif
-
-                @if($last >= 1)
-                    @if($current === 1)
-                        <span class="w-8 h-8 flex items-center justify-center text-xs font-bold text-white bg-[#0f2942] rounded-lg">1</span>
-                    @else
-                        <a href="{{ $students->url(1) }}" class="w-8 h-8 flex items-center justify-center text-xs font-semibold text-slate-700 bg-white border hover:bg-slate-100 rounded-lg transition">1</a>
-                    @endif
-
-                    @if($windowStart > 2)
-                        <span class="px-1.5 text-xs font-bold text-slate-400">...</span>
-                    @endif
-
-                    @for($page = $windowStart; $page <= $windowEnd; $page++)
-                        @if($page === $current)
-                            <span class="w-8 h-8 flex items-center justify-center text-xs font-bold text-white bg-[#0f2942] rounded-lg">{{ $page }}</span>
-                        @else
-                            <a href="{{ $students->url($page) }}" class="w-8 h-8 flex items-center justify-center text-xs font-semibold text-slate-700 bg-white border hover:bg-slate-100 rounded-lg transition">{{ $page }}</a>
-                        @endif
-                    @endfor
-
-                    @if($windowEnd < $last - 1)
-                        <span class="px-1.5 text-xs font-bold text-slate-400">...</span>
-                    @endif
-
-                    @if($last > 1)
-                        @if($current === $last)
-                            <span class="w-8 h-8 flex items-center justify-center text-xs font-bold text-white bg-[#0f2942] rounded-lg">{{ $last }}</span>
-                        @else
-                            <a href="{{ $students->url($last) }}" class="w-8 h-8 flex items-center justify-center text-xs font-semibold text-slate-700 bg-white border hover:bg-slate-100 rounded-lg transition">{{ $last }}</a>
-                        @endif
-                    @endif
-                @endif
-
-                @if($students->hasMorePages())
-                    <a href="{{ $students->nextPageUrl() }}" class="px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white border hover:bg-slate-100 rounded-lg transition">Selanjutnya ›</a>
-                @else
-                    <span class="px-3 py-1.5 text-xs font-semibold text-slate-400 bg-white border rounded-lg cursor-not-allowed">Selanjutnya ›</span>
-                @endif
-            </nav>
-        </div>
+        <x-slide-pagination :paginator="$students" label="siswa" />
     </div>
 
     <div x-show="open" x-cloak class="fixed inset-0 bg-slate-900/50 flex items-center justify-center p-4 z-50">

@@ -63,10 +63,7 @@ class IndustriController extends Controller
         }
 
         $viewMode = $request->input('view_mode', 'grid');
-        $perPage = (int) $request->input('per_page', 8);
-        if (!in_array($perPage, [8, 10, 25, 50, 100])) {
-            $perPage = 8;
-        }
+        $perPage = $this->resolvePerPage($request);
 
         $industris = $query->paginate($perPage)->withQueryString();
         $industris->getCollection()->transform(function (Industri $industri) {

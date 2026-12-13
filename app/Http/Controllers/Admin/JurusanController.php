@@ -43,10 +43,7 @@ class JurusanController extends Controller
         }
 
 
-        $perPage = (int) $request->input('per_page', 6);
-        if (!in_array($perPage, [6, 12, 24, 48])) {
-            $perPage = 6;
-        }
+        $perPage = $this->resolvePerPage($request);
 
         $jurusans = (clone $query)->orderByRaw("CASE kode 
             WHEN 'RPL' THEN 1 

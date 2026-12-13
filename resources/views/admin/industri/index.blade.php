@@ -741,22 +741,11 @@
         </div>
     </div>
 
-    <!-- Bottom Information & Pagination Bar -->
-    <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-2xs flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div class="flex items-center gap-2 text-xs font-medium text-slate-600">
-            <svg class="w-4 h-4 text-blue-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            <span>
-                Menampilkan <span class="font-bold text-slate-900">{{ $industris->firstItem() ?? 0 }}</span> - <span class="font-bold text-slate-900">{{ $industris->lastItem() ?? 0 }}</span> dari <span class="font-bold text-slate-900">{{ $industris->total() }}</span> mitra industri DU/DI
-            </span>
-        </div>
-
-        <!-- Pagination Links -->
-        <div>
-            {{ $industris->links() }}
-        </div>
-    </div>
+    <x-slide-pagination
+        :paginator="$industris"
+        label="mitra industri DU/DI"
+        wrapper-class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-2xs"
+    />
 
     <!-- ==================== MODALS ==================== -->
 

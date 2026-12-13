@@ -414,16 +414,11 @@
             </table>
         </div>
 
-        <!-- Footer Ringkasan Antrean -->
-        <div class="px-6 py-3.5 bg-slate-50/80 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs text-slate-500">
-            <div>
-                Menampilkan <strong>{{ $antrean->count() }} pengajuan PKL</strong> yang siap diproses oleh Ketua Program Keahlian.
-            </div>
-            <div class="flex items-center gap-2">
-                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-                <span>Tervalidasi Digital SIPRAK SMKN 1 Gunungputri</span>
-            </div>
-        </div>
+        <x-slide-pagination
+            :paginator="$antrean"
+            label="pengajuan PKL"
+            wrapper-class="px-6 py-4 bg-slate-50/80 border-t border-slate-200"
+        />
     </div>
 
     <!-- MODAL 1: CATATAN REVISI (Pop-up Bersih di Tengah Layar) -->

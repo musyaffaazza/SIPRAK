@@ -59,11 +59,7 @@ class RombelController extends Controller
             }
         }
 
-        // Pagination
-        $perPage = (int) $request->input('per_page', 10);
-        if (!in_array($perPage, [8, 10, 25, 50, 100])) {
-            $perPage = 10;
-        }
+        $perPage = $this->resolvePerPage($request);
 
         $rombels = (clone $query)
             ->where('tingkat', 'XII')

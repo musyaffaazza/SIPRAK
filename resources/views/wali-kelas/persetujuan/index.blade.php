@@ -50,16 +50,11 @@
             @endforelse
             </tbody>
         </table></div>
-        <div class="flex flex-col gap-4 bg-[#eef3fc] px-8 py-5 text-sm text-slate-600 sm:flex-row sm:items-center sm:justify-between">
-            <span>Menampilkan <strong class="text-slate-950">{{ $pengajuans->firstItem() ?? 0 }}–{{ $pengajuans->lastItem() ?? 0 }}</strong> dari {{ $pengajuans->total() }} siswa kelas {{ $rombelAktifNama }}</span>
-            @if($pengajuans->hasPages())
-                <div class="flex items-center gap-2">
-                    @if($pengajuans->onFirstPage())<span class="rounded-lg px-3 py-2 text-slate-400">Sebelumnya</span>@else<a href="{{ $pengajuans->previousPageUrl() }}" class="rounded-lg px-3 py-2 font-bold text-slate-800 hover:bg-white">Sebelumnya</a>@endif
-                    <span class="rounded-lg bg-[#061b31] px-3 py-2 font-bold text-white">{{ $pengajuans->currentPage() }}</span>
-                    @if($pengajuans->hasMorePages())<a href="{{ $pengajuans->nextPageUrl() }}" class="rounded-lg px-3 py-2 font-bold text-slate-800 hover:bg-white">Selanjutnya</a>@else<span class="rounded-lg px-3 py-2 text-slate-400">Selanjutnya</span>@endif
-                </div>
-            @endif
-        </div>
+        <x-slide-pagination
+            :paginator="$pengajuans"
+            :label="'siswa kelas ' . $rombelAktifNama"
+            wrapper-class="px-8 py-5 bg-[#eef3fc]"
+        />
     </div>
 
     <div class="flex items-center justify-between rounded-2xl border border-slate-200 bg-white px-6 py-5 text-sm text-slate-600 shadow-sm"><span>✓ Tervalidasi dengan e-Sign digital resmi <strong class="text-slate-950">SMK Negeri 1 Gunungputri</strong> sesuai pedoman vokasi Kemendikbudristek RI.</span><a href="{{ route('wali-kelas.murid.export') }}" class="rounded-lg bg-[#e5edff] px-4 py-2 font-bold text-slate-800">↓ Unduh Rekap Form 1A</a></div>

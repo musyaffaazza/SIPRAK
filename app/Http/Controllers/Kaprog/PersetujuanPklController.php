@@ -130,6 +130,8 @@ class PersetujuanPklController extends Controller
             ];
         });
 
+        $antrean = $this->paginateCollection($antrean, $this->resolvePerPage($request), $request);
+
         // Hitung metrik dinamis riil dari database Admin
         $menungguCount = PengajuanPkl::whereHas('siswa', fn ($q) => $q->where('jurusan_id', $jurusanId))
             ->where('status', 'menunggu_kaprog')
