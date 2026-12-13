@@ -140,7 +140,7 @@ Route::prefix('admin')->name('admin.')->middleware('admin.only')->group(function
     Route::get('/', fn() => redirect()->route('admin.jurusan.index'));
     Route::get('/profile', function () {
         $user = \Illuminate\Support\Facades\Auth::user();
-        return view('admin.profile', compact('user'));
+        return view('admin.profile.index', compact('user'));
     })->name('profile');
     Route::put('/profile', function (\Illuminate\Http\Request $request) {
         $user = \Illuminate\Support\Facades\Auth::user();
@@ -251,7 +251,7 @@ Route::prefix('kaprog')->name('kaprog.')->middleware(['auth', 'role.only:kaprog'
     // Profile
     Route::get('/profile', function () {
         $user = \Illuminate\Support\Facades\Auth::user();
-        return view('kaprog.profile', compact('user'));
+        return view('kaprog.profile.index', compact('user'));
     })->name('profile');
     Route::put('/profile', function (\Illuminate\Http\Request $request) {
         $user = \Illuminate\Support\Facades\Auth::user();

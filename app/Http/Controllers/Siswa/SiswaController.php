@@ -44,7 +44,7 @@ class SiswaController extends Controller
             : collect();
         $jurnalBelum = $jurnalPending->count();
 
-        return view('siswa.dashboard.dashboard', compact('siswa', 'absensi', 'jurnalBelum', 'jurnalPending', 'hasPenempatanPkl'));
+        return view('siswa.dashboard.index', compact('siswa', 'absensi', 'jurnalBelum', 'jurnalPending', 'hasPenempatanPkl'));
     }
 
     public function ajukanPkl(Request $request)
@@ -63,7 +63,7 @@ class SiswaController extends Controller
         // Submitted applications stay on their status page after refresh.
         $showForm = !$siswa->pengajuanPkl
             || in_array($siswa->pengajuanPkl->status, ['draft', 'ditolak'], true);
-        return view('siswa.ajukan-pkl.ajukan-pkl', compact('siswa', 'industri', 'approvals', 'showForm'));
+        return view('siswa.ajukan-pkl.index', compact('siswa', 'industri', 'approvals', 'showForm'));
     }
 
     public function simpanPengajuan(Request $request)
@@ -120,7 +120,7 @@ class SiswaController extends Controller
     {
         $siswa = $this->siswa($request);
         $user = $request->user();
-        return view('siswa.profil.profil', compact('siswa', 'user'));
+        return view('siswa.profil.index', compact('siswa', 'user'));
     }
 
     public function simpanProfil(Request $request)
@@ -178,7 +178,7 @@ class SiswaController extends Controller
             ? collect()
             : DB::table('absensi')->where('siswa_id', $siswa->id)->whereIn('tanggal', $dates)->get()->keyBy('tanggal');
 
-        return view('siswa.jurnal.jurnal', compact('siswa', 'items', 'totalCount', 'ditinjauCount', 'tertundaCount', 'absensiByDate', 'hasPenempatanPkl'));
+        return view('siswa.jurnal.index', compact('siswa', 'items', 'totalCount', 'ditinjauCount', 'tertundaCount', 'absensiByDate', 'hasPenempatanPkl'));
     }
 
     public function cetakJurnal(Request $request, int $id)
@@ -305,7 +305,7 @@ class SiswaController extends Controller
             ? round($riwayatPekanIni->where('status', 'hadir')->count() / $riwayatPekanIni->count() * 100)
             : 0;
 
-        return view('siswa.absensi.absensi', compact('siswa', 'items', 'riwayatPekanIni', 'persentasePekanIni', 'hasPenempatanPkl'));
+        return view('siswa.absensi.index', compact('siswa', 'items', 'riwayatPekanIni', 'persentasePekanIni', 'hasPenempatanPkl'));
     }
     public function simpanHadir(Request $request)
     {
@@ -341,5 +341,5 @@ class SiswaController extends Controller
         DB::table('absensi')->updateOrInsert(['siswa_id' => $siswa->id, 'tanggal' => $data['tanggal_mulai']], ['status' => 'sakit', 'keterangan' => $data['diagnosa'].' | '.$data['catatan'], 'bukti_url' => $dokumen, 'dibuat_pada' => now()]);
         return redirect()->route('siswa.absensi')->with('sakit_terkirim', true);
     }
-    public function nilai(Request $request) { $siswa = $this->siswa($request); $items = DB::table('penilaian')->where('siswa_id', $siswa->id)->get(); return view('siswa.nilai.nilai', compact('siswa', 'items')); }
+    public function nilai(Request $request) { $siswa = $this->siswa($request); $items = DB::table('penilaian')->where('siswa_id', $siswa->id)->get(); return view('siswa.nilai.index', compact('siswa', 'items')); }
 }
