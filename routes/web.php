@@ -11,7 +11,12 @@ use App\Http\Controllers\Kaprog\PersetujuanPklController;
 use App\Http\Controllers\Kaprog\PenempatanIndustriController;
 use App\Http\Controllers\Kaprog\LaporanPklController;
 use App\Http\Controllers\WaliKelas\MuridController as WaliKelasMuridController;
-use App\Http\Controllers\Siswa\SiswaController as StudentController;
+use App\Http\Controllers\Siswa\Absensi\AbsensiController as SiswaAbsensiController;
+use App\Http\Controllers\Siswa\AjukanPkl\AjukanPklController;
+use App\Http\Controllers\Siswa\Dashboard\DashboardController as SiswaDashboardController;
+use App\Http\Controllers\Siswa\Jurnal\JurnalController as SiswaJurnalController;
+use App\Http\Controllers\Siswa\Nilai\NilaiController as SiswaNilaiController;
+use App\Http\Controllers\Siswa\Profil\ProfilController as SiswaProfilController;
 use App\Http\Controllers\Pembimbing\DashboardController as PembimbingDashboardController;
 use Illuminate\Support\Facades\Route;
 
@@ -323,23 +328,22 @@ Route::prefix('wali-kelas')->name('wali-kelas.')->middleware(['auth', 'role.only
 });
 
 Route::prefix('siswa')->name('siswa.')->middleware('auth')->group(function () {
-    Route::get('/', [StudentController::class, 'dashboard'])->name('dashboard');
-    Route::get('/ajukan-pkl', [StudentController::class, 'ajukanPkl'])->name('ajukan-pkl');
-    Route::post('/ajukan-pkl', [StudentController::class, 'simpanPengajuan'])->name('ajukan-pkl.store');
-    Route::post('/ajukan-pkl/surat-balasan', [StudentController::class, 'unggahSuratBalasan'])->name('ajukan-pkl.surat-balasan');
-    Route::get('/ajukan-pkl/surat-pengantar', [StudentController::class, 'unduhSuratPengantar'])->name('ajukan-pkl.surat-pengantar');
-    Route::get('/profil', [StudentController::class, 'profil'])->name('profil');
-    Route::put('/profil', [StudentController::class, 'simpanProfil'])->name('profil.update');
-    Route::get('/jurnal', [StudentController::class, 'jurnal'])->name('jurnal');
-        Route::get('/jurnal/tulis', [StudentController::class, 'tulisJurnal'])->name('jurnal.tulis');
-        Route::post('/jurnal', [StudentController::class, 'simpanJurnal'])->name('jurnal.store');
-        Route::get('/jurnal/{id}/cetak', [StudentController::class, 'cetakJurnal'])->name('jurnal.cetak');
-    Route::get('/absensi', [StudentController::class, 'absensi'])->name('absensi');
-        Route::post('/absensi/hadir', [StudentController::class, 'simpanHadir'])->name('absensi.hadir');
-        Route::post('/absensi/izin', [StudentController::class, 'simpanIzin'])->name('absensi.izin');
-Route::post('/absensi/sakit', [StudentController::class, 'simpanSakit'])->name('absensi.sakit');
-        Route::post('/absensi/izin', [StudentController::class, 'simpanIzin'])->name('absensi.izin');
-    Route::get('/nilai', [StudentController::class, 'nilai'])->name('nilai');
+    Route::get('/', [SiswaDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/ajukan-pkl', [AjukanPklController::class, 'index'])->name('ajukan-pkl');
+    Route::post('/ajukan-pkl', [AjukanPklController::class, 'store'])->name('ajukan-pkl.store');
+    Route::post('/ajukan-pkl/surat-balasan', [AjukanPklController::class, 'unggahSuratBalasan'])->name('ajukan-pkl.surat-balasan');
+    Route::get('/ajukan-pkl/surat-pengantar', [AjukanPklController::class, 'suratPengantar'])->name('ajukan-pkl.surat-pengantar');
+    Route::get('/profil', [SiswaProfilController::class, 'index'])->name('profil');
+    Route::put('/profil', [SiswaProfilController::class, 'update'])->name('profil.update');
+    Route::get('/jurnal', [SiswaJurnalController::class, 'index'])->name('jurnal');
+    Route::get('/jurnal/tulis', [SiswaJurnalController::class, 'tulis'])->name('jurnal.tulis');
+    Route::post('/jurnal', [SiswaJurnalController::class, 'store'])->name('jurnal.store');
+    Route::get('/jurnal/{id}/cetak', [SiswaJurnalController::class, 'cetak'])->name('jurnal.cetak');
+    Route::get('/absensi', [SiswaAbsensiController::class, 'index'])->name('absensi');
+    Route::post('/absensi/hadir', [SiswaAbsensiController::class, 'hadir'])->name('absensi.hadir');
+    Route::post('/absensi/izin', [SiswaAbsensiController::class, 'izin'])->name('absensi.izin');
+    Route::post('/absensi/sakit', [SiswaAbsensiController::class, 'sakit'])->name('absensi.sakit');
+    Route::get('/nilai', [SiswaNilaiController::class, 'index'])->name('nilai');
 });
 
 
