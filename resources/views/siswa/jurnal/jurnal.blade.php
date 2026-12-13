@@ -31,7 +31,8 @@
                 </p>
             </div>
 
-            <a href="{{ route('siswa.jurnal.tulis', ['baru' => 1]) }}"
+            <a href="{{ $hasPenempatanPkl ? route('siswa.jurnal.tulis', ['baru' => 1]) : '#' }}"
+               @unless($hasPenempatanPkl) data-placement-alert @endunless
                class="inline-flex items-center justify-center gap-2 self-start sm:self-auto rounded-xl bg-[#1d516b] hover:bg-[#153e52] px-4 py-2.5 text-xs sm:text-sm font-bold text-white shadow-2xs transition shrink-0">
                 <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 4v16m8-8H4"/>
@@ -250,6 +251,24 @@
     </section>
 </div>
 
+@if(!$hasPenempatanPkl)
+    <div id="modal-penempatan-jurnal" role="dialog" aria-modal="true" aria-labelledby="modal-penempatan-jurnal-title" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
+        <div class="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
+            <div class="flex items-start gap-3">
+                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-amber-200 bg-amber-50 text-amber-700" aria-hidden="true">!</span>
+                <div>
+                    <h2 id="modal-penempatan-jurnal-title" class="text-base font-extrabold text-slate-900">Jurnal belum tersedia</h2>
+                    <p class="mt-1 text-xs leading-relaxed text-slate-600">Silakan ajukan tempat PKL terlebih dahulu.</p>
+                </div>
+            </div>
+            <div class="mt-5 flex justify-end gap-2">
+                <button type="button" data-close-placement-alert class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50">Nanti</button>
+                <a href="{{ route('siswa.ajukan-pkl') }}" class="rounded-xl bg-[#1d516b] px-4 py-2 text-xs font-bold text-white hover:bg-[#153e52]">Ajukan PKL</a>
+            </div>
+        </div>
+    </div>
+@endif
+
 {{-- Modal Detail Jurnal Harian Siswa --}}
 <div id="modal-detail-jurnal"
      role="dialog"
@@ -460,6 +479,19 @@
 <script id="jurnal-entries-data" type="application/json">@json($entriesById)</script>
 <script>
     (function () {
+        const placementModal = document.getElementById('modal-penempatan-jurnal');
+        const placementTriggers = document.querySelectorAll('[data-placement-alert]');
+
+        placementTriggers.forEach((trigger) => trigger.addEventListener('click', (event) => {
+            event.preventDefault();
+            placementModal?.classList.remove('hidden');
+            placementModal?.querySelector('[data-close-placement-alert]')?.focus();
+        }));
+        placementModal?.querySelector('[data-close-placement-alert]')?.addEventListener('click', () => placementModal.classList.add('hidden'));
+        placementModal?.addEventListener('click', (event) => {
+            if (event.target === placementModal) placementModal.classList.add('hidden');
+        });
+
         const rawDataEl = document.getElementById('jurnal-entries-data');
         let entriesMap = {};
         try {
@@ -604,6 +636,9 @@
             if (panel && !panel.contains(e.target)) closeDetailModal();
         });
         document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && placementModal && !placementModal.classList.contains('hidden')) {
+                placementModal.classList.add('hidden');
+            }
             if (e.key === 'Escape' && modal && !modal.classList.contains('hidden')) {
                 closeDetailModal();
             }

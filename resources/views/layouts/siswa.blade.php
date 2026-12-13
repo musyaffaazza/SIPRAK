@@ -179,6 +179,12 @@
                         <button type="button" onclick="this.parentElement.remove()" aria-label="Tutup pesan" class="text-emerald-600 hover:text-emerald-800 font-bold">×</button>
                     </div>
                 @endif
+                @if(session('info'))
+                    <div role="alert" class="mb-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-semibold text-amber-800 flex items-center justify-between">
+                        <span>{{ session('info') }}</span>
+                        <button type="button" onclick="this.parentElement.remove()" aria-label="Tutup pesan" class="text-amber-700 hover:text-amber-900 font-bold">×</button>
+                    </div>
+                @endif
                 @if($errors->any())
                     <div class="mb-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-800">
                         {{ $errors->first() }}

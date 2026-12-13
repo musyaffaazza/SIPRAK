@@ -51,10 +51,14 @@
                 </span>
             </div>
 
-            <span class="inline-flex items-center gap-1.5 self-start lg:self-auto rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">
+            <span class="inline-flex items-center gap-1.5 self-start lg:self-auto rounded-full border {{ $hasPenempatanPkl ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-amber-200 bg-amber-50 text-amber-800' }} px-3 py-1 text-xs font-bold">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span>
                 <span>
-                    {{ $industri?->nama ?? 'Belum ada penempatan' }} (Radius {{ $industri?->radius_meter ?? 15 }}m) · Lokasi terverifikasi ✓
+                    @if($hasPenempatanPkl)
+                        {{ $industri?->nama }} (Radius {{ $industri?->radius_meter ?? 15 }}m) · Lokasi terverifikasi ✓
+                    @else
+                        Belum ada penempatan PKL
+                    @endif
                 </span>
             </span>
         </div>
@@ -155,7 +159,7 @@
         {{-- 3 Attendance Mode Cards --}}
         <div class="mt-5 grid grid-cols-3 gap-3 sm:gap-4">
             <button type="button"
-                    data-absen-tab="hadir"
+                    @if($hasPenempatanPkl) data-absen-tab="hadir" @else data-placement-alert @endif
                     class="relative overflow-hidden rounded-xl border border-slate-200 bg-white hover:border-emerald-400 p-5 text-center transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1d516b]">
                 <span data-hadir-tag class="hidden absolute top-0 right-0 rounded-bl-lg bg-emerald-600 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white">
                     Tepat Waktu
@@ -172,7 +176,7 @@
             </button>
 
             <button type="button"
-                    data-absen-tab="izin"
+                    @if($hasPenempatanPkl) data-absen-tab="izin" @else data-placement-alert @endif
                     class="relative overflow-hidden rounded-xl border border-slate-200 bg-white hover:border-[#1d516b]/60 p-5 text-center transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1d516b]">
                 <span data-izin-tag class="hidden absolute top-0 right-0 rounded-bl-lg bg-[#1d516b] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white">
                     Dipilih
@@ -189,7 +193,7 @@
             </button>
 
             <button type="button"
-                    data-absen-tab="sakit"
+                    @if($hasPenempatanPkl) data-absen-tab="sakit" @else data-placement-alert @endif
                     class="relative overflow-hidden rounded-xl border border-slate-200 bg-white hover:border-rose-300 p-5 text-center transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1d516b]">
                 <span data-sakit-tag class="hidden absolute top-0 right-0 rounded-bl-lg bg-rose-600 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white">
                     Dipilih
@@ -820,15 +824,45 @@
             </div>
 
             @if(!$today)
-                <span class="text-[11px] text-slate-500">Klik kartu Hadir, Izin, atau Sakit untuk mengisi presensi</span>
+                <span class="text-[11px] text-slate-500">{{ $hasPenempatanPkl ? 'Klik kartu Hadir, Izin, atau Sakit untuk mengisi presensi' : 'Ajukan tempat PKL sebelum mengisi presensi.' }}</span>
             @endif
         </div>
     </section>
 
 </div>
 
+@if(!$hasPenempatanPkl)
+    <div id="modal-penempatan-absensi" role="dialog" aria-modal="true" aria-labelledby="modal-penempatan-absensi-title" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
+        <div class="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
+            <div class="flex items-start gap-3">
+                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-amber-200 bg-amber-50 text-amber-700" aria-hidden="true">!</span>
+                <div>
+                    <h2 id="modal-penempatan-absensi-title" class="text-base font-extrabold text-slate-900">Presensi belum tersedia</h2>
+                    <p class="mt-1 text-xs leading-relaxed text-slate-600">Silakan ajukan tempat PKL terlebih dahulu.</p>
+                </div>
+            </div>
+            <div class="mt-5 flex justify-end gap-2">
+                <button type="button" data-close-placement-alert class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50">Nanti</button>
+                <a href="{{ route('siswa.ajukan-pkl') }}" class="rounded-xl bg-[#1d516b] px-4 py-2 text-xs font-bold text-white hover:bg-[#153e52]">Ajukan PKL</a>
+            </div>
+        </div>
+    </div>
+@endif
+
 <script>
     (function () {
+        const placementModal = document.getElementById('modal-penempatan-absensi');
+        const placementTriggers = document.querySelectorAll('[data-placement-alert]');
+
+        placementTriggers.forEach((trigger) => trigger.addEventListener('click', () => {
+            placementModal?.classList.remove('hidden');
+            placementModal?.querySelector('[data-close-placement-alert]')?.focus();
+        }));
+        placementModal?.querySelector('[data-close-placement-alert]')?.addEventListener('click', () => placementModal.classList.add('hidden'));
+        placementModal?.addEventListener('click', (event) => {
+            if (event.target === placementModal) placementModal.classList.add('hidden');
+        });
+
         const panels = {
             hadir: document.getElementById('panel-hadir'),
             izin: document.getElementById('panel-izin'),
@@ -971,6 +1005,9 @@
             if (panelHadirModal && !panelHadirModal.contains(e.target)) closeHadirModal();
         });
         document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && placementModal && !placementModal.classList.contains('hidden')) {
+                placementModal.classList.add('hidden');
+            }
             if (e.key === 'Escape' && modalHadir && !modalHadir.classList.contains('hidden')) {
                 closeHadirModal();
             }

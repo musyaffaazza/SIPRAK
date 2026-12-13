@@ -11,6 +11,56 @@ class SiswaPengajuanPklTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_student_without_placement_cannot_access_journal_or_attendance_features(): void
+    {
+        $jurusanId = DB::table('jurusan')->insertGetId([
+            'kode' => 'RPL', 'nama' => 'Rekayasa Perangkat Lunak', 'singkatan' => 'RPL', 'status' => 'aktif',
+        ]);
+        $rombelId = DB::table('rombel')->insertGetId([
+            'nama_kode' => 'XII RPL 1', 'jurusan_id' => $jurusanId, 'tahun_ajaran' => '2026/2027', 'status' => 'aktif',
+        ]);
+        $userId = DB::table('users')->insertGetId([
+            'username' => 'belum.pkl', 'email' => 'belum.pkl@example.test', 'password_hash' => Hash::make('password'),
+            'tipe_akun' => 'siswa', 'dibuat_pada' => now(),
+        ]);
+        $siswaId = DB::table('siswa')->insertGetId([
+            'user_id' => $userId, 'nis' => '123457', 'nisn' => '987655', 'nama' => 'Belum PKL',
+            'rombel_id' => $rombelId, 'jurusan_id' => $jurusanId, 'jenis_kelamin' => 'L', 'status_akun' => 'aktif',
+        ]);
+
+        $this->actingAs(\App\Models\User::find($userId));
+
+        $this->get(route('siswa.dashboard'))
+            ->assertOk()
+            ->assertDontSee('Persentase Kehadiran')
+            ->assertDontSee('Status Jurnal Harian')
+            ->assertDontSee('Absensi Hari Ini');
+
+        $this->get(route('siswa.ajukan-pkl'))
+            ->assertOk()
+            ->assertSee('id="cari-industri"', false)
+            ->assertSee('Cari nama, bidang, atau lokasi...');
+
+        $this->get(route('siswa.jurnal'))
+            ->assertOk()
+            ->assertSee('data-placement-alert', false)
+            ->assertSee('Silakan ajukan tempat PKL terlebih dahulu.');
+
+        $this->get(route('siswa.jurnal.tulis'))
+            ->assertRedirect(route('siswa.jurnal'))
+            ->assertSessionHas('info', 'Silakan ajukan tempat PKL terlebih dahulu.');
+
+        $this->post(route('siswa.absensi.hadir'))
+            ->assertRedirect(route('siswa.absensi'))
+            ->assertSessionHas('info', 'Silakan ajukan tempat PKL terlebih dahulu.');
+        $this->post(route('siswa.absensi.izin'))
+            ->assertRedirect(route('siswa.absensi'));
+        $this->post(route('siswa.absensi.sakit'))
+            ->assertRedirect(route('siswa.absensi'));
+
+        $this->assertDatabaseMissing('absensi', ['siswa_id' => $siswaId]);
+    }
+
     public function test_approved_student_sees_read_only_status_and_cannot_resubmit(): void
     {
         $jurusanId = DB::table('jurusan')->insertGetId([
@@ -39,6 +89,16 @@ class SiswaPengajuanPklTest extends TestCase
         ]);
 
         $this->actingAs(\App\Models\User::find($userId));
+
+        $this->get(route('siswa.dashboard'))
+            ->assertOk()
+            ->assertSee('Persentase Kehadiran')
+            ->assertSee('Status Jurnal Harian')
+            ->assertSee('Absensi Hari Ini');
+
+        $this->get(route('siswa.jurnal'))
+            ->assertOk()
+            ->assertSee(route('siswa.jurnal.tulis', ['baru' => 1]), false);
 
         $this->get(route('siswa.ajukan-pkl'))
             ->assertOk()

@@ -959,11 +959,53 @@
             <label for="industri" class="block text-[11px] font-bold uppercase tracking-wider text-slate-700">
                 Industri Tujuan <span class="text-rose-500">*</span>
             </label>
-            <div class="relative mt-2">
+            <div id="industri-picker" class="relative mt-2">
+                <button id="btn-pilih-industri"
+                        type="button"
+                        aria-expanded="false"
+                        aria-controls="daftar-industri"
+                        class="flex w-full items-center justify-between gap-3 rounded-xl border border-slate-300 bg-white px-4 py-3 text-left text-sm font-medium text-slate-900 transition focus:border-[#1d516b] focus:outline-none focus:ring-2 focus:ring-[#1d516b]/20">
+                    <span id="industri-terpilih" class="truncate">Pilih industri tujuan</span>
+                    <svg class="h-4 w-4 shrink-0 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m19 9-7 7-7-7"/>
+                    </svg>
+                </button>
+
+                <div id="daftar-industri" class="hidden absolute z-30 mt-2 w-full overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl">
+                    <div class="border-b border-slate-100 bg-white p-3">
+                        <p class="mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">Pilih Industri Tujuan</p>
+                        <div class="relative">
+                            <svg class="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m21 21-4.35-4.35m2.1-5.4a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Z"/>
+                            </svg>
+                            <input id="cari-industri"
+                                   type="search"
+                                   autocomplete="off"
+                                   placeholder="Cari nama, bidang, atau lokasi..."
+                                   class="w-full rounded-lg border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-xs text-slate-700 outline-none transition focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-500/10">
+                        </div>
+                    </div>
+                    <div class="max-h-64 overflow-y-auto divide-y divide-slate-100">
+                        @forelse($industri as $item)
+                            <button type="button"
+                                    data-industri-option
+                                    data-value="{{ $item->id }}"
+                                    data-search="{{ strtolower($item->nama . ' ' . $item->bidang_usaha . ' ' . $item->wilayah . ' ' . $item->alamat) }}"
+                                    class="flex w-full flex-col gap-0.5 px-3 py-2.5 text-left text-xs text-slate-700 transition hover:bg-slate-50">
+                                <span class="font-bold text-slate-900">{{ $item->nama }}</span>
+                                <span class="text-[11px] text-slate-500">{{ $item->bidang_usaha ?: 'Bidang belum tersedia' }}{{ $item->wilayah ? ' · ' . $item->wilayah : '' }}</span>
+                            </button>
+                        @empty
+                            <p class="px-3 py-6 text-center text-xs text-slate-400">Belum ada industri aktif tersedia.</p>
+                        @endforelse
+                        <p id="industri-tidak-ditemukan" class="hidden px-3 py-6 text-center text-xs text-slate-400">Industri tidak ditemukan.</p>
+                    </div>
+                </div>
+
                 <select id="industri"
                         name="industri_id"
                         required
-                        class="w-full appearance-none rounded-xl border border-slate-300 bg-white pl-4 pr-10 py-3 text-sm font-medium text-slate-900 focus:border-[#1d516b] focus:outline-none focus:ring-2 focus:ring-[#1d516b]/20 transition">
+                        class="sr-only">
                     @forelse($industri as $item)
                         @php
                             $sisaKuota = max(0, (int) ($item->kuota ?? 0) - (int) ($item->kuota_terisi ?? 0));
@@ -981,11 +1023,6 @@
                         <option value="" disabled selected>Belum ada industri aktif tersedia</option>
                     @endforelse
                 </select>
-                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-500">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-                    </svg>
-                </div>
             </div>
 
             <div class="mt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 text-xs">
@@ -1254,6 +1291,13 @@
 <script>
     (function () {
         const select = document.getElementById('industri');
+        const industryPicker = document.getElementById('industri-picker');
+        const industryPickerButton = document.getElementById('btn-pilih-industri');
+        const industrySearchInput = document.getElementById('cari-industri');
+        const industryList = document.getElementById('daftar-industri');
+        const industryOptions = document.querySelectorAll('[data-industri-option]');
+        const selectedIndustryLabel = document.getElementById('industri-terpilih');
+        const industryEmptyResult = document.getElementById('industri-tidak-ditemukan');
         const kuotaEl = document.getElementById('kuota-industri');
         const alamatEl = document.getElementById('alamat-industri');
         const alamatPetaEl = document.getElementById('alamat-peta');
@@ -1264,6 +1308,36 @@
 
         const schoolLat = -6.4472;
         const schoolLng = 106.9056;
+
+        function syncSelectedIndustryLabel() {
+            if (!select || select.selectedIndex < 0 || !selectedIndustryLabel) return;
+            selectedIndustryLabel.textContent = select.options[select.selectedIndex]?.textContent.trim() || 'Pilih industri tujuan';
+        }
+
+        function filterIndustries() {
+            if (!select || !industrySearchInput) return;
+
+            const keyword = industrySearchInput.value.trim().toLocaleLowerCase('id-ID');
+            let matchCount = 0;
+
+            industryOptions.forEach((option) => {
+                const isMatch = !keyword || option.dataset.search.includes(keyword);
+                option.classList.toggle('hidden', !isMatch);
+                if (isMatch) matchCount += 1;
+            });
+            industryEmptyResult?.classList.toggle('hidden', matchCount > 0);
+        }
+
+        function setIndustryPicker(open) {
+            industryList?.classList.toggle('hidden', !open);
+            industryPickerButton?.setAttribute('aria-expanded', open ? 'true' : 'false');
+            if (open) {
+                industrySearchInput?.focus();
+            } else if (industrySearchInput) {
+                industrySearchInput.value = '';
+                filterIndustries();
+            }
+        }
 
         function calcDistanceKm(lat1, lon1, lat2, lon2) {
             const R = 6371;
@@ -1309,9 +1383,30 @@
         }
 
         syncIndustry();
+        syncSelectedIndustryLabel();
         if (select) {
-            select.addEventListener('change', syncIndustry);
+            select.addEventListener('change', () => {
+                syncIndustry();
+                syncSelectedIndustryLabel();
+            });
         }
+        industryPickerButton?.addEventListener('click', () => setIndustryPicker(industryList?.classList.contains('hidden')));
+        industrySearchInput?.addEventListener('input', filterIndustries);
+        industryOptions.forEach((option) => option.addEventListener('click', () => {
+            if (!select) return;
+            select.value = option.dataset.value;
+            select.dispatchEvent(new Event('change'));
+            setIndustryPicker(false);
+        }));
+        document.addEventListener('click', (event) => {
+            if (industryPicker && !industryPicker.contains(event.target)) setIndustryPicker(false);
+        });
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && industryList && !industryList.classList.contains('hidden')) {
+                setIndustryPicker(false);
+                industryPickerButton?.focus();
+            }
+        });
 
         const dropzone = document.getElementById('dropzone');
         const fileInput = document.getElementById('dokumen-input');

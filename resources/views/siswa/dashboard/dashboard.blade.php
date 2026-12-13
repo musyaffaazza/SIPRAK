@@ -107,6 +107,7 @@
         </div>
     </div>
 
+    @if($hasPenempatanPkl)
     {{-- Top 2-Column Stat Cards --}}
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {{-- Card 1: Persentase Kehadiran --}}
@@ -288,6 +289,7 @@
             </div>
         </div>
     </section>
+    @endif
 
     {{-- Bottom Card: Informasi Penempatan & Pembimbing PKL --}}
     <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs">

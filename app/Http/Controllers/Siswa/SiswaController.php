@@ -18,18 +18,33 @@ class SiswaController extends Controller
         ])->firstOrFail();
     }
 
+    private function hasPenempatanPkl($siswa): bool
+    {
+        return $siswa->pengajuanPkl?->status === 'disetujui';
+    }
+
+    private function penempatanRequiredRedirect(string $route)
+    {
+        return redirect()->route($route)->with('info', 'Silakan ajukan tempat PKL terlebih dahulu.');
+    }
+
     public function dashboard(Request $request)
     {
         $siswa = $this->siswa($request);
-        $absensi = DB::table('absensi')->where('siswa_id', $siswa->id)->orderByDesc('tanggal')->get();
-        $jurnalPending = DB::table('jurnal')
-            ->where('siswa_id', $siswa->id)
-            ->whereIn('status', ['draft', 'ditolak'])
-            ->orderBy('tanggal')
-            ->get();
+        $hasPenempatanPkl = $this->hasPenempatanPkl($siswa);
+        $absensi = $hasPenempatanPkl
+            ? DB::table('absensi')->where('siswa_id', $siswa->id)->orderByDesc('tanggal')->get()
+            : collect();
+        $jurnalPending = $hasPenempatanPkl
+            ? DB::table('jurnal')
+                ->where('siswa_id', $siswa->id)
+                ->whereIn('status', ['draft', 'ditolak'])
+                ->orderBy('tanggal')
+                ->get()
+            : collect();
         $jurnalBelum = $jurnalPending->count();
 
-        return view('siswa.dashboard.dashboard', compact('siswa', 'absensi', 'jurnalBelum', 'jurnalPending'));
+        return view('siswa.dashboard.dashboard', compact('siswa', 'absensi', 'jurnalBelum', 'jurnalPending', 'hasPenempatanPkl'));
     }
 
     public function ajukanPkl(Request $request)
@@ -146,6 +161,7 @@ class SiswaController extends Controller
     public function jurnal(Request $request)
     {
         $siswa = $this->siswa($request);
+        $hasPenempatanPkl = $this->hasPenempatanPkl($siswa);
         $baseQuery = DB::table('jurnal')->where('siswa_id', $siswa->id);
         $totalCount = (clone $baseQuery)->count();
         $ditinjauCount = (clone $baseQuery)->where('status', 'disetujui')->count();
@@ -162,7 +178,7 @@ class SiswaController extends Controller
             ? collect()
             : DB::table('absensi')->where('siswa_id', $siswa->id)->whereIn('tanggal', $dates)->get()->keyBy('tanggal');
 
-        return view('siswa.jurnal.jurnal', compact('siswa', 'items', 'totalCount', 'ditinjauCount', 'tertundaCount', 'absensiByDate'));
+        return view('siswa.jurnal.jurnal', compact('siswa', 'items', 'totalCount', 'ditinjauCount', 'tertundaCount', 'absensiByDate', 'hasPenempatanPkl'));
     }
 
     public function cetakJurnal(Request $request, int $id)
@@ -180,6 +196,9 @@ class SiswaController extends Controller
     public function tulisJurnal(Request $request)
     {
         $siswa = $this->siswa($request);
+        if (!$this->hasPenempatanPkl($siswa)) {
+            return $this->penempatanRequiredRedirect('siswa.jurnal');
+        }
         $targetDate = $request->query('tanggal', now()->toDateString());
         $journalId = $request->integer('id') ?: null;
         $existingJurnal = DB::table('jurnal')
@@ -218,6 +237,9 @@ class SiswaController extends Controller
     public function simpanJurnal(Request $request)
     {
         $siswa = $this->siswa($request);
+        if (!$this->hasPenempatanPkl($siswa)) {
+            return $this->penempatanRequiredRedirect('siswa.jurnal');
+        }
         $isDraft = $request->input('mode') === 'draft';
         $journalId = $request->integer('id') ?: null;
         $data = $request->validate([
@@ -267,6 +289,7 @@ class SiswaController extends Controller
     public function absensi(Request $request)
     {
         $siswa = $this->siswa($request);
+        $hasPenempatanPkl = $this->hasPenempatanPkl($siswa);
         $items = DB::table('absensi')->where('siswa_id', $siswa->id)->orderByDesc('tanggal')->get();
         $weekStart = now()->startOfWeek();
         $weekEnd = now()->endOfWeek();
@@ -282,11 +305,14 @@ class SiswaController extends Controller
             ? round($riwayatPekanIni->where('status', 'hadir')->count() / $riwayatPekanIni->count() * 100)
             : 0;
 
-        return view('siswa.absensi.absensi', compact('siswa', 'items', 'riwayatPekanIni', 'persentasePekanIni'));
+        return view('siswa.absensi.absensi', compact('siswa', 'items', 'riwayatPekanIni', 'persentasePekanIni', 'hasPenempatanPkl'));
     }
     public function simpanHadir(Request $request)
     {
         $siswa = $this->siswa($request);
+        if (!$this->hasPenempatanPkl($siswa)) {
+            return $this->penempatanRequiredRedirect('siswa.absensi');
+        }
         DB::table('absensi')->updateOrInsert(
             ['siswa_id' => $siswa->id, 'tanggal' => now()->toDateString()],
             ['status' => 'hadir', 'jam_masuk' => now()->format('H:i:s'), 'keterangan' => 'Presensi hadir via SIPRAK', 'dibuat_pada' => now()]
@@ -296,6 +322,9 @@ class SiswaController extends Controller
     public function simpanIzin(Request $request)
     {
         $siswa = $this->siswa($request);
+        if (!$this->hasPenempatanPkl($siswa)) {
+            return $this->penempatanRequiredRedirect('siswa.absensi');
+        }
         $data = $request->validate(['jenis_izin' => ['required', 'string', 'max:100'], 'tanggal_mulai' => ['required', 'date'], 'tanggal_selesai' => ['required', 'date', 'after_or_equal:tanggal_mulai'], 'keterangan' => ['nullable', 'string', 'max:1000'], 'dokumen_izin' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120']]);
         $dokumen = $request->file('dokumen_izin')->store('izin', 'public');
         DB::table('absensi')->updateOrInsert(['siswa_id' => $siswa->id, 'tanggal' => $data['tanggal_mulai']], ['status' => 'izin', 'keterangan' => $data['jenis_izin'].' | '.$data['keterangan'], 'bukti_url' => $dokumen, 'dibuat_pada' => now()]);
@@ -304,6 +333,9 @@ class SiswaController extends Controller
     public function simpanSakit(Request $request)
     {
         $siswa = $this->siswa($request);
+        if (!$this->hasPenempatanPkl($siswa)) {
+            return $this->penempatanRequiredRedirect('siswa.absensi');
+        }
         $data = $request->validate(['faskes' => ['required', 'string', 'max:200'], 'diagnosa' => ['required', 'string', 'max:200'], 'tanggal_mulai' => ['required', 'date'], 'tanggal_selesai' => ['required', 'date', 'after_or_equal:tanggal_mulai'], 'catatan' => ['nullable', 'string', 'max:1000'], 'dokumen_sakit' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120']]);
         $dokumen = $request->file('dokumen_sakit')->store('sakit', 'public');
         DB::table('absensi')->updateOrInsert(['siswa_id' => $siswa->id, 'tanggal' => $data['tanggal_mulai']], ['status' => 'sakit', 'keterangan' => $data['diagnosa'].' | '.$data['catatan'], 'bukti_url' => $dokumen, 'dibuat_pada' => now()]);
