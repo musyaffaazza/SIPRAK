@@ -832,36 +832,18 @@
 </div>
 
 @if(!$hasPenempatanPkl)
-    <div id="modal-penempatan-absensi" role="dialog" aria-modal="true" aria-labelledby="modal-penempatan-absensi-title" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
-        <div class="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
-            <div class="flex items-start gap-3">
-                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-amber-200 bg-amber-50 text-amber-700" aria-hidden="true">!</span>
-                <div>
-                    <h2 id="modal-penempatan-absensi-title" class="text-base font-extrabold text-slate-900">Presensi belum tersedia</h2>
-                    <p class="mt-1 text-xs leading-relaxed text-slate-600">Silakan ajukan tempat PKL terlebih dahulu.</p>
-                </div>
-            </div>
-            <div class="mt-5 flex justify-end gap-2">
-                <button type="button" data-close-placement-alert class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50">Nanti</button>
-                <a href="{{ route('siswa.ajukan-pkl') }}" class="rounded-xl bg-[#1d516b] px-4 py-2 text-xs font-bold text-white hover:bg-[#153e52]">Ajukan PKL</a>
-            </div>
-        </div>
-    </div>
+    <x-siswa.placement-modal
+        id="modal-penempatan-absensi"
+        icon="calendar-x"
+        badge="Akses Presensi Terkunci"
+        title="Presensi belum tersedia"
+        description="Silakan ajukan tempat PKL terlebih dahulu agar fitur pencatatan presensi harian dapat diaktifkan."
+        step2="Menu presensi otomatis terbuka setelah pengajuan disetujui"
+    />
 @endif
 
 <script>
     (function () {
-        const placementModal = document.getElementById('modal-penempatan-absensi');
-        const placementTriggers = document.querySelectorAll('[data-placement-alert]');
-
-        placementTriggers.forEach((trigger) => trigger.addEventListener('click', () => {
-            placementModal?.classList.remove('hidden');
-            placementModal?.querySelector('[data-close-placement-alert]')?.focus();
-        }));
-        placementModal?.querySelector('[data-close-placement-alert]')?.addEventListener('click', () => placementModal.classList.add('hidden'));
-        placementModal?.addEventListener('click', (event) => {
-            if (event.target === placementModal) placementModal.classList.add('hidden');
-        });
 
         const panels = {
             hadir: document.getElementById('panel-hadir'),
@@ -1005,9 +987,6 @@
             if (panelHadirModal && !panelHadirModal.contains(e.target)) closeHadirModal();
         });
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && placementModal && !placementModal.classList.contains('hidden')) {
-                placementModal.classList.add('hidden');
-            }
             if (e.key === 'Escape' && modalHadir && !modalHadir.classList.contains('hidden')) {
                 closeHadirModal();
             }

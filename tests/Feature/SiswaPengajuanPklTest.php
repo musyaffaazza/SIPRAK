@@ -60,7 +60,15 @@ class SiswaPengajuanPklTest extends TestCase
         $this->get(route('siswa.jurnal'))
             ->assertOk()
             ->assertSee('data-placement-alert', false)
-            ->assertSee('Silakan ajukan tempat PKL terlebih dahulu.');
+            ->assertSee('Akses Jurnal Terkunci')
+            ->assertSee('Silakan ajukan tempat PKL terlebih dahulu agar fitur pencatatan jurnal harian dapat diaktifkan.');
+
+        $this->get(route('siswa.absensi'))
+            ->assertOk()
+            ->assertSee('data-placement-alert', false)
+            ->assertSee('Akses Presensi Terkunci')
+            ->assertSee('Presensi belum tersedia')
+            ->assertSee('Silakan ajukan tempat PKL terlebih dahulu agar fitur pencatatan presensi harian dapat diaktifkan.');
 
         $this->get(route('siswa.jurnal.tulis'))
             ->assertRedirect(route('siswa.jurnal'))
