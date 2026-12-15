@@ -17,7 +17,6 @@
                 <a href="{{ route('siswa.dashboard') }}" class="hover:text-slate-800">Beranda</a><span>›</span><span>Portal Siswa</span><span>›</span><strong class="text-slate-800">Profil Siswa</strong>
             </nav>
             <h1 class="mt-2 text-2xl sm:text-[26px] font-extrabold tracking-tight text-slate-900">Profil Siswa &amp; Biodata PKL</h1>
-            <p class="mt-0.5 text-xs text-slate-500">Informasi identitas siswa terintegrasi Dapodik, penempatan magang DU/DI, dan pengaturan akun resmi.</p>
         </div>
 
     </div>
@@ -47,9 +46,9 @@
     <form id="profil-form" method="POST" action="{{ route('siswa.profil.update') }}" enctype="multipart/form-data" class="space-y-5">
         @csrf @method('PUT')
         <section class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-2xs">
-            <div class="flex items-start justify-between gap-3"><h2 class="text-lg font-extrabold text-slate-900">▣ &nbsp;Penempatan &amp; Pembimbing</h2></div>
+            <div class="flex items-start justify-between gap-3"><h2 class="text-lg font-extrabold text-slate-900"> &nbsp;Penempatan &amp; Pembimbing</h2></div>
             <div class="mt-5 grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div class="rounded-xl bg-[#eef3ff] p-4"><p class="text-xs font-bold uppercase tracking-wider text-slate-600">Mitra Industri (DU/DI)</p><p class="mt-2 text-lg font-extrabold text-slate-900">▦ &nbsp;{{ $industri?->nama ?? 'Belum ada penempatan' }}</p><p class="mt-1 text-sm text-slate-600">{{ $industri?->alamat ?? $industri?->wilayah ?? '-' }}</p></div>
+                <div class="rounded-xl bg-[#eef3ff] p-4"><p class="text-xs font-bold uppercase tracking-wider text-slate-600">Mitra Industri (DU/DI)</p><p class="mt-2 text-lg font-extrabold text-slate-900"> &nbsp;{{ $industri?->nama ?? 'Belum ada penempatan' }}</p><p class="mt-1 text-sm text-slate-600">{{ $industri?->alamat ?? $industri?->wilayah ?? '-' }}</p></div>
                 <div class="rounded-xl bg-[#eef3ff] p-4"><p class="text-xs font-bold uppercase tracking-wider text-slate-600">Guru Pembimbing Sekolah</p><div class="mt-3 flex items-center gap-3"><span class="flex h-12 w-12 items-center justify-center rounded-full bg-blue-100 font-extrabold text-[#1d516b]">{{ $pembimbing?->initials ?? 'GP' }}</span><div><p class="font-extrabold text-slate-900">{{ $pembimbing?->nama ?? 'Belum ditugaskan' }}</p><p class="text-sm text-slate-600">NIP. {{ $pembimbing?->nip ?? '-' }}</p></div></div><div class="mt-3 grid grid-cols-2 gap-2"><a href="#" class="rounded-xl bg-white px-2 py-2 text-center text-[11px] font-bold">▤ WhatsApp</a><a href="#" class="rounded-xl bg-white px-2 py-2 text-center text-[11px] font-bold">✉ Email Guru</a></div></div>
                 <div class="rounded-xl bg-[#eef3ff] p-4"><p class="text-xs font-bold uppercase tracking-wider text-slate-600">Pembimbing Industri</p><div class="mt-3 flex items-center gap-3"><span class="flex h-12 w-12 items-center justify-center rounded-full bg-[#0f2942] font-extrabold text-white">{{ $industri?->pembimbingGuru?->initials ?? 'HK' }}</span><div><p class="font-extrabold text-slate-900">{{ $industri?->pembimbing_nama ?? $industri?->kontak_nama ?? 'Belum ditentukan' }}</p><p class="text-sm text-slate-600">{{ $industri?->kontak_jabatan ?? 'Mentor Lapangan' }}</p></div></div><a href="#" class="mt-3 block rounded-xl bg-white px-3 py-2 text-center text-[11px] font-bold">▣ Hubungi Mentor</a></div>
             </div>
@@ -58,8 +57,7 @@
         <section class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-2xs space-y-5">
             <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 border-b border-slate-100 pb-3">
                 <div>
-                    <h2 class="flex items-center gap-2 text-base font-extrabold text-slate-900"><span class="text-[#1d516b]">▣</span> Data Pokok Siswa</h2>
-                    <p class="text-xs text-slate-500 mt-0.5">Sinkronisasi data master Dapodik Kementerian</p>
+                    <h2 class="flex items-center gap-2 text-base font-extrabold text-slate-900"><span class="text-[#1d516b]"></span> Data Pokok Siswa</h2>
                 </div>
                 
             </div>
@@ -86,7 +84,6 @@
                         </div>
                         <div class="min-h-11 rounded-xl bg-[#eef3ff] px-3.5 py-3 text-sm text-slate-700 flex items-center justify-between gap-2">
                             <span class="truncate">{{ $field['value'] }}</span>
-                            @if($field['label'] === 'NIS')<span class="text-slate-400">▣</span>@endif
                         </div>
                     </div>
                 @endforeach
@@ -108,10 +105,8 @@
 
             <div class="border-t border-slate-100 pt-5">
                 <div class="flex items-start gap-2">
-                    <span class="text-lg text-[#1d516b]" aria-hidden="true">▧</span>
                     <div>
                         <h3 class="text-sm font-extrabold text-slate-900">Kontak &amp; Tempat Tinggal</h3>
-                        <p class="text-xs text-slate-500">Digunakan untuk notifikasi pembimbing dan koordinasi darurat</p>
                     </div>
                 </div>
 

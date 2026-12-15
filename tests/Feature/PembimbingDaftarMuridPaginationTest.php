@@ -159,6 +159,64 @@ class PembimbingDaftarMuridPaginationTest extends TestCase
             ->assertSee('Beri Nilai — Siswa Bimbingan 01');
     }
 
+    public function test_pembimbing_jurnal_shows_student_directory_before_detail(): void
+    {
+        $user = $this->seedPembimbingWithStudents(2);
+        $this->actingAs($user);
+        $selectedStudentId = DB::table('siswa')->where('nama', 'Siswa Bimbingan 01')->value('id');
+
+        DB::table('jurnal')->insert([
+            'siswa_id' => $selectedStudentId,
+            'tanggal' => '2027-01-10',
+            'kegiatan' => 'Monitoring jaringan core',
+            'deskripsi' => 'Melakukan pengecekan konektivitas switch core dan patching kabel.',
+            'status' => 'diajukan',
+            'dibuat_pada' => now(),
+        ]);
+
+        $this->get(route('pembimbing.jurnal.index'))
+            ->assertOk()
+            ->assertSee('Pilih Murid untuk Review Jurnal')
+            ->assertSee('Buka Jurnal')
+            ->assertSee('1 Menunggu Review')
+            ->assertDontSee('Jurnal — Siswa Bimbingan 01');
+
+        $this->get(route('pembimbing.jurnal.index', ['siswa_id' => $selectedStudentId]))
+            ->assertOk()
+            ->assertSee('Jurnal — Siswa Bimbingan 01')
+            ->assertSee('Monitoring jaringan core')
+            ->assertSee('Kembali ke Daftar Jurnal Murid');
+    }
+
+    public function test_pembimbing_absensi_matches_overview_and_detail_flow(): void
+    {
+        $user = $this->seedPembimbingWithStudents(2);
+        $this->actingAs($user);
+        $selectedStudentId = DB::table('siswa')->where('nama', 'Siswa Bimbingan 01')->value('id');
+
+        DB::table('absensi')->insert([
+            'siswa_id' => $selectedStudentId,
+            'tanggal' => '2027-01-11',
+            'status' => 'hadir',
+            'jam_masuk' => '07:45:00',
+            'jam_keluar' => '17:00:00',
+            'keterangan' => 'Hadir tepat waktu',
+            'dibuat_pada' => now(),
+        ]);
+
+        $this->get(route('pembimbing.absensi.index'))
+            ->assertOk()
+            ->assertSee('Rekap Absensi Siswa PKL')
+            ->assertSee('Lihat Rekap Absensi')
+            ->assertSee('data-slide-pagination', false);
+
+        $this->get(route('pembimbing.absensi.index', ['siswa_id' => $selectedStudentId]))
+            ->assertOk()
+            ->assertSee('Rekap Absensi — Siswa Bimbingan 01')
+            ->assertSee('Matriks Kehadiran Bulanan')
+            ->assertSee('Daftar Detail Presensi Harian');
+    }
+
     public function test_slide_pagination_renders_across_all_roles(): void
     {
         $pembimbing = $this->seedPembimbingWithStudents(8);

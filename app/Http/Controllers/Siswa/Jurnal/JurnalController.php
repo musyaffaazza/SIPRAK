@@ -6,6 +6,7 @@ use App\Http\Controllers\Siswa\SiswaController;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class JurnalController extends SiswaController
 {
@@ -21,8 +22,15 @@ class JurnalController extends SiswaController
             ->leftJoin('guru', 'guru.id', '=', 'jurnal.guru_id')
             ->select('jurnal.*', 'guru.nama as reviewer_nama')
             ->orderByDesc('jurnal.tanggal')
-            ->paginate($this->resolvePerPage($request))
+            ->paginate(6)
             ->withQueryString();
+
+        $items->getCollection()->transform(function ($item) {
+            $item->catatan_pembimbing = $item->catatan_pembimbing ?? $item->solusi ?? null;
+            $item->ditinjau_pada = $item->ditinjau_pada ?? null;
+
+            return $item;
+        });
 
         $dates = $items->pluck('tanggal')->all();
         $absensiByDate = empty($dates)
@@ -42,6 +50,9 @@ class JurnalController extends SiswaController
             ->select('jurnal.*', 'guru.nama as reviewer_nama')
             ->firstOrFail();
 
+        $entry->catatan_pembimbing = $entry->catatan_pembimbing ?? $entry->solusi ?? null;
+        $entry->ditinjau_pada = $entry->ditinjau_pada ?? null;
+
         return view('siswa.jurnal.cetak', compact('siswa', 'entry'));
     }
 
@@ -58,6 +69,10 @@ class JurnalController extends SiswaController
             ->when($journalId, fn ($query) => $query->where('id', $journalId))
             ->when(!$journalId && !$request->boolean('baru'), fn ($query) => $query->where('tanggal', $targetDate))
             ->first();
+
+        if ($existingJurnal) {
+            $existingJurnal->catatan_pembimbing = $existingJurnal->catatan_pembimbing ?? $existingJurnal->solusi ?? null;
+        }
 
         $totalJurnal = DB::table('jurnal')->where('siswa_id', $siswa->id)->distinct()->count('tanggal');
         $hariKe = $existingJurnal
@@ -107,6 +122,15 @@ class JurnalController extends SiswaController
 
         if ($journalId && !$existing) {
             abort(404);
+        }
+
+        if (!$journalId && Schema::hasIndex('jurnal', 'jurnal_siswa_id_tanggal_unique') && DB::table('jurnal')
+            ->where('siswa_id', $siswa->id)
+            ->where('tanggal', $data['tanggal'])
+            ->exists()) {
+            return redirect()->route('siswa.jurnal.tulis', ['tanggal' => $data['tanggal']])
+                ->withInput()
+                ->withErrors(['tanggal' => 'Jurnal untuk tanggal ini sudah ada. Silakan perbarui entri yang sudah ada.']);
         }
 
         if (!$journalId && DB::table('jurnal')

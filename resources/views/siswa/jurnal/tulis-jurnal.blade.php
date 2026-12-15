@@ -140,10 +140,11 @@
         </div>
 
         {{-- Supervisor Comment Alert (if any) --}}
-        @if(!empty($existingJurnal?->solusi))
+        @php($catatanPembimbing = $existingJurnal?->catatan_pembimbing ?? $existingJurnal?->solusi ?? null)
+        @if(!empty($catatanPembimbing))
             <div class="rounded-xl border border-amber-200 bg-amber-50/70 p-4 text-xs text-amber-950">
                 <p class="font-bold text-amber-900">Catatan Pembimbing:</p>
-                <p class="mt-1 leading-relaxed">{{ $existingJurnal->solusi }}</p>
+                <p class="mt-1 leading-relaxed">{{ $catatanPembimbing }}</p>
             </div>
         @endif
 

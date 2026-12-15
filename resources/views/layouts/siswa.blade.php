@@ -58,9 +58,6 @@
                 <span class="text-base font-extrabold tracking-tight text-[#0f2942]">SIPRAK</span>
             </a>
 
-            <span class="hidden xs:inline-flex items-center px-2 py-0.5 text-[11px] font-semibold bg-slate-50 border border-slate-200 rounded-md text-slate-600">
-                Sistem PKL
-            </span>
             <span class="hidden sm:block h-4 w-px bg-slate-200" aria-hidden="true"></span>
             <span class="hidden sm:inline text-xs font-medium text-slate-500">SMK Negeri 1 Gunungputri</span>
         </div>
@@ -153,26 +150,26 @@
                             <span>{{ $item['label'] }}</span>
                         </a>
                     @endforeach
-
-                    <div class="pt-2 mt-2 border-t border-slate-100">
-                        <form method="POST" action="{{ route('logout') }}">
-                            @csrf
-                            <button type="submit"
-                                    class="w-full flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[13px] font-semibold text-rose-600 hover:bg-rose-50 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600">
-                                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
-                                </svg>
-                                <span>Keluar Akun</span>
-                            </button>
-                        </form>
-                    </div>
                 </nav>
+            </div>
+
+            <div class="p-4 border-t border-slate-100 shrink-0">
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit"
+                            class="w-full flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[13px] font-semibold text-rose-600 hover:bg-rose-50 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                        </svg>
+                        <span>Keluar Akun</span>
+                    </button>
+                </form>
             </div>
 
         </aside>
 
-        <main class="flex-1 min-w-0 p-5 sm:p-6 lg:p-8">
-            <div class="max-w-6xl mx-auto">
+        <main class="flex-1 min-w-0 p-5 sm:p-6 md:p-8">
+            <div class="w-full">
                 @if(session('success'))
                     <div class="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-800 flex items-center justify-between">
                         <span>{{ session('success') }}</span>
