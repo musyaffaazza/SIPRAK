@@ -225,76 +225,11 @@
             </table>
         </div>
 
-        @php
-            $current = $students->currentPage();
-            $last = max(1, $students->lastPage());
-            $windowStart = max(2, $current - 1);
-            $windowEnd = min($last - 1, $current + 1);
-            if ($windowStart === 3) {
-                $windowStart = 2;
-            }
-            if ($windowEnd === $last - 2) {
-                $windowEnd = $last - 1;
-            }
-        @endphp
-
-        <div class="px-5 py-3.5 bg-white border-t border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs text-slate-500"
-             data-slide-pagination
-             data-slide-prev="{{ $students->previousPageUrl() ?? '' }}"
-             data-slide-next="{{ $students->nextPageUrl() ?? '' }}">
-            <div class="flex flex-wrap items-center gap-2.5">
-                <span>
-                    Menampilkan <strong class="text-slate-800">{{ $students->firstItem() ?? 0 }}–{{ $students->lastItem() ?? 0 }}</strong> dari <strong class="text-slate-800">{{ $students->total() }}</strong> siswa bimbingan
-                </span>
-                <span class="px-2.5 py-0.5 rounded-full bg-slate-50 border border-slate-200 text-[11px] font-bold text-slate-600">
-                    Slide {{ $current }} / {{ $last }}
-                </span>
-            </div>
-
-            <nav aria-label="Navigasi daftar murid" class="flex items-center gap-1.5 self-end sm:self-auto">
-                @if($students->onFirstPage())
-                    <span class="px-3 py-1.5 text-xs font-semibold text-slate-400 bg-white border border-slate-200 rounded-lg cursor-not-allowed">← Sebelumnya</span>
-                @else
-                    <a href="{{ $students->previousPageUrl() }}" class="px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition">← Sebelumnya</a>
-                @endif
-
-                @if($current === 1)
-                    <span class="w-8 h-8 flex items-center justify-center text-xs font-bold text-white bg-[#0f2942] rounded-lg" aria-current="page">1</span>
-                @else
-                    <a href="{{ $students->url(1) }}" class="w-8 h-8 flex items-center justify-center text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition">1</a>
-                @endif
-
-                @if($windowStart > 2)
-                    <span class="px-1 text-slate-400">...</span>
-                @endif
-
-                @for($page = $windowStart; $page <= $windowEnd; $page++)
-                    @if($page === $current)
-                        <span class="w-8 h-8 flex items-center justify-center text-xs font-bold text-white bg-[#0f2942] rounded-lg" aria-current="page">{{ $page }}</span>
-                    @else
-                        <a href="{{ $students->url($page) }}" class="w-8 h-8 flex items-center justify-center text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition">{{ $page }}</a>
-                    @endif
-                @endfor
-
-                @if($windowEnd < $last - 1)
-                    <span class="px-1 text-slate-400">...</span>
-                @endif
-
-                @if($last > 1)
-                    @if($current === $last)
-                        <span class="w-8 h-8 flex items-center justify-center text-xs font-bold text-white bg-[#0f2942] rounded-lg" aria-current="page">{{ $last }}</span>
-                    @else
-                        <a href="{{ $students->url($last) }}" class="w-8 h-8 flex items-center justify-center text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition">{{ $last }}</a>
-                    @endif
-                @endif
-
-                @if($students->hasMorePages())
-                    <a href="{{ $students->nextPageUrl() }}" class="px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition">Selanjutnya →</a>
-                @else
-                    <span class="px-3 py-1.5 text-xs font-semibold text-slate-400 bg-white border border-slate-200 rounded-lg cursor-not-allowed">Selanjutnya →</span>
-                @endif
-            </nav>
-        </div>
+        <x-slide-pagination
+            :paginator="$students"
+            label="siswa bimbingan"
+            wrapper-class="px-5 py-3.5 bg-white border-t border-slate-100"
+        />
     </div>
 
     <div x-show="open" x-cloak class="fixed inset-0 bg-slate-900/50 flex items-center justify-center p-4 z-50">
@@ -327,16 +262,4 @@
         </div>
     </div>
 </div>
-
-<script>
-document.addEventListener('keydown', function (e) {
-    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-    if (e.target.closest('input, textarea, select, [contenteditable="true"]')) return;
-    if (document.querySelector('.fixed.inset-0:not(.hidden):not([style*="display: none"])')) return;
-    const nav = document.querySelector('[data-slide-pagination]');
-    if (!nav) return;
-    const target = e.key === 'ArrowLeft' ? nav.dataset.slidePrev : nav.dataset.slideNext;
-    if (target) window.location.href = target;
-});
-</script>
 @endsection
