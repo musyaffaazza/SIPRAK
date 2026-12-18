@@ -112,6 +112,13 @@ class MuridController extends Controller
             ->first() ?? Rombel::first();
     }
 
+    protected function pendingApprovalCount(int $rombelId): int
+    {
+        return PengajuanPkl::whereHas('siswa', fn ($q) => $q->where('rombel_id', $rombelId))
+            ->whereIn('status', ['menunggu_walikelas', 'menunggu'])
+            ->count();
+    }
+
     public function index(Request $request)
     {
         $rombel = $this->resolveRombel($request);
@@ -265,6 +272,8 @@ class MuridController extends Controller
 
         $paginatedStudents = $this->paginateCollection($formattedItems, $this->resolvePerPage($request), $request);
 
+        $menungguNav = $this->pendingApprovalCount($rombelId);
+
         return view('wali-kelas.murid.index', compact(
             'rombel',
             'jurusanSingkatan',
@@ -273,6 +282,7 @@ class MuridController extends Controller
             'sedangBerjalan',
             'persenBerjalan',
             'menungguPersetujuan',
+            'menungguNav',
             'selesaiPkl',
             'pembimbingList',
             'paginatedStudents'
@@ -301,8 +311,7 @@ class MuridController extends Controller
             'jurusanSingkatan' => $rombel->jurusan?->singkatan ?: 'RPL',
             'rombelAktifNama' => $rombel->nama_rombel ?: ($rombel->nama_kode ?: 'XII RPL 2'),
             'totalSiswaNav' => Siswa::where('rombel_id', $rombel->id)->count(),
-            'menungguNav' => PengajuanPkl::whereHas('siswa', fn ($q) => $q->where('rombel_id', $rombel->id))
-                ->whereIn('status', ['menunggu_walikelas', 'menunggu'])->count(),
+            'menungguNav' => $this->pendingApprovalCount($rombel->id),
             'pengajuan' => $pengajuan,
             'siswa' => $siswa,
             'industri' => $industri,
@@ -600,7 +609,7 @@ class MuridController extends Controller
         $rombelAktifNama = $rombel->nama_rombel ?: 'XII RPL 2';
 
         $totalSiswaNav = Siswa::where('rombel_id', $rombel->id)->count();
-        $menungguNav = Siswa::where('rombel_id', $rombel->id)->where('status_pkl', 'Menunggu Konfirmasi')->count();
+        $menungguNav = $this->pendingApprovalCount($rombel->id);
 
         // All students in this rombel for switcher
         $rombelStudents = Siswa::where('rombel_id', $rombel->id)->orderBy('nama')->get();
@@ -688,7 +697,7 @@ class MuridController extends Controller
         $rombelAktifNama = $rombel->nama_rombel ?: 'XII RPL 2';
 
         $totalSiswaNav = Siswa::where('rombel_id', $rombel->id)->count();
-        $menungguNav = Siswa::where('rombel_id', $rombel->id)->where('status_pkl', 'Menunggu Konfirmasi')->count();
+        $menungguNav = $this->pendingApprovalCount($rombel->id);
 
         // All students for switcher
         $rombelStudents = Siswa::where('rombel_id', $rombel->id)->orderBy('nama')->get();
