@@ -108,10 +108,11 @@ class PembimbingDaftarMuridPaginationTest extends TestCase
         // Slide 1 shows newest 7 students (10 down to 4)
         $response = $this->get(route('pembimbing.murid.index'));
         $response->assertOk()
-            ->assertSee('Slide 1 / 2')
-            ->assertSee('Menampilkan')
-            ->assertSee('1–7')
-            ->assertSee('10')
+            ->assertSee('data-slide-pagination', false)
+            ->assertSee('Selanjutnya ›')
+            ->assertDontSee('Slide 1 / 2')
+            ->assertDontSee('Menampilkan')
+            ->assertDontSee('Tampil:')
             ->assertSee('Siswa Bimbingan 10')
             ->assertSee('Siswa Bimbingan 04')
             ->assertDontSee('Siswa Bimbingan 03')
@@ -120,8 +121,7 @@ class PembimbingDaftarMuridPaginationTest extends TestCase
         // Slide 2 shows remaining 3 students (3 down to 1) while Total Bimbingan stays 10
         $pageTwo = $this->get(route('pembimbing.murid.index', ['page' => 2]));
         $pageTwo->assertOk()
-            ->assertSee('Slide 2 / 2')
-            ->assertSee('8–10')
+            ->assertSee('‹ Sebelumnya')
             ->assertSee('Siswa Bimbingan 03')
             ->assertSee('Siswa Bimbingan 01')
             ->assertDontSee('Siswa Bimbingan 10')
@@ -135,14 +135,13 @@ class PembimbingDaftarMuridPaginationTest extends TestCase
 
         $this->get(route('pembimbing.murid.index', ['per_page' => 10]))
             ->assertOk()
-            ->assertSee('Slide 1 / 2')
-            ->assertSee('1–10')
+            ->assertSee('data-slide-pagination', false)
             ->assertSee('Siswa Bimbingan 03')
             ->assertDontSee('Siswa Bimbingan 02');
 
         $this->get(route('pembimbing.murid.index', ['search' => 'Bimbingan 0']))
             ->assertOk()
-            ->assertSee('Slide 1 / 2')
+            ->assertSee('data-slide-pagination', false)
             ->assertSee('Siswa Bimbingan 09')
             ->assertDontSee('Siswa Bimbingan 12')
             ->assertSee('Reset');

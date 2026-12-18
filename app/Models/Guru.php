@@ -53,6 +53,11 @@ class Guru extends Model
         return $this->hasOne(Rombel::class, 'wali_kelas_guru_id');
     }
 
+    public function pembimbingPenugasan()
+    {
+        return $this->hasMany(PembimbingPenugasan::class, 'pembimbing_guru_id');
+    }
+
     public function getInitialsAttribute()
     {
         $words = explode(' ', preg_replace('/[^a-zA-Z\s]/', '', $this->nama));

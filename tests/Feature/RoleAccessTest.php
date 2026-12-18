@@ -40,6 +40,27 @@ class RoleAccessTest extends TestCase
         $this->get('/wali-kelas')->assertForbidden();
     }
 
+    public function test_role_is_not_inferred_from_username(): void
+    {
+        $this->actingAs($this->createGuruUser('kaprog-tanpa-role', []));
+
+        $this->get('/kaprog')->assertForbidden();
+    }
+
+    public function test_regular_account_cannot_access_admin_panel(): void
+    {
+        $this->actingAs($this->createUser('guru-biasa'));
+
+        $this->get('/admin')->assertForbidden();
+    }
+
+    public function test_admin_cannot_access_siswa_panel(): void
+    {
+        $this->actingAs($this->createUser('admin'));
+
+        $this->get('/siswa')->assertForbidden();
+    }
+
     public function test_kaprog_cannot_access_wali_kelas_panel(): void
     {
         $this->actingAs($this->createGuruUser('kaprog', ['Kaprog']));

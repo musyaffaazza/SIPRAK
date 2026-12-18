@@ -48,38 +48,24 @@ Route::post('/login', function (\Illuminate\Http\Request $request) {
         $request->session()->regenerate();
 
         $user = \Illuminate\Support\Facades\Auth::user();
-        if ($user->siswa) {
+        if ($user->hasRole('siswa')) {
             return redirect()->route('siswa.dashboard');
         }
-        $guru = \App\Models\Guru::where('user_id', $user->id)->first();
 
-        $isWaliKelas = str_contains(strtolower($user->username), 'walikelas')
-            || str_contains(strtolower($user->username), 'wali')
-            || ($guru && ($guru->rombelWali()->exists() || in_array('Wali Kelas', (array) $guru->roles_list)));
-
-        $isKaprog = str_contains(strtolower($user->username), 'kaprog')
-            || ($guru && ($guru->jurusanKaprog()->exists() || in_array('Kaprog', (array) $guru->roles_list)));
-
-        if ($isWaliKelas) {
+        if ($user->hasRole('wali-kelas')) {
             return redirect()->route('wali-kelas.murid.index');
         }
 
-        if ($isKaprog) {
+        if ($user->hasRole('kaprog')) {
             return redirect()->route('kaprog.murid-pkl.index');
         }
 
-        $isPembimbing = $guru && (
-            in_array('Pembimbing PKL', (array) $guru->roles_list)
-            || in_array('Pembimbing', (array) $guru->roles_list)
-            || \Illuminate\Support\Facades\DB::table('pembimbing_penugasan')->where('pembimbing_guru_id', $guru->id)->exists()
-        );
-        if ($isPembimbing) {
+        if ($user->hasRole('pembimbing')) {
             return redirect()->route('pembimbing.murid.index');
         }
 
-        // Akun administrator (akun 'admin' bawaan, atau akun non-guru) tetap
-        // diarahkan ke panel admin.
-        if ($user->isAdminAkun() || $guru === null) {
+        // Akun administrator bawaan dari database diarahkan ke panel admin.
+        if ($user->hasRole('admin')) {
             return redirect()->route('admin.jurusan.index');
         }
 
@@ -327,7 +313,7 @@ Route::prefix('wali-kelas')->name('wali-kelas.')->middleware(['auth', 'role.only
     Route::get('/absensi/{siswa_id}/pdf', [WaliKelasMuridController::class, 'unduhAbsensiPdf'])->name('absensi.pdf');
 });
 
-Route::prefix('siswa')->name('siswa.')->middleware('auth')->group(function () {
+Route::prefix('siswa')->name('siswa.')->middleware(['auth', 'role.only:siswa'])->group(function () {
     Route::get('/', [SiswaDashboardController::class, 'index'])->name('dashboard');
     Route::get('/ajukan-pkl', [AjukanPklController::class, 'index'])->name('ajukan-pkl');
     Route::post('/ajukan-pkl', [AjukanPklController::class, 'store'])->name('ajukan-pkl.store');

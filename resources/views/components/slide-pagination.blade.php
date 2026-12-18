@@ -8,7 +8,6 @@
 @php
     $current = $paginator->currentPage();
     $last = max(1, $paginator->lastPage());
-    $perPage = $paginator->perPage();
     $windowStart = max(2, $current - 1);
     $windowEnd = min($last - 1, $current + 1);
     if ($windowStart === 3) {
@@ -20,33 +19,11 @@
 @endphp
 
 <div
-    {{ $attributes->merge(['class' => $wrapperClass . ' flex flex-col sm:flex-row items-center justify-between gap-4']) }}
+    {{ $attributes->merge(['class' => $wrapperClass . ' flex items-center justify-center sm:justify-end gap-4']) }}
     data-slide-pagination
     data-slide-prev="{{ $paginator->previousPageUrl() ?? '' }}"
     data-slide-next="{{ $paginator->nextPageUrl() ?? '' }}"
 >
-    <div class="flex flex-wrap items-center gap-3 text-xs text-slate-500 font-medium">
-        <span>
-            Menampilkan <b class="text-slate-800">{{ $paginator->firstItem() ?? 0 }}–{{ $paginator->lastItem() ?? 0 }}</b> dari <b class="text-slate-800">{{ $paginator->total() }}</b> {{ $label }}
-        </span>
-        <span class="px-2.5 py-1 rounded-full bg-white border border-slate-200 text-slate-700 font-bold">
-            Slide {{ $current }} / {{ $last }}
-        </span>
-        @if(!empty($perPageOptions))
-            <label class="inline-flex items-center gap-1.5">
-                <span class="text-slate-400">Tampil:</span>
-                <select
-                    onchange="(function(s){const u=new URL(location.href);u.searchParams.set('per_page',s.value);u.searchParams.delete('page');location.href=u.toString();})(this)"
-                    class="bg-white border border-slate-200 rounded-lg px-2 py-1 text-xs font-semibold text-slate-700 outline-none focus:ring-2 focus:ring-sky-500 cursor-pointer"
-                >
-                    @foreach($perPageOptions as $size)
-                        <option value="{{ $size }}" {{ $perPage == $size ? 'selected' : '' }}>{{ $size }} / slide</option>
-                    @endforeach
-                </select>
-            </label>
-        @endif
-    </div>
-
     <nav aria-label="Navigasi slide {{ $label }}" class="flex items-center gap-1.5">
         @if($paginator->onFirstPage())
             <span class="px-3 py-1.5 text-xs font-semibold text-slate-400 bg-white border border-slate-200 rounded-lg cursor-not-allowed">‹ Sebelumnya</span>

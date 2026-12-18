@@ -45,8 +45,36 @@ class User extends Authenticatable
      */
     public function isAdminAkun(): bool
     {
-        return strtolower((string) $this->username) === 'admin'
-            || strtolower((string) $this->email) === 'admin@smkn1gunungputri.sch.id';
+        return strtolower((string) $this->username) === 'admin';
+    }
+
+    public function hasRole(string $role): bool
+    {
+        if ($role === 'admin') {
+            return $this->isAdminAkun();
+        }
+
+        if ($role === 'siswa') {
+            return $this->tipe_akun === 'siswa' && $this->siswa()->exists();
+        }
+
+        $guru = $this->guru;
+        if (!$guru) {
+            return false;
+        }
+
+        $roles = (array) $guru->roles_list;
+
+        return match ($role) {
+            'wali-kelas' => $guru->rombelWali()->exists()
+                || in_array('Wali Kelas', $roles, true),
+            'kaprog' => $guru->jurusanKaprog()->exists()
+                || in_array('Kaprog', $roles, true),
+            'pembimbing' => in_array('Pembimbing PKL', $roles, true)
+                || in_array('Pembimbing', $roles, true)
+                || $guru->pembimbingPenugasan()->exists(),
+            default => false,
+        };
     }
 
     public function getRememberTokenName()

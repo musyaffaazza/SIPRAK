@@ -20,16 +20,10 @@ class EnsureAdmin
             return redirect()->route('login');
         }
 
-        if ($user->isAdminAkun()) {
+        if ($user->hasRole('admin')) {
             return $next($request);
         }
 
-        $isGuru = \App\Models\Guru::where('user_id', $user->id)->exists();
-
-        if (!$isGuru) {
-            return $next($request);
-        }
-
-        abort(403, 'Akses ditolak. Panel admin hanya untuk administrator. Akun guru diarahkan ke halaman sesuai role-nya.');
+        abort(403, 'Akses ditolak. Panel admin hanya untuk administrator.');
     }
 }

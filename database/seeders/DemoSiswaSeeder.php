@@ -82,5 +82,35 @@ class DemoSiswaSeeder extends Seeder
                 ]
             );
         }
+
+        $hiiUser = DB::table('users')->where('username', 'hii')->first();
+        $hiiUserId = $hiiUser?->id ?? DB::table('users')->insertGetId([
+            'username' => 'hii',
+            'email' => 'hii@smkn1gunungputri.sch.id',
+            'password_hash' => Hash::make('password123'),
+            'tipe_akun' => 'siswa',
+            'dibuat_pada' => now(),
+        ]);
+
+        DB::table('users')->where('id', $hiiUserId)->update([
+            'email' => 'hii@smkn1gunungputri.sch.id',
+            'password_hash' => Hash::make('password123'),
+            'tipe_akun' => 'siswa',
+        ]);
+
+        DB::table('siswa')->updateOrInsert(
+            ['user_id' => $hiiUserId],
+            [
+                'nis' => '2026002',
+                'nisn' => '0080000002',
+                'nama' => 'hii',
+                'rombel_id' => $rombel?->id,
+                'jurusan_id' => $jurusan?->id,
+                'jenis_kelamin' => 'L',
+                'email' => 'hii@smkn1gunungputri.sch.id',
+                'status_akun' => 'aktif',
+                'status_pkl' => 'Menunggu Konfirmasi',
+            ]
+        );
     }
 }
