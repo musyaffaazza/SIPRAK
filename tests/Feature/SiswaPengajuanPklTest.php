@@ -55,6 +55,8 @@ class SiswaPengajuanPklTest extends TestCase
         $this->get(route('siswa.ajukan-pkl'))
             ->assertOk()
             ->assertSee('Status Pengajuan')
+            ->assertSee('btn-open-detail-formulir', false)
+            ->assertSee('modal-detail-formulir', false)
             ->assertDontSee('id="form-ajukan-pkl"');
 
         $this->get(route('siswa.jurnal'))
