@@ -41,7 +41,7 @@
             </div>
         </div>
 
-        {{-- Title & Location Pills --}}
+        {{-- Title --}}
         <div class="mt-2.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
             <div class="flex flex-wrap items-center gap-3">
                 <h1 class="text-2xl sm:text-[26px] font-extrabold tracking-tight text-slate-900">Absensi Siswa</h1>
@@ -50,17 +50,6 @@
                     <span>Tepat Waktu (Batas Masuk: 08:00 WIB)</span>
                 </span>
             </div>
-
-            <span class="inline-flex items-center gap-1.5 self-start lg:self-auto rounded-full border {{ $hasPenempatanPkl ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-amber-200 bg-amber-50 text-amber-800' }} px-3 py-1 text-xs font-bold">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span>
-                <span>
-                    @if($hasPenempatanPkl)
-                        {{ $industri?->nama }} (Radius {{ $industri?->radius_meter ?? 15 }}m) · Lokasi terverifikasi ✓
-                    @else
-                        Belum ada penempatan PKL
-                    @endif
-                </span>
-            </span>
         </div>
 
         <p class="mt-1.5 text-xs sm:text-sm text-slate-500 max-w-2xl leading-relaxed">
@@ -139,21 +128,15 @@
 
     {{-- Main Card: Status Kehadiran --}}
     <section class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-2xs">
-        <div class="flex flex-wrap items-start justify-between gap-3">
-            <div>
-                <h2 class="text-sm font-extrabold text-slate-900">Status Kehadiran</h2>
-                <p class="mt-0.5 text-xs text-slate-500">
-                    @if($today)
-                        Status kehadiran hari ini terkonfirmasi ({{ ucfirst($today->status) }}).
-                    @else
-                        Pilih salah satu status kehadiran untuk sesi kerja hari ini.
-                    @endif
-                </p>
-            </div>
-
-            <span class="rounded-md border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-amber-800">
-                Sesi: Masuk Shift Pagi
-            </span>
+        <div>
+            <h2 class="text-sm font-extrabold text-slate-900">Status Kehadiran</h2>
+            <p class="mt-0.5 text-xs text-slate-500">
+                @if($today)
+                    Status kehadiran hari ini terkonfirmasi ({{ ucfirst($today->status) }}).
+                @else
+                    Pilih salah satu status kehadiran untuk sesi kerja hari ini.
+                @endif
+            </p>
         </div>
 
         {{-- 3 Attendance Mode Cards --}}

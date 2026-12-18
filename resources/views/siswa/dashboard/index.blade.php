@@ -305,11 +305,6 @@
                     <p class="text-xs text-slate-500 mt-0.5">Detail mitra industri tempat pelaksanaan PKL serta kontak pembimbing sekolah dan mentor lapangan.</p>
                 </div>
             </div>
-
-            <span class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold shrink-0 {{ $penempatanBadgeClass }}">
-                <span class="w-1.5 h-1.5 rounded-full {{ $statusDot }}" aria-hidden="true"></span>
-                <span>{{ $penempatanBadge }}</span>
-            </span>
         </div>
 
         <div class="mt-5 grid grid-cols-1 lg:grid-cols-3 gap-4">
@@ -336,21 +331,7 @@
                             </svg>
                             <span class="leading-relaxed">{{ $industri?->alamat ?? 'Ajukan PKL untuk melihat alamat mitra industri.' }}</span>
                         </div>
-
-                        <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-100">
-                            <span class="text-slate-500 shrink-0">Divisi Penempatan</span>
-                            <span class="px-2.5 py-1 rounded-md bg-[#eef5f8] text-[#1d516b] font-bold text-[11px] text-right">
-                                {{ $industri?->bidang_usaha ?? 'Belum ditentukan' }}
-                            </span>
-                        </div>
                     </div>
-                </div>
-
-                <div class="mt-3.5 flex items-center gap-1.5 text-[11px] font-medium text-emerald-700">
-                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7"/>
-                    </svg>
-                    <span>{{ $industri?->no_mou ? 'MoU Resmi (' . $industri->no_mou . ')' : 'MoU & Kerjasama Industri Resmi' }}</span>
                 </div>
             </div>
 

@@ -30,9 +30,23 @@
     $industri = $pengajuan->industri;
     $pembimbingSekolah = $siswa->penugasanPembimbing?->pembimbing ?? $industri?->pembimbingGuru;
     $latestApproval = isset($approvals) ? $approvals->first() : null;
+    $waliApproval = isset($approvals) ? $approvals->first(fn ($a) => in_array($a->tahap, ['walikelas', 'wali_kelas'], true)) : null;
+    $kaprogApproval = isset($approvals) ? $approvals->firstWhere('tahap', 'kaprog') : null;
 
     $isApproved = $pengajuan->status === 'disetujui';
     $isRejected = $pengajuan->status === 'ditolak';
+
+    $waliDone = in_array($pengajuan->status, ['menunggu_kaprog', 'menunggu_hubinmas', 'disetujui'], true)
+        || $waliApproval?->status === 'disetujui';
+    $waliRejected = $isRejected && ($waliApproval?->status === 'ditolak' || (!$waliDone && $kaprogApproval?->status !== 'ditolak'));
+    $waliActive = !$waliDone && !$waliRejected;
+
+    $kaprogDone = in_array($pengajuan->status, ['menunggu_hubinmas', 'disetujui'], true)
+        || $kaprogApproval?->status === 'disetujui';
+    $kaprogRejected = $isRejected && ($kaprogApproval?->status === 'ditolak' || ($waliDone && !$kaprogDone));
+    $kaprogActive = !$kaprogDone && !$kaprogRejected && $pengajuan->status === 'menunggu_kaprog';
+
+    $stepperProgressWidth = $isApproved ? '100%' : ($kaprogDone ? '66.6667%' : ($waliDone ? '33.3333%' : '0%'));
 
     if ($isApproved) {
         $statusBadgeLabel = 'Pengajuan Disetujui';
@@ -209,11 +223,11 @@
         </div>
 
         <div class="mt-7 relative">
-            <div class="hidden sm:block absolute top-5 left-[16%] right-[16%] h-0.5 bg-slate-200" aria-hidden="true">
-                <div class="h-full bg-emerald-500 transition-all duration-300" style="width: {{ $isApproved ? '100%' : '50%' }};"></div>
+            <div class="hidden sm:block absolute top-5 left-[12.5%] right-[12.5%] h-0.5 bg-slate-200" aria-hidden="true">
+                <div class="h-full bg-emerald-500 transition-all duration-300" style="width: {{ $stepperProgressWidth }};"></div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 relative">
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-6 relative">
                 {{-- Step 1: Diajukan --}}
                 <div class="flex flex-col items-center text-center">
                     <div class="w-10 h-10 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-2xs ring-4 ring-white relative z-10">
@@ -222,49 +236,100 @@
                         </svg>
                     </div>
                     <p class="mt-2.5 text-[10px] font-bold uppercase tracking-wider text-emerald-700">Diajukan</p>
-                    <p class="mt-0.5 text-xs font-extrabold text-slate-900">{{ $isApproved ? 'Pengajuan Terdaftar' : 'Diajukan' }}</p>
-                    <p class="mt-0.5 text-[11px] {{ $isApproved ? 'text-slate-500 font-medium' : 'text-emerald-700 font-bold' }}">Selesai Diverifikasi</p>
+                    <p class="mt-0.5 text-xs font-extrabold text-slate-900">Pengajuan Terdaftar</p>
+                    <p class="mt-0.5 text-[11px] {{ $isApproved ? 'text-slate-500 font-medium' : 'text-emerald-700 font-bold' }}">Selesai Diajukan</p>
                     <p class="mt-0.5 text-[10px] text-slate-500">
                         {{ $pengajuan->dibuat_pada ? $pengajuan->dibuat_pada->locale('id')->translatedFormat('l, d M Y · H:i') . ' WIB' : '-' }}
                     </p>
                 </div>
 
-                {{-- Step 2: Diproses --}}
+                {{-- Step 2: Persetujuan Wali Kelas --}}
                 <div class="flex flex-col items-center text-center">
-                    @if($isApproved)
+                    @if($waliDone)
                         <div class="w-10 h-10 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-2xs ring-4 ring-white relative z-10">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M5 13l4 4L19 7"/>
                             </svg>
                         </div>
-                        <p class="mt-2.5 text-[10px] font-bold uppercase tracking-wider text-emerald-700">Diproses</p>
-                        <p class="mt-0.5 text-xs font-extrabold text-slate-900">Verifikasi Pokja &amp; Mitra</p>
-                        <p class="mt-0.5 text-[11px] text-slate-500">Tahap Peninjauan Pokja</p>
+                        <p class="mt-2.5 text-[10px] font-bold uppercase tracking-wider text-emerald-700">Wali Kelas</p>
+                        <p class="mt-0.5 text-xs font-extrabold text-slate-900">Disetujui Wali Kelas</p>
+                        <p class="mt-0.5 text-[11px] text-slate-500">Diteruskan ke Kaprog</p>
                         <p class="mt-0.5 text-[10px] text-slate-500">
-                            {{ $latestApproval?->diproses_pada ? \Carbon\Carbon::parse($latestApproval->diproses_pada)->locale('id')->translatedFormat('l, d M Y · H:i') . ' WIB' : ($pengajuan->updated_at ? $pengajuan->updated_at->locale('id')->translatedFormat('l, d M Y · H:i') . ' WIB' : 'Tahap Selesai') }}
+                            {{ $waliApproval?->diproses_pada ? \Carbon\Carbon::parse($waliApproval->diproses_pada)->locale('id')->translatedFormat('l, d M Y · H:i') . ' WIB' : ($pengajuan->updated_at ? $pengajuan->updated_at->locale('id')->translatedFormat('l, d M Y · H:i') . ' WIB' : 'Tahap Selesai') }}
                         </p>
-                    @elseif($isRejected)
+                    @elseif($waliRejected)
                         <div class="w-10 h-10 rounded-full bg-rose-500 text-white flex items-center justify-center shadow-2xs ring-4 ring-white relative z-10">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 9v2m0 4h.01M12 3a9 9 0 110 18 9 9 0 010-18z"/>
                             </svg>
                         </div>
-                        <p class="mt-2.5 text-xs font-extrabold text-slate-900">Diproses</p>
-                        <p class="mt-0.5 text-[11px] font-bold text-rose-700">{{ $tahapText }}</p>
-                        <p class="mt-0.5 text-[10px] text-slate-500">Memerlukan Perbaikan</p>
+                        <p class="mt-2.5 text-[10px] font-bold uppercase tracking-wider text-rose-700">Wali Kelas</p>
+                        <p class="mt-0.5 text-xs font-extrabold text-slate-900">Ditolak Wali Kelas</p>
+                        <p class="mt-0.5 text-[11px] font-bold text-rose-700">Memerlukan Perbaikan</p>
+                        @if($waliApproval?->diproses_pada)
+                            <p class="mt-0.5 text-[10px] text-slate-500">{{ \Carbon\Carbon::parse($waliApproval->diproses_pada)->locale('id')->translatedFormat('l, d M Y · H:i') }} WIB</p>
+                        @endif
                     @else
                         <div class="w-10 h-10 rounded-full bg-amber-500 text-white flex items-center justify-center shadow-2xs ring-4 ring-white relative z-10">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
                             </svg>
                         </div>
-                        <p class="mt-2.5 text-xs font-extrabold text-slate-900">Diproses</p>
-                        <p class="mt-0.5 text-[11px] font-bold text-amber-700">{{ $tahapText }}</p>
+                        <p class="mt-2.5 text-[10px] font-bold uppercase tracking-wider text-amber-700">Wali Kelas</p>
+                        <p class="mt-0.5 text-xs font-extrabold text-slate-900">Persetujuan Wali Kelas</p>
+                        <p class="mt-0.5 text-[11px] font-bold text-amber-700">Sedang Ditinjau</p>
                         <p class="mt-0.5 text-[10px] text-slate-500">Sedang Berlangsung</p>
                     @endif
                 </div>
 
-                {{-- Step 3: Disetujui --}}
+                {{-- Step 3: Persetujuan Kaprog --}}
+                <div class="flex flex-col items-center text-center">
+                    @if($kaprogDone)
+                        <div class="w-10 h-10 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-2xs ring-4 ring-white relative z-10">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M5 13l4 4L19 7"/>
+                            </svg>
+                        </div>
+                        <p class="mt-2.5 text-[10px] font-bold uppercase tracking-wider text-emerald-700">Kaprog</p>
+                        <p class="mt-0.5 text-xs font-extrabold text-slate-900">Disetujui Kaprog</p>
+                        <p class="mt-0.5 text-[11px] text-slate-500">Verifikasi Program Keahlian</p>
+                        <p class="mt-0.5 text-[10px] text-slate-500">
+                            {{ $kaprogApproval?->diproses_pada ? \Carbon\Carbon::parse($kaprogApproval->diproses_pada)->locale('id')->translatedFormat('l, d M Y · H:i') . ' WIB' : ($pengajuan->updated_at ? $pengajuan->updated_at->locale('id')->translatedFormat('l, d M Y · H:i') . ' WIB' : 'Tahap Selesai') }}
+                        </p>
+                    @elseif($kaprogRejected)
+                        <div class="w-10 h-10 rounded-full bg-rose-500 text-white flex items-center justify-center shadow-2xs ring-4 ring-white relative z-10">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 9v2m0 4h.01M12 3a9 9 0 110 18 9 9 0 010-18z"/>
+                            </svg>
+                        </div>
+                        <p class="mt-2.5 text-[10px] font-bold uppercase tracking-wider text-rose-700">Kaprog</p>
+                        <p class="mt-0.5 text-xs font-extrabold text-slate-900">Ditolak Kaprog</p>
+                        <p class="mt-0.5 text-[11px] font-bold text-rose-700">Memerlukan Perbaikan</p>
+                        @if($kaprogApproval?->diproses_pada)
+                            <p class="mt-0.5 text-[10px] text-slate-500">{{ \Carbon\Carbon::parse($kaprogApproval->diproses_pada)->locale('id')->translatedFormat('l, d M Y · H:i') }} WIB</p>
+                        @endif
+                    @elseif($kaprogActive)
+                        <div class="w-10 h-10 rounded-full bg-amber-500 text-white flex items-center justify-center shadow-2xs ring-4 ring-white relative z-10">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                        </div>
+                        <p class="mt-2.5 text-[10px] font-bold uppercase tracking-wider text-amber-700">Kaprog</p>
+                        <p class="mt-0.5 text-xs font-extrabold text-slate-900">Persetujuan Kaprog</p>
+                        <p class="mt-0.5 text-[11px] font-bold text-amber-700">Sedang Ditinjau</p>
+                        <p class="mt-0.5 text-[10px] text-slate-500">Sedang Berlangsung</p>
+                    @else
+                        <div class="w-10 h-10 rounded-full bg-white border-2 border-slate-200 text-slate-400 flex items-center justify-center ring-4 ring-white relative z-10">
+                            <span class="w-2.5 h-2.5 rounded-full border-2 border-slate-300"></span>
+                        </div>
+                        <p class="mt-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Kaprog</p>
+                        <p class="mt-0.5 text-xs font-extrabold text-slate-500">Persetujuan Kaprog</p>
+                        <p class="mt-0.5 text-[11px] font-semibold text-slate-500">Verifikasi Program Keahlian</p>
+                        <p class="mt-0.5 text-[10px] text-slate-500">Menunggu Wali Kelas</p>
+                    @endif
+                </div>
+
+                {{-- Step 4: Disetujui --}}
                 <div class="flex flex-col items-center text-center">
                     @if($isApproved)
                         <div class="w-10 h-10 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-2xs ring-4 ring-white relative z-10">
@@ -282,7 +347,8 @@
                         <div class="w-10 h-10 rounded-full bg-white border-2 border-slate-200 text-slate-400 flex items-center justify-center ring-4 ring-white relative z-10">
                             <span class="w-2.5 h-2.5 rounded-full border-2 border-slate-300"></span>
                         </div>
-                        <p class="mt-2.5 text-xs font-extrabold text-slate-500">Disetujui</p>
+                        <p class="mt-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Disetujui</p>
+                        <p class="mt-0.5 text-xs font-extrabold text-slate-500">Surat Keputusan Terbit</p>
                         <p class="mt-0.5 text-[11px] font-semibold text-slate-500">Penerbitan Surat Resmi</p>
                         <p class="mt-0.5 text-[10px] text-slate-500">Menunggu Konfirmasi Akhir</p>
                     @endif

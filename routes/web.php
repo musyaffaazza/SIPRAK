@@ -227,6 +227,7 @@ Route::prefix('admin')->name('admin.')->middleware('admin.only')->group(function
 Route::prefix('pembimbing')->name('pembimbing.')->middleware(['auth', 'role.only:pembimbing'])->group(function () {
     Route::get('/', fn () => redirect()->route('pembimbing.murid.index'));
     Route::get('/daftar-murid', [PembimbingDashboardController::class, 'index'])->name('murid.index');
+    Route::get('/daftar-murid/export', [PembimbingDashboardController::class, 'exportRekap'])->name('murid.export');
     Route::get('/jurnal', [PembimbingDashboardController::class, 'jurnal'])->name('jurnal.index');
     Route::post('/jurnal/{id}/review', [PembimbingDashboardController::class, 'reviewJurnal'])->name('jurnal.review');
     Route::get('/absensi', [PembimbingDashboardController::class, 'absensi'])->name('absensi.index');
