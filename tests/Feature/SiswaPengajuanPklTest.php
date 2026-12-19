@@ -72,6 +72,13 @@ class SiswaPengajuanPklTest extends TestCase
             ->assertSee('Presensi belum tersedia')
             ->assertSee('Silakan ajukan tempat PKL terlebih dahulu agar fitur pencatatan presensi harian dapat diaktifkan.');
 
+        $this->get(route('siswa.nilai'))
+            ->assertOk()
+            ->assertSee('Belum ada penempatan industri')
+            ->assertDontSee('PT Menunggu')
+            ->assertDontSee('Mitra Resmi SIPRAK')
+            ->assertDontSee('Durasi PKL: 4 Bulan');
+
         $this->get(route('siswa.jurnal.tulis'))
             ->assertRedirect(route('siswa.jurnal'))
             ->assertSessionHas('info', 'Silakan ajukan tempat PKL terlebih dahulu.');
@@ -121,6 +128,11 @@ class SiswaPengajuanPklTest extends TestCase
             ->assertSee('Persentase Kehadiran')
             ->assertSee('Status Jurnal Harian')
             ->assertSee('Absensi Hari Ini');
+
+        $this->get(route('siswa.nilai'))
+            ->assertOk()
+            ->assertSee('PT Test')
+            ->assertSee('Mitra Resmi SIPRAK');
 
         $this->get(route('siswa.jurnal'))
             ->assertOk()

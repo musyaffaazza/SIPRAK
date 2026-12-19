@@ -11,8 +11,11 @@ class NilaiController extends SiswaController
     public function index(Request $request)
     {
         $siswa = $this->siswa($request);
-        $items = DB::table('penilaian')->where('siswa_id', $siswa->id)->get();
+        $hasPenempatanPkl = $this->hasPenempatanPkl($siswa);
+        $items = $hasPenempatanPkl
+            ? DB::table('penilaian')->where('siswa_id', $siswa->id)->get()
+            : collect();
 
-        return view('siswa.nilai.index', compact('siswa', 'items'));
+        return view('siswa.nilai.index', compact('siswa', 'items', 'hasPenempatanPkl'));
     }
 }

@@ -4,7 +4,7 @@
 
 @section('content')
 @php
-    $pengajuan = $siswa->pengajuanPkl;
+    $pengajuan = $hasPenempatanPkl ? $siswa->pengajuanPkl : null;
     $industri = $pengajuan?->industri;
     $penilaian = $items->first();
     $nilaiAkhir = $penilaian?->nilai_akhir !== null ? (float) $penilaian->nilai_akhir : null;
@@ -57,7 +57,9 @@
                 <div>
                     <div class="flex flex-wrap items-center gap-2">
                         <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Industri Mitra (DUDI)</p>
-                        <span class="rounded bg-sky-100 px-2 py-0.5 text-[10px] font-bold text-[#1d516b]">Mitra Resmi SIPRAK</span>
+                        @if($industri)
+                            <span class="rounded bg-sky-100 px-2 py-0.5 text-[10px] font-bold text-[#1d516b]">Mitra Resmi SIPRAK</span>
+                        @endif
                     </div>
                     <h2 class="mt-1 text-base sm:text-lg font-extrabold text-slate-900">{{ $industri?->nama ?? 'Belum ada penempatan industri' }}</h2>
                     <p class="mt-0.5 text-xs text-slate-500">{{ $industri?->bidang_usaha ?? 'Bidang kompetensi belum ditentukan' }} · {{ $industri?->alamat ?? 'Alamat belum tersedia' }}</p>
@@ -66,7 +68,9 @@
             <div class="rounded-xl border border-slate-200 bg-slate-50/70 px-5 py-3 text-right shrink-0">
                 <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Periode Pelaksanaan</p>
                 <p class="mt-1 text-xs font-extrabold text-slate-900">{{ $pengajuan?->tanggal_mulai?->locale('id')->translatedFormat('d M Y') ?? '-' }} – {{ $pengajuan?->tanggal_selesai?->locale('id')->translatedFormat('d M Y') ?? '-' }}</p>
-                <p class="mt-0.5 text-[11px] font-semibold text-emerald-700">Durasi PKL: 4 Bulan</p>
+                @if($pengajuan)
+                    <p class="mt-0.5 text-[11px] font-semibold text-emerald-700">Durasi PKL: 4 Bulan</p>
+                @endif
             </div>
         </div>
         <div class="mt-5 pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
