@@ -5,6 +5,7 @@
 @section('content')
 @php
     $pengajuan = $siswa->pengajuanPkl;
+    $berkasList = \App\Models\PengajuanPkl::BERKAS_PERSYARATAN;
     $jurusanNama = $siswa->jurusan?->nama ?? 'Rekayasa Perangkat Lunak';
     $jurusanSingkatan = $siswa->jurusan?->singkatan ?? 'RPL';
     $existingDocName = $pengajuan?->dokumen_url ? basename($pengajuan->dokumen_url) : null;
@@ -664,17 +665,16 @@
                     </div>
 
                     <div>
-                        <p class="text-slate-500">Dokumen Portofolio:</p>
-                        @if($existingDocName)
-                            <div class="mt-1.5 flex items-center gap-2 min-w-0">
-                                <span class="px-1.5 py-0.5 rounded bg-rose-50 border border-rose-200 text-rose-600 text-[10px] font-extrabold shrink-0">
-                                    {{ $existingDocExt }}
-                                </span>
-                                <span class="font-bold text-slate-800 truncate">{{ $existingDocName }}</span>
-                            </div>
-                        @else
-                            <p class="mt-1 text-xs font-medium text-slate-500">Tidak ada dokumen terlampir</p>
-                        @endif
+                        <p class="text-slate-500">Berkas Persyaratan:</p>
+                        @php
+                            $uploadedWajib = collect($berkasList)->where('required', true)->filter(fn ($b) => !empty($pengajuan->{$b['column']}))->count();
+                            $totalWajib = collect($berkasList)->where('required', true)->count();
+                            $uploadedSemua = collect($berkasList)->filter(fn ($b) => !empty($pengajuan->{$b['column']}))->count();
+                        @endphp
+                        <p class="mt-1 text-sm font-extrabold {{ $uploadedWajib === $totalWajib ? 'text-emerald-700' : 'text-amber-700' }}">
+                            {{ $uploadedWajib }}/{{ $totalWajib }} Berkas Wajib
+                        </p>
+                        <p class="mt-0.5 text-[11px] text-slate-500">Total {{ $uploadedSemua }}/{{ count($berkasList) }} berkas terunggah</p>
                     </div>
 
                     <div>
@@ -822,16 +822,26 @@
                     $hasSuratBalasan = str_contains($pengajuan->dokumen_url ?? '', 'surat-balasan/');
                 @endphp
                 <div class="grid gap-3 sm:grid-cols-2">
+                    @foreach($berkasList as $doc)
+                        @php $docPath = $pengajuan->{$doc['column']}; @endphp
+                        <div class="flex items-center justify-between gap-2 rounded-xl border border-slate-200 p-4">
+                            <div class="min-w-0">
+                                <span class="block text-xs font-bold text-slate-800 truncate">{{ $doc['label'] }}</span>
+                                <span class="text-[10px] font-semibold {{ $doc['required'] ? 'text-rose-600' : 'text-slate-400' }}">{{ $doc['required'] ? 'Wajib' : 'Opsional' }}</span>
+                            </div>
+                            @if($docPath)
+                                <a href="{{ asset('storage/' . $docPath) }}" target="_blank" rel="noopener noreferrer" class="shrink-0 rounded-full border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-700 transition">Lihat PDF</a>
+                            @else
+                                <span class="shrink-0 rounded-full border {{ $doc['required'] ? 'border-amber-200 bg-amber-50 text-amber-700' : 'border-slate-200 bg-slate-50 text-slate-500' }} px-2.5 py-0.5 text-xs font-semibold">{{ $doc['required'] ? 'Belum Ada' : 'Tidak Dilampirkan' }}</span>
+                            @endif
+                        </div>
+                    @endforeach
                     <div class="flex items-center justify-between gap-2 rounded-xl border border-slate-200 p-4">
-                        <span class="text-sm font-semibold text-slate-800">Dokumen Portofolio / CV</span>
-                        <span class="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-semibold text-slate-600 truncate max-w-[160px]">{{ $existingDocName ?? 'Tidak ada terlampir' }}</span>
-                    </div>
-                    <div class="flex items-center justify-between gap-2 rounded-xl border border-slate-200 p-4">
-                        <span class="text-sm font-semibold text-slate-800">Surat Pengantar Sekolah</span>
+                        <span class="text-xs font-bold text-slate-800">Surat Pengantar Sekolah</span>
                         <span class="rounded-full border border-sky-200 bg-sky-50 px-2.5 py-0.5 text-xs font-bold text-[#1d516b]">{{ $isApproved ? 'Terbit' : 'Siap Diunduh' }}</span>
                     </div>
                     <div class="flex items-center justify-between gap-2 rounded-xl border border-slate-200 p-4">
-                        <span class="text-sm font-semibold text-slate-800">Surat Balasan DU/DI</span>
+                        <span class="text-xs font-bold text-slate-800">Surat Balasan DU/DI</span>
                         @if($isApproved)
                             <span class="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-700">Terverifikasi</span>
                         @elseif($hasSuratBalasan)
@@ -839,10 +849,6 @@
                         @else
                             <span class="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-xs font-bold text-amber-700">Belum Diunggah</span>
                         @endif
-                    </div>
-                    <div class="flex items-center justify-between gap-2 rounded-xl border border-slate-200 p-4">
-                        <span class="text-sm font-semibold text-slate-800">Pernyataan Pengajuan</span>
-                        <span class="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-700">{{ $isApproved ? '✓ Terverifikasi' : '✓ Disetujui Siswa' }}</span>
                     </div>
                 </div>
             </section>
@@ -1053,7 +1059,6 @@
           action="{{ route('siswa.ajukan-pkl.store') }}"
           class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-2xs space-y-6">
         @csrf
-        <input type="hidden" name="hapus_dokumen" id="hapus-dokumen" value="0">
         <input type="hidden" name="action" id="form-action" value="ajukan">
 
         {{-- Industri Tujuan --}}
@@ -1167,56 +1172,107 @@
             </div>
         </div>
 
-        {{-- Dokumen Pendukung (Opsional) --}}
+        {{-- Kelengkapan Berkas Persyaratan --}}
         <div>
-            <div class="flex flex-wrap items-center justify-between gap-2">
-                <label for="dokumen-input" class="text-[11px] font-bold uppercase tracking-wider text-slate-700">
-                    Dokumen Pendukung (Opsional)
-                </label>
-                <span class="text-[11px] font-medium text-slate-500">PDF, DOCX, atau ZIP (Maks. 5 MB)</span>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div>
+                    <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-700">
+                        Kelengkapan Berkas Persyaratan
+                    </h2>
+                    <p class="mt-0.5 text-[11px] text-slate-500">
+                        Unggah 3 berkas wajib berformat PDF (Maks. 5 MB per berkas). CV &amp; Portofolio bersifat opsional.
+                    </p>
+                </div>
+                <span class="rounded-full bg-slate-100 px-3 py-1 text-[11px] font-semibold text-slate-600">
+                    3 Wajib · 1 Opsional (PDF)
+                </span>
             </div>
 
-            <label id="dropzone"
-                   for="dokumen-input"
-                   class="mt-2 flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50/70 hover:bg-slate-50 hover:border-[#1d516b]/60 px-6 py-8 text-center transition cursor-pointer">
-                <span class="w-11 h-11 rounded-full bg-white border border-slate-200 text-slate-500 flex items-center justify-center shadow-2xs" aria-hidden="true">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
-                    </svg>
-                </span>
-                <span class="mt-3 text-xs font-medium text-slate-700">
-                    <strong class="text-[#1d516b]">Klik untuk mengunggah</strong> atau seret dan lepas berkas di sini
-                </span>
-                <span class="mt-1 text-[11px] text-slate-500">
-                    Unggah CV, sertifikat kompetensi, portofolio, atau surat izin orang tua bermaterai.
-                </span>
-                <input id="dokumen-input"
-                       type="file"
-                       name="dokumen"
-                       accept=".pdf,.doc,.docx,.zip"
-                       class="sr-only">
-            </label>
+            <div class="space-y-3">
+                @foreach($berkasList as $doc)
+                    @php
+                        $key = $doc['key'];
+                        $existingPath = $pengajuan?->{$doc['column']};
+                        $existingName = $existingPath ? basename($existingPath) : null;
+                        $isRequired = $doc['required'];
+                    @endphp
+                    <div data-berkas-card
+                         data-berkas-key="{{ $key }}"
+                         data-berkas-label="{{ $doc['label'] }}"
+                         data-berkas-required="{{ $isRequired ? '1' : '0' }}"
+                         class="rounded-xl border {{ $errors->has($key) ? 'border-rose-300 bg-rose-50/40' : ($existingName ? 'border-emerald-200 bg-emerald-50/30' : 'border-slate-200 bg-slate-50/60') }} p-4 transition">
+                        <input type="hidden" name="hapus_{{ $key }}" value="0" data-berkas-hapus>
 
-            <div id="file-preview"
-                 class="mt-3 {{ $existingDocName ? 'flex' : 'hidden' }} items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3">
-                <div class="flex items-center gap-3 min-w-0">
-                    <span id="file-ext-badge"
-                          class="w-9 h-9 rounded-lg bg-rose-50 border border-rose-200 text-rose-600 font-extrabold text-[11px] flex items-center justify-center shrink-0">
-                        {{ $existingDocExt }}
-                    </span>
-                    <div class="min-w-0">
-                        <p id="file-name" class="text-xs font-bold text-slate-900 truncate">{{ $existingDocName ?? '' }}</p>
-                        <p id="file-meta" class="text-[11px] text-slate-500">Tersimpan di sistem</p>
+                        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                            <div class="min-w-0 flex-1">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <label for="berkas-{{ $key }}" class="text-xs sm:text-sm font-bold text-slate-900">
+                                        {{ $doc['label'] }}
+                                    </label>
+                                    @if($isRequired)
+                                        <span class="rounded-full bg-rose-50 border border-rose-200 px-2 py-0.5 text-[10px] font-bold text-rose-700">Wajib</span>
+                                    @else
+                                        <span class="rounded-full bg-slate-100 border border-slate-200 px-2 py-0.5 text-[10px] font-bold text-slate-600">Opsional</span>
+                                    @endif
+                                </div>
+                                <p class="mt-0.5 text-[11px] text-slate-500">{{ $doc['deskripsi'] }} · Maks. 5 MB</p>
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-2 shrink-0">
+                                <label for="berkas-{{ $key }}"
+                                       class="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 px-3.5 py-2 text-xs font-bold text-[#1d516b] shadow-2xs transition cursor-pointer">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+                                    </svg>
+                                    <span data-berkas-btn-label>{{ $existingName ? 'Ganti PDF' : 'Pilih PDF' }}</span>
+                                    <input id="berkas-{{ $key }}"
+                                           type="file"
+                                           name="{{ $key }}"
+                                           accept=".pdf,application/pdf"
+                                           @required($isRequired && !$existingName)
+                                           data-berkas-input
+                                           class="sr-only">
+                                </label>
+                            </div>
+                        </div>
+
+                        <div data-berkas-preview
+                             class="mt-3 {{ $existingName ? 'flex' : 'hidden' }} items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white px-3 py-2">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="w-8 h-8 rounded-lg bg-rose-50 border border-rose-200 text-rose-600 font-extrabold text-[10px] flex items-center justify-center shrink-0">
+                                    PDF
+                                </span>
+                                <div class="min-w-0">
+                                    <p data-berkas-filename class="text-xs font-bold text-slate-900 truncate">{{ $existingName ?? '' }}</p>
+                                    <p data-berkas-meta class="text-[10px] text-slate-500">Tersimpan di sistem</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                @if($existingPath)
+                                    <a href="{{ asset('storage/' . $existingPath) }}"
+                                       target="_blank"
+                                       rel="noopener noreferrer"
+                                       data-berkas-view
+                                       class="rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-700 transition">
+                                        Lihat
+                                    </a>
+                                @endif
+                                <button type="button"
+                                        data-berkas-remove
+                                        aria-label="Hapus {{ $doc['label'] }}"
+                                        class="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        @error($key)
+                            <p class="mt-2 text-[11px] font-semibold text-rose-600">{{ $message }}</p>
+                        @enderror
                     </div>
-                </div>
-                <button type="button"
-                        id="remove-file-btn"
-                        aria-label="Hapus berkas lampiran"
-                        class="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition shrink-0">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                    </svg>
-                </button>
+                @endforeach
             </div>
         </div>
 
@@ -1350,15 +1406,9 @@
                 </span>
             </div>
 
-            <div class="flex items-center justify-between gap-4">
-                <span class="text-slate-500 shrink-0">Dokumen Terlampir</span>
-                <div class="flex items-center justify-end gap-2 min-w-0">
-                    <span id="konfirmasi-dok-badge"
-                          class="hidden px-1.5 py-0.5 rounded bg-rose-50 border border-rose-200 text-rose-600 text-[10px] font-extrabold shrink-0">
-                        PDF
-                    </span>
-                    <span id="konfirmasi-dokumen" class="font-semibold text-slate-800 truncate">Tidak ada lampiran</span>
-                </div>
+            <div class="flex items-start justify-between gap-4">
+                <span class="text-slate-500 shrink-0">Berkas Persyaratan</span>
+                <div id="konfirmasi-berkas-list" class="space-y-1 text-right min-w-0"></div>
             </div>
         </div>
 
@@ -1510,14 +1560,7 @@
             }
         });
 
-        const dropzone = document.getElementById('dropzone');
-        const fileInput = document.getElementById('dokumen-input');
-        const preview = document.getElementById('file-preview');
-        const fileNameEl = document.getElementById('file-name');
-        const fileMetaEl = document.getElementById('file-meta');
-        const fileExtBadge = document.getElementById('file-ext-badge');
-        const removeBtn = document.getElementById('remove-file-btn');
-        const hapusInput = document.getElementById('hapus-dokumen');
+        const berkasCards = Array.from(document.querySelectorAll('[data-berkas-card]'));
 
         function formatBytes(bytes) {
             if (bytes < 1024) return bytes + ' B';
@@ -1525,57 +1568,46 @@
             return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
         }
 
-        function showSelectedFile(file) {
-            if (!file) return;
-            const ext = (file.name.split('.').pop() || 'FILE').toUpperCase().slice(0, 4);
-            fileExtBadge.textContent = ext;
-            fileNameEl.textContent = file.name;
-            fileMetaEl.textContent = formatBytes(file.size) + ' · Siap dilampirkan';
-            hapusInput.value = '0';
-            preview.classList.remove('hidden');
-            preview.classList.add('flex');
-        }
+        berkasCards.forEach((card) => {
+            const input = card.querySelector('[data-berkas-input]');
+            const preview = card.querySelector('[data-berkas-preview]');
+            const nameEl = card.querySelector('[data-berkas-filename]');
+            const metaEl = card.querySelector('[data-berkas-meta]');
+            const removeBtn = card.querySelector('[data-berkas-remove]');
+            const hapusInput = card.querySelector('[data-berkas-hapus]');
+            const btnLabel = card.querySelector('[data-berkas-btn-label]');
+            const viewLink = card.querySelector('[data-berkas-view]');
+            const isRequired = card.dataset.berkasRequired === '1';
 
-        if (fileInput) {
-            fileInput.addEventListener('change', () => {
-                if (fileInput.files && fileInput.files[0]) {
-                    showSelectedFile(fileInput.files[0]);
+            input?.addEventListener('change', () => {
+                const file = input.files?.[0];
+                if (!file) return;
+                nameEl.textContent = file.name;
+                metaEl.textContent = formatBytes(file.size) + ' · Siap dilampirkan';
+                if (hapusInput) hapusInput.value = '0';
+                if (btnLabel) btnLabel.textContent = 'Ganti PDF';
+                viewLink?.classList.add('hidden');
+                preview.classList.remove('hidden');
+                preview.classList.add('flex');
+                card.classList.remove('border-slate-200', 'bg-slate-50/60', 'border-rose-300', 'bg-rose-50/40');
+                card.classList.add('border-emerald-200', 'bg-emerald-50/30');
+            });
+
+            removeBtn?.addEventListener('click', () => {
+                if (input) {
+                    input.value = '';
+                    if (isRequired) input.required = true;
                 }
-            });
-        }
-
-        if (dropzone && fileInput) {
-            ['dragenter', 'dragover'].forEach((evt) => {
-                dropzone.addEventListener(evt, (e) => {
-                    e.preventDefault();
-                    dropzone.classList.add('border-[#1d516b]', 'bg-[#eef5f8]/60');
-                });
-            });
-            ['dragleave', 'drop'].forEach((evt) => {
-                dropzone.addEventListener(evt, (e) => {
-                    e.preventDefault();
-                    dropzone.classList.remove('border-[#1d516b]', 'bg-[#eef5f8]/60');
-                });
-            });
-            dropzone.addEventListener('drop', (e) => {
-                const files = e.dataTransfer?.files;
-                if (files && files.length > 0) {
-                    const dt = new DataTransfer();
-                    dt.items.add(files[0]);
-                    fileInput.files = dt.files;
-                    showSelectedFile(files[0]);
-                }
-            });
-        }
-
-        if (removeBtn && fileInput) {
-            removeBtn.addEventListener('click', () => {
-                fileInput.value = '';
-                hapusInput.value = '1';
+                if (hapusInput) hapusInput.value = '1';
+                if (btnLabel) btnLabel.textContent = 'Pilih PDF';
+                if (nameEl) nameEl.textContent = '';
+                viewLink?.classList.add('hidden');
                 preview.classList.add('hidden');
                 preview.classList.remove('flex');
+                card.classList.remove('border-emerald-200', 'bg-emerald-50/30');
+                card.classList.add('border-slate-200', 'bg-slate-50/60');
             });
-        }
+        });
 
         const form = document.getElementById('form-ajukan-pkl');
         const actionInput = document.getElementById('form-action');
@@ -1592,8 +1624,7 @@
         const konfIndustri = document.getElementById('konfirmasi-industri');
         const konfPeriode = document.getElementById('konfirmasi-periode');
         const konfDurasi = document.getElementById('konfirmasi-durasi');
-        const konfDokBadge = document.getElementById('konfirmasi-dok-badge');
-        const konfDokumen = document.getElementById('konfirmasi-dokumen');
+        const konfBerkasList = document.getElementById('konfirmasi-berkas-list');
 
         const monthsShort = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 
@@ -1619,6 +1650,19 @@
 
         function openConfirmationModal() {
             if (!form || !modal) return;
+            const missingRequired = berkasCards.find((card) => {
+                if (card.dataset.berkasRequired !== '1') return false;
+                const input = card.querySelector('[data-berkas-input]');
+                const preview = card.querySelector('[data-berkas-preview]');
+                const hasFile = (input?.files?.length ?? 0) > 0 || !preview?.classList.contains('hidden');
+                return !hasFile;
+            });
+            if (missingRequired) {
+                missingRequired.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                missingRequired.classList.add('border-rose-400', 'bg-rose-50/50');
+                alert(`${missingRequired.dataset.berkasLabel} wajib diunggah (format PDF).`);
+                return;
+            }
             if (!form.reportValidity()) return;
 
             const opt = select && select.selectedIndex >= 0 ? select.options[select.selectedIndex] : null;
@@ -1626,28 +1670,21 @@
             konfPeriode.textContent = `${formatIndoDate(mulaiInput?.value)} - ${formatIndoDate(selesaiInput?.value)}`;
             konfDurasi.textContent = calcDurationLabel(mulaiInput?.value, selesaiInput?.value);
 
-            const hasNewFile = fileInput && fileInput.files && fileInput.files[0];
-            const hasExisting = !preview.classList.contains('hidden') && fileNameEl && fileNameEl.textContent.trim() !== '';
-
-            if (hasNewFile) {
-                const file = fileInput.files[0];
-                const ext = (file.name.split('.').pop() || 'FILE').toUpperCase().slice(0, 4);
-                konfDokBadge.textContent = ext;
-                konfDokBadge.classList.remove('hidden');
-                konfDokumen.textContent = file.name;
-                konfDokumen.classList.remove('text-slate-500', 'italic');
-                konfDokumen.classList.add('text-slate-800');
-            } else if (hasExisting) {
-                konfDokBadge.textContent = fileExtBadge.textContent.trim() || 'PDF';
-                konfDokBadge.classList.remove('hidden');
-                konfDokumen.textContent = fileNameEl.textContent.trim();
-                konfDokumen.classList.remove('text-slate-500', 'italic');
-                konfDokumen.classList.add('text-slate-800');
-            } else {
-                konfDokBadge.classList.add('hidden');
-                konfDokumen.textContent = 'Tidak ada lampiran';
-                konfDokumen.classList.add('text-slate-500', 'italic');
-                konfDokumen.classList.remove('text-slate-800');
+            if (konfBerkasList) {
+                konfBerkasList.innerHTML = '';
+                berkasCards.forEach((card) => {
+                    const input = card.querySelector('[data-berkas-input]');
+                    const preview = card.querySelector('[data-berkas-preview]');
+                    const nameEl = card.querySelector('[data-berkas-filename]');
+                    const fileName = input?.files?.[0]?.name || (!preview?.classList.contains('hidden') ? nameEl?.textContent.trim() : '');
+                    const row = document.createElement('div');
+                    row.className = 'text-[11px]';
+                    const label = card.dataset.berkasLabel.split(':')[0];
+                    row.innerHTML = fileName
+                        ? `<span class="font-bold text-emerald-700">✓</span> <span class="font-semibold text-slate-800">${label}</span>`
+                        : `<span class="text-slate-400 italic">${label} (Opsional - kosong)</span>`;
+                    konfBerkasList.appendChild(row);
+                });
             }
 
             modal.classList.remove('hidden');

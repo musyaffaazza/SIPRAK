@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Siswa\AjukanPkl;
 
 use App\Http\Controllers\Siswa\SiswaController;
+use App\Models\PengajuanPkl;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class AjukanPklController extends SiswaController
 {
@@ -30,18 +32,63 @@ class AjukanPklController extends SiswaController
     public function store(Request $request)
     {
         $siswa = $this->siswa($request);
-        if ($siswa->pengajuanPkl?->status === 'disetujui') {
+        $existing = $siswa->pengajuanPkl;
+        if ($existing?->status === 'disetujui') {
             return redirect()->route('siswa.ajukan-pkl', ['status' => 1])
                 ->withErrors(['pengajuan' => 'Pengajuan PKL Anda sudah disetujui dan tidak dapat diajukan ulang.']);
         }
         $isDraft = $request->input('action') === 'draft';
-        $data = $request->validate(['industri_id' => ['required', 'integer', 'exists:industri,id'], 'industri_nama' => ['nullable', 'string', 'max:255'], 'industri_alamat' => ['nullable', 'string', 'max:500'], 'industri_latitude' => ['nullable', 'numeric'], 'industri_longitude' => ['nullable', 'numeric'], 'tanggal_mulai' => ['required', 'date'], 'tanggal_selesai' => ['required', 'date', 'after:tanggal_mulai'], 'dokumen' => ['nullable', 'file', 'mimes:pdf,doc,docx,zip', 'max:5120']]);
-        unset($data['industri_nama'], $data['industri_alamat'], $data['industri_latitude'], $data['industri_longitude'], $data['dokumen']);
-        $dokumenUrl = $request->boolean('hapus_dokumen') ? null : $siswa->pengajuanPkl?->dokumen_url;
-        if ($request->hasFile('dokumen')) {
-            $dokumenUrl = $request->file('dokumen')->store('dokumen-pkl', 'public');
+        $rules = [
+            'industri_id' => ['required', 'integer', 'exists:industri,id'],
+            'industri_nama' => ['nullable', 'string', 'max:255'],
+            'industri_alamat' => ['nullable', 'string', 'max:500'],
+            'industri_latitude' => ['nullable', 'numeric'],
+            'industri_longitude' => ['nullable', 'numeric'],
+            'tanggal_mulai' => ['required', 'date'],
+            'tanggal_selesai' => ['required', 'date', 'after:tanggal_mulai'],
+        ];
+        $messages = [];
+        foreach (PengajuanPkl::BERKAS_PERSYARATAN as $doc) {
+            $key = $doc['key'];
+            $column = $doc['column'];
+            $hasSaved = !empty($existing?->{$column}) && !$request->boolean("hapus_{$key}");
+            $needFile = !$isDraft && $doc['required'] && !$hasSaved;
+            $rules[$key] = [$needFile ? 'required' : 'nullable', 'file', 'mimes:pdf', 'max:5120'];
+            $messages["{$key}.required"] = "{$doc['label']} wajib diunggah.";
+            $messages["{$key}.mimes"] = "{$doc['label']} harus berformat PDF.";
+            $messages["{$key}.max"] = "Ukuran {$doc['label']} maksimal 5 MB.";
         }
-        DB::table('pengajuan_pkl')->updateOrInsert(['siswa_id' => $siswa->id], [...$data, 'dokumen_url' => $dokumenUrl, 'status' => $isDraft ? 'draft' : 'menunggu_walikelas', 'dibuat_pada' => now(), 'updated_at' => now(), 'created_at' => now()]);
+        $data = $request->validate($rules, $messages);
+        unset($data['industri_nama'], $data['industri_alamat'], $data['industri_latitude'], $data['industri_longitude']);
+
+        $berkasData = [];
+        foreach (PengajuanPkl::BERKAS_PERSYARATAN as $doc) {
+            $key = $doc['key'];
+            $column = $doc['column'];
+            unset($data[$key]);
+            $currentPath = $existing?->{$column};
+            if ($request->hasFile($key)) {
+                if ($currentPath) {
+                    Storage::disk('public')->delete($currentPath);
+                }
+                $berkasData[$column] = $request->file($key)->store("dokumen-pkl/{$key}", 'public');
+            } elseif ($request->boolean("hapus_{$key}")) {
+                if ($currentPath) {
+                    Storage::disk('public')->delete($currentPath);
+                }
+                $berkasData[$column] = null;
+            } else {
+                $berkasData[$column] = $currentPath;
+            }
+        }
+
+        $now = now();
+        $payload = [...$data, ...$berkasData, 'status' => $isDraft ? 'draft' : 'menunggu_walikelas', 'updated_at' => $now];
+        if ($existing) {
+            DB::table('pengajuan_pkl')->where('id', $existing->id)->update($payload);
+        } else {
+            DB::table('pengajuan_pkl')->insert([...$payload, 'siswa_id' => $siswa->id, 'dibuat_pada' => $now, 'created_at' => $now]);
+        }
         if ($isDraft) {
             return redirect()->route('siswa.ajukan-pkl')->with('success', 'Draf pengajuan PKL berhasil disimpan.');
         }

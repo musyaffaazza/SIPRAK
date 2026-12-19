@@ -172,4 +172,111 @@ class SiswaPengajuanPklTest extends TestCase
             'id' => $pengajuanId, 'status' => 'disetujui', 'tanggal_mulai' => '2027-01-01',
         ]);
     }
+
+    public function test_berkas_persyaratan_validation_and_wali_kelas_preview(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('public');
+
+        $jurusanId = DB::table('jurusan')->insertGetId([
+            'kode' => 'RPL', 'nama' => 'Rekayasa Perangkat Lunak', 'singkatan' => 'RPL', 'status' => 'aktif',
+        ]);
+        $rombelId = DB::table('rombel')->insertGetId([
+            'nama_kode' => 'XII RPL 2', 'jurusan_id' => $jurusanId, 'tahun_ajaran' => '2026/2027', 'status' => 'aktif',
+        ]);
+        $roleWaliId = DB::table('role')->insertGetId(['nama_role' => 'WaliKelas']);
+        $waliUserId = DB::table('users')->insertGetId([
+            'username' => 'wali.test', 'email' => 'wali@example.test', 'password_hash' => Hash::make('password'),
+            'tipe_akun' => 'guru', 'dibuat_pada' => now(),
+        ]);
+        $guruId = DB::table('guru')->insertGetId([
+            'user_id' => $waliUserId, 'nip' => '19800101', 'nama' => 'Wali Test', 'status_akun' => 'aktif',
+        ]);
+        DB::table('guru_role')->insert(['guru_id' => $guruId, 'role_id' => $roleWaliId]);
+        DB::table('rombel')->where('id', $rombelId)->update(['wali_kelas_guru_id' => $guruId]);
+
+        $siswaUserId = DB::table('users')->insertGetId([
+            'username' => 'siswa.berkas', 'email' => 'berkas@example.test', 'password_hash' => Hash::make('password'),
+            'tipe_akun' => 'siswa', 'dibuat_pada' => now(),
+        ]);
+        $siswaId = DB::table('siswa')->insertGetId([
+            'user_id' => $siswaUserId, 'nis' => '111222', 'nisn' => '333444', 'nama' => 'Siswa Berkas',
+            'rombel_id' => $rombelId, 'jurusan_id' => $jurusanId, 'jenis_kelamin' => 'L', 'status_akun' => 'aktif',
+        ]);
+        $industriId = DB::table('industri')->insertGetId([
+            'nama' => 'PT Berkas', 'alamat' => 'Bogor', 'kontak_nama' => 'PIC', 'kontak_no_hp' => '0812',
+            'kontak_email' => 'pic@berkas.test', 'kuota' => 5, 'status' => 'aktif',
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+
+        $this->actingAs(\App\Models\User::find($siswaUserId));
+
+        // 1. Submitting without the 3 required PDFs must fail (portfolio stays optional)
+        $this->post(route('siswa.ajukan-pkl.store'), [
+            'action' => 'ajukan',
+            'industri_id' => $industriId,
+            'tanggal_mulai' => '2027-01-01',
+            'tanggal_selesai' => '2027-06-30',
+        ])->assertSessionHasErrors(['surat_izin_ortu', 'surat_kesediaan_dudi', 'pakta_integritas'])
+          ->assertSessionDoesntHaveErrors(['portofolio']);
+
+        // 2. Draft save works without any files
+        $this->post(route('siswa.ajukan-pkl.store'), [
+            'action' => 'draft',
+            'industri_id' => $industriId,
+            'tanggal_mulai' => '2027-01-01',
+            'tanggal_selesai' => '2027-06-30',
+        ])->assertRedirect(route('siswa.ajukan-pkl'));
+
+        // 3. Submitting with the 3 required PDFs and no portfolio succeeds
+        $this->post(route('siswa.ajukan-pkl.store'), [
+            'action' => 'ajukan',
+            'industri_id' => $industriId,
+            'tanggal_mulai' => '2027-01-01',
+            'tanggal_selesai' => '2027-06-30',
+            'surat_izin_ortu' => \Illuminate\Http\UploadedFile::fake()->create('izin.pdf', 100, 'application/pdf'),
+            'surat_kesediaan_dudi' => \Illuminate\Http\UploadedFile::fake()->create('mou.pdf', 100, 'application/pdf'),
+            'pakta_integritas' => \Illuminate\Http\UploadedFile::fake()->create('pakta.pdf', 100, 'application/pdf'),
+        ])->assertRedirect(route('siswa.ajukan-pkl', ['status' => 1]));
+
+        $pengajuan = \App\Models\PengajuanPkl::where('siswa_id', $siswaId)->firstOrFail();
+        $this->assertNotNull($pengajuan->surat_izin_ortu_url);
+        $this->assertNotNull($pengajuan->surat_kesediaan_dudi_url);
+        $this->assertNotNull($pengajuan->pakta_integritas_url);
+        $this->assertNull($pengajuan->portofolio_url);
+
+        // 4. Wali kelas detail page renders real file links & optional status for portfolio
+        $this->actingAs(\App\Models\User::find($waliUserId));
+        $this->get(route('wali-kelas.persetujuan.show', $pengajuan->id))
+            ->assertOk()
+            ->assertSee('Berkas Wajib Lengkap (3/3)')
+            ->assertSee('storage/' . $pengajuan->surat_izin_ortu_url, false)
+            ->assertSee('storage/' . $pengajuan->surat_kesediaan_dudi_url, false)
+            ->assertSee('storage/' . $pengajuan->pakta_integritas_url, false)
+            ->assertSee('Tidak Dilampirkan');
+
+        // 5. After Wali Kelas approves, Kaprog persetujuan page includes the 4 real berkas & view URLs
+        $this->post(route('wali-kelas.persetujuan.approve', $pengajuan->id))
+            ->assertRedirect(route('wali-kelas.persetujuan.index', ['tab' => 'disetujui']));
+
+        $roleKaprogId = DB::table('role')->insertGetId(['nama_role' => 'Kaprog']);
+        $kaprogUserId = DB::table('users')->insertGetId([
+            'username' => 'kaprog.test', 'email' => 'kaprog@example.test', 'password_hash' => Hash::make('password'),
+            'tipe_akun' => 'guru', 'dibuat_pada' => now(),
+        ]);
+        $kaprogGuruId = DB::table('guru')->insertGetId([
+            'user_id' => $kaprogUserId, 'nip' => '19800202', 'nama' => 'Kaprog Test', 'status_akun' => 'aktif',
+        ]);
+        DB::table('guru_role')->insert(['guru_id' => $kaprogGuruId, 'role_id' => $roleKaprogId]);
+        DB::table('jurusan')->where('id', $jurusanId)->update(['kaprog_guru_id' => $kaprogGuruId]);
+
+        $this->actingAs(\App\Models\User::find($kaprogUserId));
+        $this->get(route('kaprog.persetujuan.index'))
+            ->assertOk()
+            ->assertSee('Formulir 1A: Surat Izin Orang Tua')
+            ->assertSee('Surat Kesediaan Menerima dari DUDI (MoU)')
+            ->assertSee('Pakta Integritas Siswa & Komitmen K3')
+            ->assertSee('Curriculum Vitae & Portofolio Siswa')
+            ->assertSee(basename($pengajuan->surat_izin_ortu_url))
+            ->assertSee('3 Dokumen');
+    }
 }

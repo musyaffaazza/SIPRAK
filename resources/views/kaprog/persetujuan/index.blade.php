@@ -493,11 +493,11 @@
          class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
         <div @click.outside="openModalBerkas = false"
              x-transition
-             class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+             class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                 <div>
                     <h3 class="font-bold text-sm text-slate-900">Kelengkapan Berkas PKL</h3>
-                    <div class="text-xs text-slate-500" x-text="selectedBerkasItem?.nama + ' (' + selectedBerkasItem?.kelas + ')'"></div>
+                    <div class="text-xs text-slate-500" x-text="(selectedBerkasItem?.nama ?? '') + ' (' + (selectedBerkasItem?.kelas ?? '') + ')'"></div>
                 </div>
                 <button @click="openModalBerkas = false" class="text-slate-400 hover:text-slate-600 text-lg font-bold leading-none">
                     &times;
@@ -505,38 +505,37 @@
             </div>
 
             <div class="space-y-2.5">
-                <div class="p-3 rounded-xl border border-slate-200 flex items-center justify-between bg-slate-50/60">
-                    <div class="flex items-center gap-2.5">
-                        <span class="w-7 h-7 rounded bg-rose-100 text-rose-700 flex items-center justify-center text-xs font-bold">PDF</span>
-                        <div>
-                            <div class="text-xs font-bold text-slate-800">Formulir Pengajuan PKL</div>
-                            <div class="text-[10px] text-slate-400">Ditandatangani siswa</div>
+                <template x-for="doc in (selectedBerkasItem?.berkas ?? [])" :key="doc.label">
+                    <div class="p-3 rounded-xl border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5"
+                         :class="doc.url ? 'border-slate-200 bg-slate-50/60' : 'border-slate-200 bg-slate-50/30'">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="w-8 h-8 rounded-lg flex items-center justify-center text-[10px] font-bold shrink-0"
+                                  :class="doc.url ? 'bg-rose-100 text-rose-700' : 'bg-slate-200 text-slate-500'">PDF</span>
+                            <div class="min-w-0">
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <span class="text-xs font-bold text-slate-800" x-text="doc.label"></span>
+                                    <span class="rounded-full px-1.5 py-0.5 text-[9px] font-bold"
+                                          :class="doc.required ? 'bg-rose-50 text-rose-700' : 'bg-slate-200 text-slate-600'"
+                                          x-text="doc.required ? 'Wajib' : 'Opsional'"></span>
+                                </div>
+                                <div class="text-[10px] text-slate-500 truncate" x-text="doc.filename ? doc.deskripsi + ' • ' + doc.filename : doc.deskripsi"></div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <template x-if="doc.url">
+                                <a :href="doc.url"
+                                   target="_blank"
+                                   rel="noopener noreferrer"
+                                   class="rounded-lg border border-slate-200 bg-white hover:bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-800 shadow-2xs transition">
+                                    Lihat
+                                </a>
+                            </template>
+                            <span class="text-[11px] font-bold"
+                                  :class="doc.url ? 'text-emerald-600' : (doc.required ? 'text-amber-600' : 'text-slate-400')"
+                                  x-text="doc.url ? 'Lengkap ✓' : (doc.required ? 'Belum Ada' : 'Tidak Dilampirkan')"></span>
                         </div>
                     </div>
-                    <span class="text-emerald-600 text-xs font-bold">Lengkap ✓</span>
-                </div>
-
-                <div class="p-3 rounded-xl border border-slate-200 flex items-center justify-between bg-slate-50/60">
-                    <div class="flex items-center gap-2.5">
-                        <span class="w-7 h-7 rounded bg-sky-100 text-sky-700 flex items-center justify-center text-xs font-bold">PDF</span>
-                        <div>
-                            <div class="text-xs font-bold text-slate-800">Surat Izin Orang Tua / Wali</div>
-                            <div class="text-[10px] text-slate-400">Bermaterai 10.000</div>
-                        </div>
-                    </div>
-                    <span class="text-emerald-600 text-xs font-bold">Lengkap ✓</span>
-                </div>
-
-                <div class="p-3 rounded-xl border border-slate-200 flex items-center justify-between bg-slate-50/60">
-                    <div class="flex items-center gap-2.5">
-                        <span class="w-7 h-7 rounded bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-bold">CV</span>
-                        <div>
-                            <div class="text-xs font-bold text-slate-800">Portofolio &amp; CV Siswa</div>
-                            <div class="text-[10px] text-slate-400">Katalog karya & sertifikat</div>
-                        </div>
-                    </div>
-                    <span class="text-emerald-600 text-xs font-bold">Lengkap ✓</span>
-                </div>
+                </template>
             </div>
 
             <div class="pt-2">

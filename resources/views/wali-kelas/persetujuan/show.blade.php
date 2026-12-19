@@ -35,11 +35,47 @@
         </div>
     </section>
 
+    @php
+        $berkasList = \App\Models\PengajuanPkl::BERKAS_PERSYARATAN;
+        $totalBerkas = count($berkasList);
+        $uploadedTotal = collect($berkasList)->filter(fn ($b) => !empty($pengajuan->{$b['column']}))->count();
+        $requiredTotal = collect($berkasList)->where('required', true)->count();
+        $uploadedRequired = collect($berkasList)->where('required', true)->filter(fn ($b) => !empty($pengajuan->{$b['column']}))->count();
+        $semuaWajibLengkap = $uploadedRequired === $requiredTotal;
+    @endphp
     <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
-        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3.5"><div class="flex items-center gap-2.5"><span class="text-lg text-sky-700">▱</span><h2 class="text-base font-extrabold text-slate-900">3. Kelengkapan Berkas Persyaratan</h2></div><span class="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">✓ Semua Berkas Lengkap (4/4)</span></div>
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3.5">
+            <div class="flex items-center gap-2.5"><span class="text-lg text-sky-700">▱</span><h2 class="text-base font-extrabold text-slate-900">3. Kelengkapan Berkas Persyaratan</h2></div>
+            @if($semuaWajibLengkap)
+                <span class="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">✓ {{ $uploadedTotal === $totalBerkas ? "Semua Berkas Lengkap ({$uploadedTotal}/{$totalBerkas})" : "Berkas Wajib Lengkap ({$uploadedRequired}/{$requiredTotal})" }}</span>
+            @else
+                <span class="rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-700">! Berkas Wajib Belum Lengkap ({{ $uploadedRequired }}/{{ $requiredTotal }})</span>
+            @endif
+        </div>
         <div class="space-y-3 pt-4">
-            @foreach([['Formulir 1A: Surat Izin Orang Tua','Format PDF • Ditandatangani oleh orang tua / wali','Valid & Ditandatangani'],['Surat Kesediaan Menerima dari DUDI (MoU)','Format PDF • Stempel resmi perusahaan','Disetujui & Berstempel'],['Pakta Integritas Siswa & Komitmen K3','Format PDF • Dilengkapi meterai elektronik & tanda tangan siswa','Terverifikasi Meterai'],['Curriculum Vitae & Portofolio Siswa','Format PDF • Lampiran profil keahlian & ringkasan proyek','Portofolio Lengkap']] as $file)
-                <div class="flex flex-col gap-3 rounded-xl border border-[#d4deef] bg-[#edf3ff] p-4 lg:flex-row lg:items-center"><span class="text-xl text-red-600">▣</span><div class="flex-1"><div class="text-sm font-bold text-slate-900">{{ $file[0] }}</div><div class="mt-0.5 text-xs text-slate-600">{{ $file[1] }}</div></div><button type="button" class="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-800 shadow-2xs hover:bg-slate-50">◉ Lihat Berkas</button><span class="rounded-full border border-emerald-300 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">✓ {{ $file[2] }}</span></div>
+            @foreach($berkasList as $file)
+                @php $path = $pengajuan->{$file['column']}; @endphp
+                <div class="flex flex-col gap-3 rounded-xl border {{ $path ? 'border-[#d4deef] bg-[#edf3ff]' : 'border-slate-200 bg-slate-50' }} p-4 lg:flex-row lg:items-center">
+                    <span class="text-xl {{ $path ? 'text-red-600' : 'text-slate-400' }}">▣</span>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-sm font-bold text-slate-900">{{ $file['label'] }}</span>
+                            @if($file['required'])
+                                <span class="rounded-full bg-rose-50 px-2 py-0.5 text-[10px] font-bold text-rose-700">Wajib</span>
+                            @else
+                                <span class="rounded-full bg-slate-200 px-2 py-0.5 text-[10px] font-bold text-slate-600">Opsional</span>
+                            @endif
+                        </div>
+                        <div class="mt-0.5 text-xs text-slate-600">{{ $file['deskripsi'] }}@if($path) • <span class="font-medium text-slate-800">{{ basename($path) }}</span>@endif</div>
+                    </div>
+                    @if($path)
+                        <a href="{{ asset('storage/' . $path) }}" target="_blank" rel="noopener noreferrer" class="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-center text-xs font-bold text-slate-800 shadow-2xs hover:bg-slate-50">◉ Lihat Berkas</a>
+                        <span class="rounded-full border border-emerald-300 bg-emerald-50 px-3 py-1 text-center text-xs font-bold text-emerald-700">✓ {{ $file['ok_label'] }}</span>
+                    @else
+                        <span class="rounded-xl border border-slate-200 bg-slate-100 px-3.5 py-2 text-center text-xs font-semibold text-slate-400">Belum Diunggah</span>
+                        <span class="rounded-full border {{ $file['required'] ? 'border-amber-300 bg-amber-50 text-amber-700' : 'border-slate-200 bg-white text-slate-500' }} px-3 py-1 text-center text-xs font-bold">{{ $file['required'] ? 'Belum Ada' : 'Tidak Dilampirkan' }}</span>
+                    @endif
+                </div>
             @endforeach
         </div>
     </section>

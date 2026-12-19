@@ -104,6 +104,19 @@ class PersetujuanPklController extends Controller
                 $posisi = 'Database & DevOps Intern';
             }
 
+            $berkas = collect(PengajuanPkl::BERKAS_PERSYARATAN)->map(function ($doc) use ($p) {
+                $path = $p->{$doc['column']};
+
+                return [
+                    'label' => $doc['label'],
+                    'deskripsi' => $doc['deskripsi'],
+                    'required' => $doc['required'],
+                    'url' => $path ? asset('storage/' . $path) : null,
+                    'filename' => $path ? basename($path) : null,
+                    'ok_label' => $doc['ok_label'],
+                ];
+            })->values()->all();
+
             return [
                 'id' => $p->id,
                 'siswa_id' => $siswa?->id,
@@ -122,7 +135,8 @@ class PersetujuanPklController extends Controller
                 'kesesuaian_status' => $kesesuaianStatus,
                 'wali_nama' => $wali?->nama ?? 'Dra. Hj. Nurhayati',
                 'wali_catatan' => $isNotRelevant ? 'Catatan: kendala domisili' : 'Absensi Baik & Siap PKL',
-                'lampiran_count' => 3,
+                'lampiran_count' => collect($berkas)->whereNotNull('url')->count(),
+                'berkas' => $berkas,
                 'has_perhatian' => $isNotRelevant,
                 'status' => $p->status,
                 'revisi_note' => $isNotRelevant ? 'Perusahaan yang dituju tidak memenuhi capaian pembelajaran kurikulum RPL Fase F (Rekayasa Perangkat Lunak). Kompetensi digital printing & kasir adalah ranah DKV / Retail.' : 'Harap periksa kembali persyaratan dokumen.',
