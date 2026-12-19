@@ -113,6 +113,7 @@ class JurnalController extends SiswaController
             'tanggal' => ['required', 'date'],
             'kegiatan' => ['required', 'string', 'max:255'],
             'deskripsi' => ['required', 'string', $isDraft ? 'min:10' : 'min:50', 'max:1000'],
+            'kendala' => ['nullable', 'string', 'max:1000'],
             'bukti' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:5120'],
         ]);
 
@@ -150,6 +151,7 @@ class JurnalController extends SiswaController
         $values = [
             'kegiatan' => $data['kegiatan'],
             'deskripsi' => $data['deskripsi'],
+            'kendala' => filled($data['kendala'] ?? null) ? trim($data['kendala']) : null,
             'bukti_url' => $bukti,
             'status' => $isDraft ? 'draft' : 'diajukan',
             'dibuat_pada' => now('UTC'),

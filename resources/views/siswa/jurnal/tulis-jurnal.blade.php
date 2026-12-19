@@ -206,6 +206,33 @@
             </div>
         </div>
 
+        {{-- Kendala yang Dihadapi Input --}}
+        <div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <label for="kendala-input" class="text-sm font-extrabold text-slate-900">
+                    Kendala yang Dihadapi <span class="font-normal text-slate-500">(opsional)</span>
+                </label>
+            </div>
+
+            <p class="mt-1 text-xs text-slate-500">
+                Tuliskan hambatan, kendala teknis, atau kesulitan yang kamu temui saat bekerja hari ini (jika ada) beserta langkah penanganannya.
+            </p>
+
+            <textarea id="kendala-input"
+                      name="kendala"
+                      maxlength="1000"
+                      rows="4"
+                      placeholder="Contoh: Terdapat 1 konektor RJ-45 yang crimping-nya longgar pada port 18 switch B, sudah diterminasi ulang dan diuji normal dengan LAN tester..."
+                      class="mt-3 w-full rounded-xl border border-slate-300 bg-white p-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1d516b] focus:outline-none focus:ring-2 focus:ring-[#1d516b]/20 transition leading-relaxed">{{ old('kendala', $existingJurnal?->kendala ?? '') }}</textarea>
+
+            <div class="mt-2 flex items-center justify-between gap-2 text-[11px] text-slate-500">
+                <span>Kosongkan jika tidak ada kendala pada hari ini.</span>
+                <span class="font-semibold text-slate-700 tabular-nums">
+                    <span id="kendala-char-count">0</span> / 1000 karakter
+                </span>
+            </div>
+        </div>
+
         {{-- Photo Documentation Upload --}}
         <div>
             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -328,6 +355,15 @@
         }
         updateCount();
         textarea?.addEventListener('input', updateCount);
+
+        const kendalaTextarea = document.getElementById('kendala-input');
+        const kendalaCharCount = document.getElementById('kendala-char-count');
+        function updateKendalaCount() {
+            if (!kendalaTextarea || !kendalaCharCount) return;
+            kendalaCharCount.textContent = kendalaTextarea.value.length;
+        }
+        updateKendalaCount();
+        kendalaTextarea?.addEventListener('input', updateKendalaCount);
 
         const dropzone = document.getElementById('jurnal-dropzone');
         const fileInput = document.getElementById('bukti-input');

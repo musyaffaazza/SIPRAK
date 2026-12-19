@@ -614,46 +614,157 @@ class MuridController extends Controller
         // All students in this rombel for switcher
         $rombelStudents = Siswa::where('rombel_id', $rombel->id)->orderBy('nama')->get();
 
-        // Selected student
-        if ($siswa_id) {
-            $selectedSiswa = Siswa::with(['pengajuanPkl.industri', 'penugasanPembimbing.pembimbing'])
-                ->where('id', $siswa_id)
-                ->orWhere('nisn', $siswa_id)
-                ->first();
-        } else {
-            // Default to Raka Pratama matching the screenshot
-            $selectedSiswa = Siswa::with(['pengajuanPkl.industri', 'penugasanPembimbing.pembimbing'])
+        // First visit shows student journal directory; passing siswa_id opens detail view.
+        if (!$siswa_id) {
+            $search = trim((string) $request->get('search', ''));
+            $statusFilter = (string) $request->get('status', 'semua');
+            $targetDays = 50;
+
+            $allStudents = Siswa::with(['pengajuanPkl.industri', 'penugasanPembimbing.pembimbing'])
                 ->where('rombel_id', $rombel->id)
-                ->where('nama', 'LIKE', '%Raka%')
-                ->first() ?? $rombelStudents->first();
+                ->orderBy('nama')
+                ->get();
+
+            $journalStats = DB::table('jurnal')
+                ->whereIn('siswa_id', $allStudents->pluck('id'))
+                ->selectRaw("
+                    siswa_id,
+                    COUNT(*) as total,
+                    SUM(CASE WHEN status IN ('diajukan', 'menunggu') THEN 1 ELSE 0 END) as pending,
+                    SUM(CASE WHEN status = 'disetujui' THEN 1 ELSE 0 END) as disetujui,
+                    MAX(tanggal) as last_date
+                ")
+                ->groupBy('siswa_id')
+                ->get()
+                ->keyBy('siswa_id');
+
+            $allRows = $allStudents->map(function ($student) use ($journalStats, $targetDays) {
+                $profile = $this->primaryProfiles[$student->nisn] ?? [];
+                $stat = $journalStats->get($student->id);
+                $total = (int) ($stat->total ?? 0);
+                $pending = (int) ($stat->pending ?? 0);
+                $lastDate = $stat->last_date ?? null;
+                $progressPct = min(100, (int) round(($total / $targetDays) * 100));
+
+                $initials = collect(explode(' ', preg_replace('/[^a-zA-Z\s]/', '', $student->nama)))
+                    ->filter()
+                    ->map(fn ($word) => strtoupper($word[0]))
+                    ->take(2)
+                    ->join('');
+
+                return [
+                    'id' => $student->id,
+                    'nama' => $student->nama,
+                    'nisn' => $student->nisn,
+                    'initials' => $initials ?: 'S',
+                    'industri' => $student->pengajuanPkl?->industri?->nama ?? 'Belum Ditentukan',
+                    'bidang' => $profile['posisi'] ?? $student->pengajuanPkl?->industri?->bidang_usaha ?? 'Teknologi Informasi',
+                    'total' => $total,
+                    'target' => $targetDays,
+                    'progress_pct' => $progressPct,
+                    'pending' => $pending,
+                    'last_date' => $lastDate ? \Carbon\Carbon::parse($lastDate)->translatedFormat('d M Y') : '-',
+                    'review_state' => $total === 0 ? 'kosong' : ($pending > 0 ? 'menunggu' : 'terverifikasi'),
+                ];
+            })->values();
+
+            $totalSiswa = $allRows->count();
+            $totalMenungguTinjauan = $allRows->sum('pending');
+            $rataRataPengisian = $totalSiswa > 0 ? (int) round($allRows->avg('progress_pct')) : 0;
+            $countSemua = $totalSiswa;
+            $countMenunggu = $allRows->where('review_state', 'menunggu')->count();
+            $countTerverifikasi = $allRows->where('review_state', 'terverifikasi')->count();
+
+            $filteredRows = $allRows->filter(function ($row) use ($search, $statusFilter) {
+                if ($search !== '') {
+                    $q = strtolower($search);
+                    if (!str_contains(strtolower($row['nama']), $q) && !str_contains(strtolower((string) $row['nisn']), $q)) {
+                        return false;
+                    }
+                }
+
+                if ($statusFilter === 'menunggu' && $row['review_state'] !== 'menunggu') {
+                    return false;
+                }
+                if ($statusFilter === 'terverifikasi' && $row['review_state'] !== 'terverifikasi') {
+                    return false;
+                }
+
+                return true;
+            })->values();
+
+            $paginatedRows = $this->paginateCollection($filteredRows, $this->resolvePerPage($request), $request);
+
+            return view('wali-kelas.jurnal.overview', compact(
+                'rombel',
+                'jurusanSingkatan',
+                'rombelAktifNama',
+                'totalSiswaNav',
+                'menungguNav',
+                'totalSiswa',
+                'totalMenungguTinjauan',
+                'rataRataPengisian',
+                'countSemua',
+                'countMenunggu',
+                'countTerverifikasi',
+                'statusFilter',
+                'paginatedRows'
+            ));
         }
+
+        // Selected student
+        $selectedSiswa = Siswa::with(['pengajuanPkl.industri', 'penugasanPembimbing.pembimbing'])
+            ->where('id', $siswa_id)
+            ->orWhere('nisn', $siswa_id)
+            ->first();
 
         if (!$selectedSiswa) {
             return redirect()->route('wali-kelas.murid.index')->with('error', 'Data siswa tidak ditemukan.');
         }
 
         // Student details
-        $industriNama = $selectedSiswa->pengajuanPkl?->industri?->nama ?: 'PT Telkom Akses Area Bogor';
-        $pembimbingNama = $selectedSiswa->penugasanPembimbing?->pembimbing?->nama ?: 'Drs. Bambang Wijaya, M.Pd.';
+        $industriNama = $selectedSiswa->pengajuanPkl?->industri?->nama ?: 'Belum Ditentukan';
+        $pembimbingNama = $selectedSiswa->penugasanPembimbing?->pembimbing?->nama ?: 'Belum Ditugaskan';
 
-        // Load all journal entries for this student
+        // Load all journal entries for this student (real DB records only)
         $jurnalRecords = DB::table('jurnal')
             ->where('siswa_id', $selectedSiswa->id)
             ->orderByDesc('tanggal')
+            ->orderByDesc('id')
             ->get();
 
-        // Selected Date
-        $selectedDate = $request->get('tanggal', '2026-09-07');
-        $activeJurnal = $jurnalRecords->where('tanggal', $selectedDate)->first() ?? $jurnalRecords->first();
+        $totalLogbook = $jurnalRecords->count();
+        $targetLogbook = 50;
 
-        // List of dates matching screenshot
-        $datesList = [
-            ['tanggal' => '2026-09-07', 'label' => '07 Sep 2026', 'sub' => 'Hari ke-48', 'is_today' => true],
-            ['tanggal' => '2026-09-04', 'label' => '04 Sep 2026', 'sub' => 'Hari ke-47', 'is_today' => false],
-            ['tanggal' => '2026-09-03', 'label' => '03 Sep 2026', 'sub' => 'Hari ke-46', 'is_today' => false],
-            ['tanggal' => '2026-09-02', 'label' => '02 Sep 2026', 'sub' => 'Hari ke-45', 'is_today' => false],
-            ['tanggal' => '2026-09-01', 'label' => '01 Sep 2026', 'sub' => 'Hari ke-44', 'is_today' => false],
-        ];
+        // Real attendance percentage
+        $attendanceTotal = DB::table('absensi')->where('siswa_id', $selectedSiswa->id)->count();
+        $attendanceHadir = DB::table('absensi')->where('siswa_id', $selectedSiswa->id)->where('status', 'hadir')->count();
+        $presensiPersen = $attendanceTotal > 0 ? (int) round(($attendanceHadir / $attendanceTotal) * 100) : 0;
+
+        // Selected Date & active journal from real records only
+        $requestedDate = $request->get('tanggal');
+        $activeJurnal = $requestedDate
+            ? $jurnalRecords->where('tanggal', $requestedDate)->first()
+            : $jurnalRecords->first();
+        if (!$activeJurnal && $jurnalRecords->isNotEmpty()) {
+            $activeJurnal = $jurnalRecords->first();
+        }
+        $selectedDate = $activeJurnal?->tanggal;
+
+        // Build real date selector list (empty when student has no journals yet)
+        $datesList = [];
+        $uniqueDates = $jurnalRecords->pluck('tanggal')->filter()->unique()->values();
+        $uniqueCount = $uniqueDates->count();
+        foreach ($uniqueDates as $index => $tgl) {
+            $dayNumber = $uniqueCount - $index;
+            $carbon = \Carbon\Carbon::parse($tgl);
+            $datesList[] = [
+                'tanggal' => $tgl,
+                'label' => $carbon->translatedFormat('d M Y'),
+                'sub' => 'Hari ke-' . $dayNumber,
+                'is_today' => $carbon->isToday() || $index === 0,
+            ];
+        }
 
         return view('wali-kelas.jurnal.index', compact(
             'rombel',
@@ -668,7 +779,10 @@ class MuridController extends Controller
             'jurnalRecords',
             'selectedDate',
             'activeJurnal',
-            'datesList'
+            'datesList',
+            'totalLogbook',
+            'targetLogbook',
+            'presensiPersen'
         ));
     }
 

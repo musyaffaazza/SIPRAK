@@ -4,8 +4,9 @@
 
 @section('content')
 <div class="space-y-6" x-data="{
-    activeTab: '{{ $selectedDate }}',
-    catatanInput: '{{ addslashes($activeJurnal->catatan_wali_kelas ?? '') }}',
+    activeTab: '{{ $selectedDate ?? '' }}',
+    openMurid: false,
+    catatanInput: '{{ addslashes($activeJurnal->catatan_pembimbing ?? '') }}',
     addQuickNote(text) {
         if (!this.catatanInput.trim()) {
             this.catatanInput = text;
@@ -38,14 +39,14 @@
                 <span>Wali Kelas</span>
             </a>
             <span class="text-slate-300">›</span>
-            <span class="text-slate-500">Jurnal Murid</span>
+            <a href="{{ route('wali-kelas.jurnal.index') }}" class="text-slate-500 hover:text-slate-800 transition">Jurnal Murid</a>
             <span class="text-slate-300">›</span>
             <span class="text-slate-900 font-extrabold">{{ $selectedSiswa->nama ?? 'Raka Pratama' }}</span>
         </nav>
 
         <div class="flex items-center gap-3">
             <!-- Student Selector Dropdown -->
-            <div class="relative" x-data="{ openMurid: false, searchMurid: '' }">
+            <div class="relative" x-data="{ searchMurid: '' }">
                 <button @click="openMurid = !openMurid"
                         class="inline-flex items-center gap-2 px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-50 shadow-2xs transition">
                     <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -88,13 +89,13 @@
                 </div>
             </div>
 
-            <!-- Back to Student List Button -->
-            <a href="{{ route('wali-kelas.murid.index') }}"
+            <!-- Back to Journal List Button -->
+            <a href="{{ route('wali-kelas.jurnal.index') }}"
                class="inline-flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-700 hover:text-slate-900 hover:bg-slate-50 shadow-2xs transition">
                 <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
                 </svg>
-                <span>Kembali ke Daftar Murid</span>
+                <span>Kembali ke Daftar Jurnal</span>
             </a>
         </div>
     </div>
@@ -131,27 +132,28 @@
                 <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 leading-relaxed">
                     <span>NISN: <span class="font-mono font-medium text-slate-700">{{ $selectedSiswa->nisn }}</span></span>
                     <span class="text-slate-300">•</span>
-                    <span>Industri: <strong class="text-slate-800 font-semibold">{{ $industriNama }}</strong> (Network & App Support)</span>
+                    <span>Industri: <strong class="text-slate-800 font-semibold">{{ $industriNama }}</strong>@if($selectedSiswa->pengajuanPkl?->industri?->bidang_usaha) ({{ $selectedSiswa->pengajuanPkl->industri->bidang_usaha }})@endif</span>
                     <span class="text-slate-300">•</span>
                     <span>Guru Pembimbing: <strong class="text-slate-800 font-semibold">{{ $pembimbingNama }}</strong></span>
                 </div>
             </div>
         </div>
 
-        <!-- Right Quick Stats Pills -->
+        <!-- Right Quick Stats Pills (Real Data) -->
         <div class="flex items-center gap-3 shrink-0 pt-3 lg:pt-0 border-t lg:border-t-0 border-slate-100">
             <div class="px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200/80 text-left">
                 <div class="text-[9px] font-extrabold uppercase tracking-wider text-slate-400">TOTAL LOGBOOK</div>
-                <div class="text-sm font-extrabold text-slate-900 mt-0.5">48 / 50 Hari</div>
+                <div class="text-sm font-extrabold {{ $totalLogbook > 0 ? 'text-slate-900' : 'text-slate-500' }} mt-0.5">{{ $totalLogbook }} / {{ $targetLogbook }} Hari</div>
             </div>
             <div class="px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200/80 text-left">
                 <div class="text-[9px] font-extrabold uppercase tracking-wider text-slate-400">PRESENSI</div>
-                <div class="text-sm font-extrabold text-emerald-600 mt-0.5">96%</div>
+                <div class="text-sm font-extrabold {{ $presensiPersen > 0 ? 'text-emerald-600' : 'text-slate-500' }} mt-0.5">{{ $presensiPersen }}%</div>
             </div>
         </div>
     </div>
 
     <!-- Date Selection & Jump Bar -->
+    @if(count($datesList) > 0)
     <div class="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <!-- Jump to Date Dropdown -->
         <div class="flex items-center gap-3">
@@ -177,19 +179,17 @@
             </div>
         </div>
 
-        <!-- Horizontal Date Pills Matching Screenshot -->
+        <!-- Horizontal Date Pills (Real DB Dates) -->
         <div class="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0 scrollbar-none">
             @foreach($datesList as $d)
-                @php
-                    $isActive = ($selectedDate === $d['tanggal']);
-                @endphp
+                @php $isActive = ($selectedDate === $d['tanggal']); @endphp
                 <a href="{{ route('wali-kelas.jurnal.index', ['siswa_id' => $selectedSiswa->id, 'tanggal' => $d['tanggal']]) }}"
                    class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition shrink-0 {{ $isActive ? 'bg-[#0f2942] text-white shadow-xs font-bold' : 'bg-slate-50 border border-slate-200/80 text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}">
                     @if($isActive)
                         <svg class="w-3.5 h-3.5 text-sky-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                         </svg>
-                        <span>{{ $d['label'] }} {{ $d['is_today'] ? '(Hari Ini)' : '' }}</span>
+                        <span>{{ $d['label'] }}{{ $d['is_today'] ? ' (Terbaru)' : '' }}</span>
                         <span class="px-1.5 py-0.5 rounded-md bg-white/20 text-[10px] text-white font-mono">{{ $d['sub'] }}</span>
                     @else
                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
@@ -200,8 +200,51 @@
             @endforeach
         </div>
     </div>
+    @else
+    <div class="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-2xs flex items-center gap-3">
+        <span class="text-xs font-bold text-slate-600 whitespace-nowrap">Lompat ke tanggal:</span>
+        <span class="inline-flex items-center px-3.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs font-medium text-slate-400">
+            Belum ada tanggal jurnal tercatat
+        </span>
+    </div>
+    @endif
 
-    <!-- Main Journal Report Card (LAPORAN JURNAL HARIAN) -->
+    @if(!$activeJurnal)
+    <!-- Empty State Card -->
+    <div class="bg-white border border-slate-200/80 rounded-2xl shadow-2xs px-6 py-16 sm:py-20 text-center">
+        <div class="mx-auto w-16 h-16 rounded-full bg-slate-100 border border-slate-200/60 flex items-center justify-center text-slate-400">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 4h8a2 2 0 012 2v12a2 2 0 01-2 2H8a2 2 0 01-2-2V6a2 2 0 012-2zm-2 4h2m-2 4h2m-2 4h2"/>
+            </svg>
+        </div>
+
+        <h2 class="mt-5 text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">
+            Belum Ada Jurnal Kegiatan
+        </h2>
+        <p class="mt-2 max-w-md mx-auto text-xs sm:text-sm text-slate-500 leading-relaxed">
+            {{ $selectedSiswa->nama }} belum membuat atau mengirimkan logbook harian PKL. Jurnal akan tampil secara otomatis di halaman ini setelah siswa mulai mengisi laporan.
+        </p>
+
+        <div class="mt-4">
+            <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-slate-50 border border-slate-200/80 text-[11px] font-semibold text-slate-600">
+                Total 0 Logbook • Menunggu Laporan Pertama
+            </span>
+        </div>
+
+        <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+            <a href="{{ route('wali-kelas.jurnal.index') }}"
+               class="inline-flex items-center justify-center rounded-xl bg-[#0f2942] hover:bg-[#143657] px-5 py-2.5 text-xs font-bold text-white shadow-xs transition">
+                Kembali ke Daftar Jurnal
+            </a>
+            <button type="button"
+                    @click="openMurid = true; window.scrollTo({ top: 0, behavior: 'smooth' })"
+                    class="inline-flex items-center justify-center rounded-xl bg-white border border-slate-200 hover:bg-slate-50 px-5 py-2.5 text-xs font-bold text-slate-700 shadow-2xs transition cursor-pointer">
+                Lihat Siswa Lain
+            </button>
+        </div>
+    </div>
+    @else
+    <!-- Main Journal Report Card (Real DB Data) -->
     <div class="bg-white border border-slate-200/80 rounded-2xl shadow-2xs overflow-hidden">
         <!-- Card Header Banner -->
         <div class="p-5 sm:p-6 border-b border-slate-100 bg-linear-to-r from-slate-50/50 to-white flex flex-col md:flex-row md:items-center md:justify-between gap-4">
@@ -210,30 +253,33 @@
                     <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
                     </svg>
-                    <span>{{ \Carbon\Carbon::parse($selectedDate)->translatedFormat('l, d F Y') }} • {{ $activeJurnal?->dibuat_pada ? \Carbon\Carbon::parse($activeJurnal->dibuat_pada, 'UTC')->setTimezone('Asia/Jakarta')->format('H:i') : '-' }} WIB</span>
+                    <span>{{ \Carbon\Carbon::parse($selectedDate)->translatedFormat('l, d F Y') }} • {{ $activeJurnal->dibuat_pada ? \Carbon\Carbon::parse($activeJurnal->dibuat_pada, 'UTC')->setTimezone('Asia/Jakarta')->format('H:i') : '-' }} WIB</span>
                 </span>
             </div>
 
-            <!-- Badges: Wali Kelas Status & Mentor Status -->
+            <!-- Status Badge -->
             <div class="flex flex-wrap items-center gap-2">
-                @if(($activeJurnal->status ?? 'menunggu') === 'disetujui')
+                @if($activeJurnal->status === 'disetujui')
                     <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                        ✓ Terverifikasi Wali Kelas
+                        ✓ Disetujui / Terverifikasi
+                    </span>
+                @elseif($activeJurnal->status === 'ditolak')
+                    <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                        <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+                        Perlu Revisi
+                    </span>
+                @elseif($activeJurnal->status === 'draft')
+                    <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200">
+                        <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                        Draft Siswa
                     </span>
                 @else
                     <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200">
-                        <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
-                        Menunggu Tinjauan Wali Kelas
+                        <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                        Menunggu Tinjauan
                     </span>
                 @endif
-
-                <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                    <svg class="w-3.5 h-3.5 text-emerald-600" fill="currentColor" viewBox="0 0 20 20">
-                        <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
-                    </svg>
-                    Disetujui Mentor DU/DI
-                </span>
             </div>
         </div>
 
@@ -243,195 +289,90 @@
             <div>
                 <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">JUDUL KEGIATAN LOGBOOK</span>
                 <h2 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight mt-1 leading-snug">
-                    {{ $activeJurnal->kegiatan ?? 'Pemeliharaan Server Rack, Patching Kabel Patch Cord Cat6, dan Pengujian Konektivitas Switch Core' }}
+                    {{ $activeJurnal->kegiatan }}
                 </h2>
             </div>
 
-            <!-- 3-Column Info Meta Cards -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- Info Meta Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
-                    <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Mitra Industri / Unit</div>
+                    <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Mitra Industri</div>
                     <div class="text-xs font-extrabold text-slate-900 mt-1">{{ $industriNama }}</div>
-                    <div class="text-[11px] text-slate-500 mt-0.5">Departemen Network Operation</div>
+                    @if($selectedSiswa->pengajuanPkl?->industri?->bidang_usaha)
+                        <div class="text-[11px] text-slate-500 mt-0.5">{{ $selectedSiswa->pengajuanPkl->industri->bidang_usaha }}</div>
+                    @endif
                 </div>
 
                 <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
-                    <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Instruktur Lapangan (DU/DI)</div>
-                    <div class="text-xs font-extrabold text-slate-900 mt-1">Bpk. Hendra Kurniawan, S.T.</div>
-                    <div class="text-[11px] text-slate-500 mt-0.5">Senior Network Engineer</div>
-                </div>
-
-                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
-                    <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Capaian Kompetensi Kejuruan</div>
-                    <div class="text-xs font-extrabold text-slate-900 mt-1">Infrastruktur Jaringan & Server (RPL)</div>
-                    <div class="text-[11px] text-slate-500 mt-0.5">SKKNI Level II - No. 04.2/JNG/2026</div>
+                    <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Guru Pembimbing</div>
+                    <div class="text-xs font-extrabold text-slate-900 mt-1">{{ $pembimbingNama }}</div>
                 </div>
             </div>
 
-            <!-- Activity Description & Details -->
-            <div class="space-y-4">
+            <!-- Activity Description -->
+            <div class="space-y-3">
                 <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">
-                    Rincian Aktivitas & Pekerjaan yang Dilakukan:
+                    Rincian Aktivitas &amp; Pekerjaan yang Dilakukan:
                 </h3>
-                <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
-                    {{ $activeJurnal->deskripsi ?? 'Melakukan inventarisasi dan perapihan patch cord Cat6 pada rack server lantai 2 Kantor Area Bogor. Melakukan pengecekan fisik konektor RJ-45 yang mengalami kelonggaran atau penurunan transfer rate data, serta mengganti 3 kabel patch cord yang rusak dengan kabel baru bersertifikasi AMP/CommScope.' }}
+                <p class="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line">
+                    {{ $activeJurnal->deskripsi ?: 'Tidak ada rincian deskripsi tambahan.' }}
                 </p>
 
-                <!-- Bulleted Task Steps -->
-                <div class="space-y-2.5 pt-2">
-                    <div class="flex items-start gap-3 text-xs sm:text-sm text-slate-700">
-                        <span class="w-1.5 h-1.5 rounded-full bg-slate-400 mt-2 shrink-0"></span>
-                        <div>
-                            <strong class="font-bold text-slate-900">Identifikasi & Labeling Port:</strong>
-                            <span>Melakukan pencatatan ulang label port patch panel ke switch core Cisco Catalyst 2960.</span>
-                        </div>
-                    </div>
-                    <div class="flex items-start gap-3 text-xs sm:text-sm text-slate-700">
-                        <span class="w-1.5 h-1.5 rounded-full bg-slate-400 mt-2 shrink-0"></span>
-                        <div>
-                            <strong class="font-bold text-slate-900">Re-patching Kabel Patch Cord:</strong>
-                            <span>Menyusun ulang jalur kabel menggunakan velcro strap (cable organizer management) agar sirkulasi udara server optimal.</span>
-                        </div>
-                    </div>
-                    <div class="flex items-start gap-3 text-xs sm:text-sm text-slate-700">
-                        <span class="w-1.5 h-1.5 rounded-full bg-slate-400 mt-2 shrink-0"></span>
-                        <div>
-                            <strong class="font-bold text-slate-900">Testing & Verifikasi Koneksi:</strong>
-                            <span>Menguji konektivitas antar VLAN dengan throughput test dan memastikan packet loss 0%.</span>
-                        </div>
-                    </div>
-                    <div class="flex items-start gap-3 text-xs sm:text-sm text-slate-700">
-                        <span class="w-1.5 h-1.5 rounded-full bg-slate-400 mt-2 shrink-0"></span>
-                        <div>
-                            <strong class="font-bold text-slate-900">Pencatatan Logbook Fisik Ruang Server:</strong>
-                            <span>Menandatangani form checklist perawatan berkala bersama instruktur lapangan.</span>
-                        </div>
-                    </div>
+                @if(!empty($activeJurnal->hasil))
+                <div class="p-4 rounded-xl bg-emerald-50/60 border border-emerald-100 text-xs leading-relaxed">
+                    <div class="font-bold text-emerald-900">Hasil Pekerjaan:</div>
+                    <div class="text-emerald-800 mt-0.5 whitespace-pre-line">{{ $activeJurnal->hasil }}</div>
                 </div>
+                @endif
 
-                <!-- Callout Box: Kendala & Solusi Teknis -->
-                <div class="mt-4 p-4 rounded-xl bg-sky-50/70 border border-sky-100 flex items-start gap-3">
+                @if(!empty($activeJurnal->kendala) || !empty($activeJurnal->solusi))
+                <div class="p-4 rounded-xl bg-sky-50/70 border border-sky-100 flex items-start gap-3">
                     <div class="w-7 h-7 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center shrink-0 mt-0.5">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                         </svg>
                     </div>
-                    <div class="text-xs leading-relaxed">
-                        <div class="font-bold text-sky-900">Kendala yang Dihadapi & Solusi Teknis:</div>
-                        <div class="text-sky-800 mt-0.5">
-                            Terdapat 1 konektor RJ-45 yang crimping-nya longgar pada port 18 switch B, telah diterminasi ulang menggunakan crimping tool dan kabel tester LAN dengan hasil 8 pin menyala normal.
-                        </div>
+                    <div class="text-xs leading-relaxed space-y-1">
+                        <div class="font-bold text-sky-900">Kendala &amp; Solusi:</div>
+                        @if(!empty($activeJurnal->kendala))
+                            <div class="text-sky-800">{{ $activeJurnal->kendala }}</div>
+                        @endif
+                        @if(!empty($activeJurnal->solusi))
+                            <div class="text-sky-700"><strong>Solusi:</strong> {{ $activeJurnal->solusi }}</div>
+                        @endif
                     </div>
                 </div>
+                @endif
             </div>
 
-            <!-- Photo Documentation Section -->
-            <div class="pt-6 border-t border-slate-100 space-y-4">
-                <div class="flex items-center justify-between">
-                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-2">
-                        <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
-                        </svg>
-                        <span>FOTO DOKUMENTASI LAPANGAN SISWA</span>
-                    </h3>
-                    <span class="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200/60">
-                        ● Terverifikasi GPS & Timestamp
-                    </span>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-12 gap-5 p-4 rounded-2xl bg-slate-50/70 border border-slate-200/80">
-                    <!-- Photo Display / Preview -->
-                    <div class="md:col-span-5 relative group overflow-hidden rounded-xl border border-slate-200 bg-slate-900 shadow-xs aspect-4/3 flex items-center justify-center">
-                        <!-- Server Rack Graphic / Photo -->
-                        <div class="absolute inset-0 bg-linear-to-b from-slate-800 to-slate-950 flex flex-col items-center justify-center p-4 text-center">
-                            <div class="w-16 h-16 rounded-2xl bg-[#0f2942] border border-sky-500/30 flex items-center justify-center text-sky-400 mb-3 shadow-lg">
-                                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"/>
-                                </svg>
-                            </div>
-                            <div class="text-xs font-bold text-white tracking-wide">Server Rack Unit 2B (Telkom Area)</div>
-                            <div class="text-[11px] text-sky-300 font-mono mt-1">Patch Cord Cat6 & Switch Cisco 2960</div>
-                        </div>
-
-                        <!-- Badge Overlay Top Left -->
-                        <div class="absolute top-3 left-3 px-2 py-0.5 rounded-md bg-red-600/90 text-white text-[9px] font-black uppercase tracking-wider flex items-center gap-1.5 shadow-xs">
-                            <span class="w-1.5 h-1.5 rounded-full bg-white animate-ping"></span>
-                            LIVE CAPTURE
-                        </div>
-
-                        <!-- Open Original Link -->
-                        <a href="#" onclick="alert('Membuka foto resolusi tinggi asli (1920x1080)...'); return false;"
-                           class="absolute inset-0 bg-slate-900/60 opacity-0 group-hover:opacity-100 transition flex items-center justify-center gap-2 text-white text-xs font-bold backdrop-blur-2xs">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"/>
-                            </svg>
-                            <span>Lihat Foto Penuh</span>
-                        </a>
-                    </div>
-
-                    <!-- Photo Metadata Info -->
-                    <div class="md:col-span-7 flex flex-col justify-between space-y-3">
-                        <div class="space-y-2">
-                            <div class="flex items-center gap-2">
-                                <span class="font-bold text-xs text-slate-900">Dokumentasi_Server_Rack_07092026.jpg</span>
-                                <span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 text-[10px] font-bold">Foto Asli Kamera</span>
-                            </div>
-                            <div class="text-xs text-slate-500">
-                                Diambil: <strong class="text-slate-700 font-semibold">{{ $activeJurnal?->dibuat_pada ? \Carbon\Carbon::parse($activeJurnal->dibuat_pada, 'UTC')->setTimezone('Asia/Jakarta')->locale('id')->translatedFormat('l, d M Y · H:i:s') . ' WIB' : '-' }}</strong>
-                            </div>
-                            <p class="text-xs text-slate-600 leading-relaxed">
-                                Foto menunjukkan siswa saat melakukan perapihan cable organizer velcro strap pada rack server lantai 2 dan pengujian switch port status.
-                            </p>
-                        </div>
-
-                        <!-- Metadata Badges -->
-                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-2 border-t border-slate-200/80 text-[11px]">
-                            <div class="p-2 rounded-lg bg-white border border-slate-200/70">
-                                <div class="text-slate-400 text-[10px] uppercase font-bold">Ukuran File</div>
-                                <div class="font-extrabold text-slate-800 mt-0.5">1.8 MB</div>
-                            </div>
-                            <div class="p-2 rounded-lg bg-white border border-slate-200/70">
-                                <div class="text-slate-400 text-[10px] uppercase font-bold">Resolusi</div>
-                                <div class="font-extrabold text-slate-800 mt-0.5">1920 × 1080</div>
-                            </div>
-                            <div class="p-2 rounded-lg bg-white border border-slate-200/70 col-span-2 sm:col-span-1">
-                                <div class="text-slate-400 text-[10px] uppercase font-bold">Geolokasi</div>
-                                <div class="font-extrabold text-emerald-700 mt-0.5 flex items-center gap-1">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                                    Radius 18m
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+            <!-- Real Photo Documentation (Only if uploaded) -->
+            @if(!empty($activeJurnal->bukti_url))
+            <div class="pt-6 border-t border-slate-100 space-y-3">
+                <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">
+                    Foto Dokumentasi Lapangan
+                </h3>
+                <div class="max-w-md overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
+                    <img src="{{ asset('storage/' . $activeJurnal->bukti_url) }}"
+                         alt="Bukti kegiatan {{ $selectedSiswa->nama }}"
+                         class="w-full h-auto object-cover">
                 </div>
             </div>
+            @endif
 
-            <!-- Mentor Feedback Box (DU/DI) -->
-            <div class="p-5 rounded-2xl bg-emerald-50/50 border border-emerald-200/80 space-y-3">
-                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                    <div class="flex items-center gap-3">
-                        <div class="w-9 h-9 rounded-full bg-emerald-600 text-white font-black text-xs flex items-center justify-center shrink-0 shadow-xs">
-                            HK
-                        </div>
-                        <div>
-                            <div class="text-xs font-extrabold text-slate-900">
-                                Bpk. Hendra Kurniawan, S.T. <span class="font-normal text-slate-500">(Instruktur Mentor DU/DI)</span>
-                            </div>
-                            <div class="text-[10px] text-slate-400 mt-0.5">
-                                Diverifikasi pada: {{ $activeJurnal?->ditinjau_pada ? \Carbon\Carbon::parse($activeJurnal->ditinjau_pada, 'UTC')->setTimezone('Asia/Jakarta')->locale('id')->translatedFormat('d M Y • H:i') . ' WIB' : '-' }}
-                            </div>
-                        </div>
-                    </div>
-                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200 self-start sm:self-auto">
-                        ✓ Telah Diverifikasi & Diberi Nilai A
-                    </span>
+            <!-- Existing Review Note (Only if present) -->
+            @if(!empty($activeJurnal->catatan_pembimbing))
+            <div class="p-4 rounded-2xl bg-emerald-50/50 border border-emerald-200/80 space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <strong class="font-extrabold text-slate-900">Catatan Pembimbing</strong>
+                    @if(!empty($activeJurnal->ditinjau_pada))
+                        <span class="text-[11px] text-slate-500">
+                            {{ \Carbon\Carbon::parse($activeJurnal->ditinjau_pada, 'UTC')->setTimezone('Asia/Jakarta')->locale('id')->translatedFormat('d M Y • H:i') }} WIB
+                        </span>
+                    @endif
                 </div>
-
-                <div class="p-3.5 rounded-xl bg-white border border-emerald-200/60 text-xs sm:text-sm text-slate-700 italic leading-relaxed">
-                    “Raka bekerja sangat rapi dan teliti saat penataan kabel patch cord. Pemahaman mengenai warna kabel T568B sangat baik. Pertahankan kedisiplinan APD keselamatan kerja di ruang server.”
-                </div>
+                <div class="p-3 rounded-xl bg-white border border-emerald-200/60 text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line">{{ $activeJurnal->catatan_pembimbing }}</div>
             </div>
+            @endif
 
             <!-- Catatan Wali Kelas Section -->
             <div class="pt-6 border-t border-slate-100">
@@ -446,7 +387,7 @@
                             </h3>
                         </div>
                         <div class="text-[11px] text-slate-400">
-                            Ditinjau oleh: <strong class="text-slate-700 font-semibold">Dra. Hj. Nurhayati, M.Pd.</strong> (Wali Kelas)
+                            Ditinjau oleh: <strong class="text-slate-700 font-semibold">{{ \Illuminate\Support\Facades\Auth::user()?->guru?->nama ?: ($rombel->waliKelas?->nama ?? (\Illuminate\Support\Facades\Auth::user()?->username ?? 'Wali Kelas')) }}</strong> (Wali Kelas)
                         </div>
                     </div>
 
@@ -462,9 +403,9 @@
                                 + Sangat baik, lanjutkan ketelitian kerja!
                             </button>
                             <button type="button"
-                                    @click="addQuickNote('Pastikan dokumentasi kabel tester dicantumkan.')"
+                                    @click="addQuickNote('Pastikan dokumentasi kegiatan dicantumkan.')"
                                     class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-50 border border-slate-200 text-slate-700 hover:bg-slate-100 hover:border-slate-300 transition cursor-pointer">
-                                + Pastikan dokumentasi kabel tester dicantumkan
+                                + Pastikan dokumentasi kegiatan dicantumkan
                             </button>
                             <button type="button"
                                     @click="addQuickNote('Jaga stamina dan kepatuhan K3 di lokasi magang.')"
@@ -475,7 +416,7 @@
                     </div>
 
                     <!-- Form submission -->
-                    <form action="{{ route('wali-kelas.jurnal.catatan', $activeJurnal->id ?? 1) }}" method="POST" class="space-y-4">
+                    <form action="{{ route('wali-kelas.jurnal.catatan', $activeJurnal->id) }}" method="POST" class="space-y-4">
                         @csrf
                         <div>
                             <textarea name="catatan"
@@ -494,11 +435,6 @@
                             </div>
 
                             <div class="flex items-center gap-2.5 self-end sm:self-auto">
-                                <button type="button"
-                                        @click="alert('Draf catatan berhasil disimpan sementara di browser.')"
-                                        class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 transition cursor-pointer">
-                                    Simpan Draf
-                                </button>
                                 <button type="submit"
                                         class="px-5 py-2 rounded-xl bg-[#0f2942] hover:bg-[#143657] text-white text-xs font-bold shadow-xs transition flex items-center gap-2 cursor-pointer">
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -513,5 +449,6 @@
             </div>
         </div>
     </div>
+    @endif
 </div>
 @endsection
