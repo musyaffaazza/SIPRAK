@@ -231,9 +231,9 @@
 
             <nav aria-label="Navigasi daftar jurnal murid" class="flex items-center gap-1.5 self-end sm:self-auto">
                 @if($studentDirectory->onFirstPage())
-                    <span class="px-3 py-1.5 text-xs font-semibold text-slate-400 bg-white border border-slate-200 rounded-lg cursor-not-allowed">← Sebelumnya</span>
+                    <span class="w-8 h-8 flex items-center justify-center text-slate-400 bg-white border border-slate-200 rounded-lg cursor-not-allowed" aria-disabled="true" aria-label="Sebelumnya"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg></span>
                 @else
-                    <a href="{{ $studentDirectory->previousPageUrl() }}" class="px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition">← Sebelumnya</a>
+                    <a href="{{ $studentDirectory->previousPageUrl() }}" aria-label="Sebelumnya" title="Sebelumnya" class="w-8 h-8 flex items-center justify-center text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg></a>
                 @endif
 
                 @if($current === 1)
@@ -267,9 +267,9 @@
                 @endif
 
                 @if($studentDirectory->hasMorePages())
-                    <a href="{{ $studentDirectory->nextPageUrl() }}" class="px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition">Selanjutnya →</a>
+                    <a href="{{ $studentDirectory->nextPageUrl() }}" aria-label="Selanjutnya" title="Selanjutnya" class="w-8 h-8 flex items-center justify-center text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></a>
                 @else
-                    <span class="px-3 py-1.5 text-xs font-semibold text-slate-400 bg-white border border-slate-200 rounded-lg cursor-not-allowed">Selanjutnya →</span>
+                    <span class="w-8 h-8 flex items-center justify-center text-slate-400 bg-white border border-slate-200 rounded-lg cursor-not-allowed" aria-disabled="true" aria-label="Selanjutnya"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></span>
                 @endif
             </nav>
         </div>
