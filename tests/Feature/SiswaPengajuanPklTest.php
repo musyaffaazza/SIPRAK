@@ -134,6 +134,11 @@ class SiswaPengajuanPklTest extends TestCase
             ->assertSee('PT Test')
             ->assertSee('Mitra Resmi SIPRAK');
 
+        DB::table('absensi')->insert([
+            ['siswa_id' => $siswaId, 'tanggal' => now()->toDateString(), 'status' => 'hadir', 'jam_masuk' => '08:00:00', 'dibuat_pada' => now()],
+            ['siswa_id' => $siswaId, 'tanggal' => '2027-01-01', 'status' => 'hadir', 'jam_masuk' => '08:00:00', 'dibuat_pada' => now()],
+        ]);
+
         $this->get(route('siswa.jurnal'))
             ->assertOk()
             ->assertSee(route('siswa.jurnal.tulis', ['baru' => 1]), false);

@@ -31,15 +31,46 @@
                 </p>
             </div>
 
-            <a href="{{ $hasPenempatanPkl ? route('siswa.jurnal.tulis', ['baru' => 1]) : '#' }}"
-               @unless($hasPenempatanPkl) data-placement-alert @endunless
-               class="inline-flex items-center justify-center gap-2 self-start sm:self-auto rounded-xl bg-[#1d516b] hover:bg-[#153e52] px-4 py-2.5 text-xs sm:text-sm font-bold text-white shadow-2xs transition shrink-0">
-                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 4v16m8-8H4"/>
-                </svg>
-                <span>Tulis Jurnal</span>
-            </a>
+            <div class="flex flex-wrap items-center gap-2.5 self-start sm:self-auto shrink-0">
+                @if($hasPenempatanPkl && $tertundaCount > 0)
+                    <button type="button"
+                            data-open-tertunda
+                            class="inline-flex items-center justify-center gap-2 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 px-4 py-2.5 text-xs sm:text-sm font-bold text-amber-900 shadow-2xs transition">
+                        <svg class="w-4 h-4 text-amber-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        <span>Lengkapi Jurnal</span>
+                        <span class="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-amber-500 text-white text-[11px] font-extrabold tabular-nums">{{ $tertundaCount }}</span>
+                    </button>
+                @endif
+
+                @if($hasPenempatanPkl && !empty($jurnalBlockedReason))
+                    <button type="button" disabled title="{{ $jurnalBlockedReason }}"
+                            class="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-200 px-4 py-2.5 text-xs sm:text-sm font-bold text-slate-500 cursor-not-allowed">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 4v16m8-8H4"/>
+                        </svg>
+                        <span>Tulis Jurnal</span>
+                    </button>
+                @else
+                    <a href="{{ $hasPenempatanPkl ? route('siswa.jurnal.tulis', ['baru' => 1]) : '#' }}"
+                       @unless($hasPenempatanPkl) data-placement-alert @endunless
+                       class="inline-flex items-center justify-center gap-2 rounded-xl bg-[#1d516b] hover:bg-[#153e52] px-4 py-2.5 text-xs sm:text-sm font-bold text-white shadow-2xs transition">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 4v16m8-8H4"/>
+                        </svg>
+                        <span>Tulis Jurnal</span>
+                    </a>
+                @endif
+            </div>
         </div>
+
+        @if($hasPenempatanPkl && !empty($jurnalBlockedReason))
+            <div class="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs font-medium text-amber-900 flex flex-wrap items-center justify-between gap-2">
+                <span>{{ $jurnalBlockedReason }}</span>
+                <a href="{{ route('siswa.absensi') }}" class="font-bold text-[#1d516b] hover:underline whitespace-nowrap">Ke Halaman Absensi →</a>
+            </div>
+        @endif
     </div>
 
     {{-- 3 Summary Cards --}}
@@ -68,17 +99,34 @@
             </span>
         </div>
 
-        <div class="rounded-2xl border border-amber-300 bg-amber-50/35 p-5 shadow-2xs flex items-center justify-between gap-3">
-            <div>
-                <p class="text-[10px] font-bold uppercase tracking-wider text-amber-800">Perlu Diisi (Tertunda)</p>
-                <p class="mt-1.5 text-2xl sm:text-3xl font-extrabold text-amber-700 tabular-nums">{{ $tertundaCount }} Hari</p>
+        @if($hasPenempatanPkl && $tertundaCount > 0)
+            <button type="button"
+                    data-open-tertunda
+                    class="w-full text-left rounded-2xl border border-amber-300 bg-amber-50/35 hover:bg-amber-50/75 p-5 shadow-2xs flex items-center justify-between gap-3 transition">
+                <div>
+                    <p class="text-[10px] font-bold uppercase tracking-wider text-amber-800">Perlu Diisi (Tertunda)</p>
+                    <p class="mt-1.5 text-2xl sm:text-3xl font-extrabold text-amber-700 tabular-nums">{{ $tertundaCount }} Hari</p>
+                    <p class="mt-1 text-[11px] font-semibold text-amber-800 underline">Lihat daftar tanggal ›</p>
+                </div>
+                <span class="w-9 h-9 rounded-lg bg-amber-100/80 border border-amber-200 text-amber-700 flex items-center justify-center shrink-0" aria-hidden="true">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </span>
+            </button>
+        @else
+            <div class="rounded-2xl border border-amber-300 bg-amber-50/35 p-5 shadow-2xs flex items-center justify-between gap-3">
+                <div>
+                    <p class="text-[10px] font-bold uppercase tracking-wider text-amber-800">Perlu Diisi (Tertunda)</p>
+                    <p class="mt-1.5 text-2xl sm:text-3xl font-extrabold text-amber-700 tabular-nums">{{ $tertundaCount }} Hari</p>
+                </div>
+                <span class="w-9 h-9 rounded-lg bg-amber-100/80 border border-amber-200 text-amber-700 flex items-center justify-center shrink-0" aria-hidden="true">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </span>
             </div>
-            <span class="w-9 h-9 rounded-lg bg-amber-100/80 border border-amber-200 text-amber-700 flex items-center justify-center shrink-0" aria-hidden="true">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                </svg>
-            </span>
-        </div>
+        @endif
     </div>
 
     {{-- Table Card: Riwayat Entri Jurnal Harian --}}
@@ -624,4 +672,130 @@
         });
     })();
 </script>
+
+@if($hasPenempatanPkl && $tertundaCount > 0)
+    {{-- Modal Lengkapi Jurnal Tertunda --}}
+    <div id="modal-tertunda-jurnal"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="modal-tertunda-title"
+         class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+        <div id="modal-tertunda-panel"
+             class="bg-white rounded-2xl max-w-xl w-full max-h-[85vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+            {{-- Header --}}
+            <div class="px-5 sm:px-6 py-4 border-b border-slate-100 flex items-start justify-between gap-4 shrink-0">
+                <div class="flex items-start gap-3">
+                    <span class="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center shrink-0" aria-hidden="true">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </span>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h2 id="modal-tertunda-title" class="text-base font-extrabold text-slate-900">Lengkapi Jurnal Tertunda</h2>
+                            <span class="inline-flex items-center rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[11px] font-bold text-amber-800">
+                                {{ $tertundaCount }} Hari
+                            </span>
+                        </div>
+                        <p class="mt-1 text-xs text-slate-500">
+                            Pilih tanggal yang sudah tercatat <strong>Hadir</strong> namun jurnalnya belum selesai diisi.
+                        </p>
+                    </div>
+                </div>
+                <button type="button"
+                        data-close-tertunda
+                        aria-label="Tutup daftar jurnal tertunda"
+                        class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            {{-- Body --}}
+            <div class="p-5 sm:p-6 overflow-y-auto space-y-3 bg-slate-50/50">
+                @foreach($tertundaItems as $t)
+                    @php
+                        $tCarbon = \Carbon\Carbon::parse($t->tanggal);
+                        $tHari = $tCarbon->format('d');
+                        $tBulan = $tCarbon->locale('id')->translatedFormat('M');
+                        $tLengkap = $tCarbon->locale('id')->translatedFormat('l, d M Y');
+                        $tSelisih = max(1, (int) $tCarbon->copy()->startOfDay()->diffInDays(now()->startOfDay()));
+                        $tJam = $t->jam_masuk ? substr($t->jam_masuk, 0, 5) . ' WIB' : null;
+                        $isMissing = $t->tipe === 'belum_diisi';
+                        $isDitolak = $t->tipe === 'ditolak';
+                    @endphp
+                    <div class="rounded-xl border {{ $isMissing ? 'border-amber-200 hover:border-amber-300' : ($isDitolak ? 'border-rose-200 hover:border-rose-300' : 'border-slate-200 hover:border-slate-300') }} bg-white p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition">
+                        <div class="flex items-start gap-3">
+                            <div class="w-11 h-11 rounded-xl border flex flex-col items-center justify-center shrink-0 {{ $isMissing ? 'bg-amber-50 border-amber-200 text-amber-800' : ($isDitolak ? 'bg-rose-50 border-rose-200 text-rose-700' : 'bg-slate-100 border-slate-200 text-slate-700') }}">
+                                <span class="text-xs font-extrabold leading-none">{{ $tHari }}</span>
+                                <span class="text-[11px] font-semibold leading-tight">{{ $tBulan }}</span>
+                            </div>
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <p class="text-sm font-extrabold text-slate-900">{{ $tLengkap }}</p>
+                                    <span class="rounded-full border px-2.5 py-0.5 text-[11px] font-bold {{ $isMissing ? 'border-amber-200 bg-amber-50 text-amber-800' : ($isDitolak ? 'border-rose-200 bg-rose-50 text-rose-700' : 'border-slate-200 bg-slate-100 text-slate-700') }}">
+                                        {{ $t->label }}
+                                    </span>
+                                </div>
+                                <p class="mt-1 text-xs text-slate-500">
+                                    @if($tJam)
+                                        Presensi: <strong class="text-emerald-700">Hadir ({{ $tJam }})</strong> ·
+                                    @endif
+                                    @if($isMissing)
+                                        Terlewat {{ $tSelisih }} hari
+                                    @elseif($isDitolak)
+                                        Perlu perbaikan dari pembimbing
+                                    @else
+                                        Belum dikirim ke pembimbing
+                                    @endif
+                                </p>
+                            </div>
+                        </div>
+
+                        <a href="{{ $t->url }}"
+                           class="inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold shrink-0 transition {{ $isMissing ? 'bg-[#1d516b] hover:bg-[#153e52] text-white' : 'border border-[#1d516b] bg-white hover:bg-[#eef5f8] text-[#1d516b]' }}">
+                            <span>{{ $t->action_label }}</span>
+                            <span aria-hidden="true">›</span>
+                        </a>
+                    </div>
+                @endforeach
+            </div>
+
+            {{-- Footer --}}
+            <div class="px-5 sm:px-6 py-3.5 border-t border-slate-100 bg-white flex flex-wrap items-center justify-between gap-2 shrink-0">
+                <span class="text-xs text-slate-500">
+                    Tanggal <strong>Sakit</strong> atau <strong>Izin</strong> tidak ditampilkan di sini.
+                </span>
+                <button type="button"
+                        data-close-tertunda
+                        class="rounded-xl border border-slate-200 bg-white hover:bg-slate-50 px-4 py-2 text-xs font-bold text-slate-700 transition">
+                    Tutup
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            const modal = document.getElementById('modal-tertunda-jurnal');
+            const panel = document.getElementById('modal-tertunda-panel');
+            if (!modal) return;
+
+            const close = () => modal.classList.add('hidden');
+            document.querySelectorAll('[data-open-tertunda]').forEach((el) => {
+                el.addEventListener('click', () => modal.classList.remove('hidden'));
+            });
+            document.querySelectorAll('[data-close-tertunda]').forEach((el) => {
+                el.addEventListener('click', close);
+            });
+            modal.addEventListener('click', (e) => {
+                if (panel && !panel.contains(e.target)) close();
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && !modal.classList.contains('hidden')) close();
+            });
+        })();
+    </script>
+@endif
 @endsection

@@ -10,18 +10,78 @@ use Illuminate\Support\Facades\Schema;
 
 class JurnalController extends SiswaController
 {
+    private function absensiHadirError(int $siswaId, string $tanggal): ?string
+    {
+        $absensi = DB::table('absensi')
+            ->where('siswa_id', $siswaId)
+            ->where('tanggal', $tanggal)
+            ->first();
+
+        if (!$absensi) {
+            return 'Silakan lakukan absensi hadir terlebih dahulu sebelum menulis jurnal.';
+        }
+
+        if ($absensi->status !== 'hadir') {
+            return 'Tidak dapat menulis jurnal karena status absensi Anda ' . $absensi->status . '.';
+        }
+
+        return null;
+    }
+
     public function index(Request $request)
     {
         $siswa = $this->siswa($request);
         $hasPenempatanPkl = $this->hasPenempatanPkl($siswa);
+        $jurnalBlockedReason = $hasPenempatanPkl
+            ? $this->absensiHadirError($siswa->id, now()->toDateString())
+            : null;
         $baseQuery = DB::table('jurnal')->where('siswa_id', $siswa->id);
         $totalCount = (clone $baseQuery)->count();
         $ditinjauCount = (clone $baseQuery)->where('status', 'disetujui')->count();
-        $tertundaCount = (clone $baseQuery)->whereIn('status', ['draft', 'ditolak'])->count();
+        $jurnalDates = (clone $baseQuery)->distinct()->pluck('tanggal')->all();
+        $draftOrDitolakRows = (clone $baseQuery)
+            ->whereIn('status', ['draft', 'ditolak'])
+            ->orderByDesc('tanggal')
+            ->orderByDesc('id')
+            ->get()
+            ->unique('tanggal');
+        $absensiHadirRows = DB::table('absensi')
+            ->where('siswa_id', $siswa->id)
+            ->where('status', 'hadir')
+            ->get()
+            ->keyBy('tanggal');
+        $today = now()->toDateString();
+
+        $tertundaItems = collect();
+        foreach ($absensiHadirRows as $tanggal => $absen) {
+            if ($tanggal < $today && !in_array($tanggal, $jurnalDates, true)) {
+                $tertundaItems->put($tanggal, (object) [
+                    'tipe' => 'belum_diisi',
+                    'label' => 'Belum Diisi',
+                    'action_label' => 'Isi Jurnal',
+                    'tanggal' => $tanggal,
+                    'jam_masuk' => $absen->jam_masuk,
+                    'url' => route('siswa.jurnal.tulis', ['tanggal' => $tanggal, 'baru' => 1]),
+                ]);
+            }
+        }
+        foreach ($draftOrDitolakRows as $row) {
+            $tertundaItems->put($row->tanggal, (object) [
+                'tipe' => $row->status,
+                'label' => $row->status === 'ditolak' ? 'Perlu Revisi' : 'Draf',
+                'action_label' => 'Lanjutkan',
+                'tanggal' => $row->tanggal,
+                'jam_masuk' => $absensiHadirRows->get($row->tanggal)?->jam_masuk,
+                'url' => route('siswa.jurnal.tulis', ['id' => $row->id, 'tanggal' => $row->tanggal]),
+            ]);
+        }
+        $tertundaItems = $tertundaItems->sortByDesc('tanggal')->values();
+        $tertundaCount = $tertundaItems->count();
         $items = (clone $baseQuery)
             ->leftJoin('guru', 'guru.id', '=', 'jurnal.guru_id')
             ->select('jurnal.*', 'guru.nama as reviewer_nama')
             ->orderByDesc('jurnal.tanggal')
+            ->orderByDesc('jurnal.id')
             ->paginate(6)
             ->withQueryString();
 
@@ -37,7 +97,7 @@ class JurnalController extends SiswaController
             ? collect()
             : DB::table('absensi')->where('siswa_id', $siswa->id)->whereIn('tanggal', $dates)->get()->keyBy('tanggal');
 
-        return view('siswa.jurnal.index', compact('siswa', 'items', 'totalCount', 'ditinjauCount', 'tertundaCount', 'absensiByDate', 'hasPenempatanPkl'));
+        return view('siswa.jurnal.index', compact('siswa', 'items', 'totalCount', 'ditinjauCount', 'tertundaCount', 'tertundaItems', 'absensiByDate', 'hasPenempatanPkl', 'jurnalBlockedReason'));
     }
 
     public function cetak(Request $request, int $id)
@@ -64,11 +124,15 @@ class JurnalController extends SiswaController
         }
         $targetDate = $request->query('tanggal', now()->toDateString());
         $journalId = $request->integer('id') ?: null;
-        $existingJurnal = DB::table('jurnal')
-            ->where('siswa_id', $siswa->id)
-            ->when($journalId, fn ($query) => $query->where('id', $journalId))
-            ->when(!$journalId && !$request->boolean('baru'), fn ($query) => $query->where('tanggal', $targetDate))
-            ->first();
+        if (!$journalId && ($blockedReason = $this->absensiHadirError($siswa->id, $targetDate))) {
+            return redirect()->route('siswa.jurnal')->with('info', $blockedReason);
+        }
+        $existingJurnal = ($journalId || !$request->boolean('baru'))
+            ? DB::table('jurnal')
+                ->where('siswa_id', $siswa->id)
+                ->when($journalId, fn ($query) => $query->where('id', $journalId), fn ($query) => $query->where('tanggal', $targetDate))
+                ->first()
+            : null;
 
         if ($existingJurnal) {
             $existingJurnal->catatan_pembimbing = $existingJurnal->catatan_pembimbing ?? $existingJurnal->solusi ?? null;
@@ -123,6 +187,10 @@ class JurnalController extends SiswaController
 
         if ($journalId && !$existing) {
             abort(404);
+        }
+
+        if (!$journalId && ($blockedReason = $this->absensiHadirError($siswa->id, $data['tanggal']))) {
+            return redirect()->route('siswa.jurnal')->with('info', $blockedReason);
         }
 
         if (!$journalId && Schema::hasIndex('jurnal', 'jurnal_siswa_id_tanggal_unique') && DB::table('jurnal')
