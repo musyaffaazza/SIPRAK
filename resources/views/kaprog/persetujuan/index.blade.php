@@ -351,7 +351,7 @@
                                         <!-- Siswa yang Tidak Sesuai Jurusan: Tombol Beri Catatan & Tombol Dispensasi -->
                                         <button type="button"
                                                 @click="bukaModalRevisi({
-                                                    id: {{ $item['id'] }},
+                                                    id: @json($item['uuid'] ?? $item['id']),
                                                     nama: '{{ $item['nama'] }}',
                                                     kelas: '{{ $item['kelas'] }}',
                                                     industri: '{{ $item['industri'] }}',
@@ -374,7 +374,7 @@
                                         </button>
                                     @else
                                         <!-- Siswa yang Sesuai: Tombol Setujui -->
-                                        <form action="{{ route('kaprog.persetujuan.approve', $item['id']) }}" method="POST">
+                                        <form action="{{ route('kaprog.persetujuan.approve', $item['uuid'] ?? $item['id']) }}" method="POST">
                                             @csrf
                                             <button type="submit"
                                                     class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg transition shadow-xs">
@@ -387,7 +387,7 @@
 
                                         <button type="button"
                                                 @click="bukaModalRevisi({
-                                                    id: {{ $item['id'] }},
+                                                    id: @json($item['uuid'] ?? $item['id']),
                                                     nama: '{{ $item['nama'] }}',
                                                     kelas: '{{ $item['kelas'] }}',
                                                     industri: '{{ $item['industri'] }}',

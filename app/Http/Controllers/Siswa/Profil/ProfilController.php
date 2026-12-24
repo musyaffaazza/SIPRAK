@@ -20,14 +20,14 @@ class ProfilController extends SiswaController
     {
         $siswa = $this->siswa($request);
         $user = $request->user();
-        $data = $request->validate([
+        $data =         $request->validate([
             'nama' => ['required', 'string', 'max:150'],
             'email' => ['nullable', 'email', 'max:150'],
             'no_hp' => ['nullable', 'string', 'max:30'],
             'kota' => ['nullable', 'string', 'max:100'],
             'alamat' => ['nullable', 'string', 'max:500'],
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
-            'avatar' => ['nullable', 'image', 'max:2048'],
+            'avatar' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
         ]);
 
         $siswa->update([
@@ -44,7 +44,11 @@ class ProfilController extends SiswaController
             $user->password_hash = Hash::make($data['password']);
         }
         if ($request->hasFile('avatar')) {
+            $oldAvatar = $user->avatar_url;
             $user->avatar_url = $request->file('avatar')->store('profile', 'public');
+            if ($oldAvatar) {
+                \Illuminate\Support\Facades\Storage::disk('public')->delete($oldAvatar);
+            }
         }
         $user->save();
 

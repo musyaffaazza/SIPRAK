@@ -14,6 +14,7 @@ class PengajuanPklSeeder extends Seeder
 
         foreach ($siswa as $index => $data) {
             DB::table('pengajuan_pkl')->insert([
+                'uuid' => (string) \Illuminate\Support\Str::uuid7(),
                 'siswa_id' => $data->id,
                 'industri_id' => $industri[$index % $industri->count()]->id,
                 'tanggal_mulai' => '2027-01-01',

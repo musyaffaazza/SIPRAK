@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Pembimbing;
 
 use App\Http\Controllers\Controller;
+use App\Models\LogAktivitas;
 use App\Models\Siswa;
 use App\Support\ExcelExporter;
+use App\Support\PublicIdentifier;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -576,14 +578,14 @@ class DashboardController extends Controller
         ));
     }
 
-    public function reviewJurnal(Request $request, int $id)
+    public function reviewJurnal(Request $request, string $id)
     {
         $data = $request->validate([
             'status' => ['required', 'in:disetujui,ditolak'],
             'catatan' => ['nullable', 'string', 'max:2000'],
         ]);
         $guru = $this->guru($request);
-        $jurnal = DB::table('jurnal')->where('id', $id)->firstOrFail();
+        $jurnal = PublicIdentifier::resolve((string) $id, fn ($column, $value) => DB::table('jurnal')->where($column, $value));
         $this->assignedStudent((int) $jurnal->siswa_id, $guru->id);
 
         $update = [
@@ -599,7 +601,8 @@ class DashboardController extends Controller
             $update['ditinjau_pada'] = now('UTC');
         }
 
-        DB::table('jurnal')->where('id', $id)->update($update);
+        DB::table('jurnal')->where('id', $jurnal->id)->update($update);
+        LogAktivitas::catat('Review Jurnal', 'Jurnal PKL', "Guru {$guru->nama} meninjau jurnal {$jurnal->uuid}", $request->user()?->id);
 
         return redirect()->route('pembimbing.jurnal.index', [
             'siswa_id' => $jurnal->siswa_id,
@@ -608,14 +611,14 @@ class DashboardController extends Controller
         ])->with('success', 'Jurnal berhasil ditinjau.');
     }
 
-    public function verifyAbsensi(Request $request, int $id)
+    public function verifyAbsensi(Request $request, string $id)
     {
         $data = $request->validate([
             'status_verifikasi' => ['required', 'in:disetujui,ditolak'],
             'catatan' => ['nullable', 'string', 'max:2000'],
         ]);
         $guru = $this->guru($request);
-        $absensi = DB::table('absensi')->where('id', $id)->firstOrFail();
+        $absensi = PublicIdentifier::resolve((string) $id, fn ($column, $value) => DB::table('absensi')->where($column, $value));
         $this->assignedStudent((int) $absensi->siswa_id, $guru->id);
 
         if (!Schema::hasColumn('absensi', 'status_verifikasi')) {
@@ -626,12 +629,13 @@ class DashboardController extends Controller
             return back()->with('success', 'Absensi sudah diverifikasi.');
         }
 
-        DB::table('absensi')->where('id', $id)->update([
+        DB::table('absensi')->where('id', $absensi->id)->update([
             'status_verifikasi' => $data['status_verifikasi'],
             'verifikasi_catatan' => $data['catatan'] ?? null,
             'diverifikasi_guru_id' => $guru->id,
             'diverifikasi_pada' => now(),
         ]);
+        LogAktivitas::catat('Verifikasi Absensi', 'Absensi PKL', "Guru {$guru->nama} {$data['status_verifikasi']} absensi {$absensi->uuid}", $request->user()?->id);
 
         return back()->with('success', 'Absensi berhasil diverifikasi.');
     }

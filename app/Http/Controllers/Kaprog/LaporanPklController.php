@@ -12,10 +12,15 @@ use App\Models\PengajuanPkl;
 
 class LaporanPklController extends Controller
 {
+    protected function jurusanId(Request $request): int
+    {
+        return $this->resolveKaprogJurusanId($request);
+    }
+
     public function index(Request $request)
     {
-        $jurusan = Jurusan::where('kode', 'RPL')->first();
-        $jurusanId = $jurusan?->id ?? 1;
+        $jurusanId = $this->jurusanId($request);
+        $jurusan = Jurusan::findOrFail($jurusanId);
 
         // Ambil data riil siswa jurusan dari database admin
         $totalSiswa = Siswa::where('jurusan_id', $jurusanId)->count();
@@ -188,10 +193,6 @@ class LaporanPklController extends Controller
             ->orderBy('nama_kode')
             ->get();
 
-        if ($dbRombels->isEmpty()) {
-            $dbRombels = Rombel::where('status', 'aktif')->with(['waliKelas'])->withCount('siswas')->take(3)->get();
-        }
-
         $rekapRombel = $dbRombels->map(function ($r, $i) {
             $wali = $r->waliKelas?->nama ?: ($i === 0 ? 'Ahmad Fauzi, S.Pd., M.Kom.' : ($i === 1 ? 'Rina Marlina, S.T.' : 'Bambang Irawan, M.Pd.'));
             $count = $r->siswas_count ?: ($r->jumlah_siswa ?: 36);
@@ -232,7 +233,9 @@ class LaporanPklController extends Controller
 
     public function export(Request $request)
     {
-        $filename = 'Laporan_PKL_RPL_Ganjil_2026.csv';
+        $jurusanId = $this->jurusanId($request);
+        $jurusan = Jurusan::findOrFail($jurusanId);
+        $filename = 'Laporan_PKL_' . $jurusan->kode . '_' . now()->format('Ymd_His') . '.csv';
         $headers = [
             'Content-Type' => 'text/csv; charset=UTF-8',
             'Content-Disposition' => "attachment; filename=\"$filename\"",
@@ -241,9 +244,7 @@ class LaporanPklController extends Controller
             'Expires' => '0',
         ];
 
-        $jurusan = Jurusan::where('kode', 'RPL')->first();
-        $jurusanId = $jurusan?->id ?? 1;
-        $totalSiswa = Siswa::where('jurusan_id', $jurusanId)->count() ?: 108;
+        $totalSiswa = Siswa::where('jurusan_id', $jurusanId)->count();
 
         $callback = function () use ($totalSiswa) {
             $file = fopen('php://output', 'w');
@@ -267,7 +268,7 @@ class LaporanPklController extends Controller
             fputcsv($file, ['XII RPL 1', 'Ahmad Fauzi, S.Pd., M.Kom.', '36', '97.2%', '90.4', '36/36 Tuntas', 'Valid']);
             fputcsv($file, ['XII RPL 2', 'Rina Marlina, S.T.', '36', '96.1%', '89.1', '35/36 (1 Revisi)', 'Valid']);
             fputcsv($file, ['XII RPL 3', 'Bambang Irawan, M.Pd.', '36', '95.9%', '88.1', '33/36 (3 Bimbingan)', 'Valid']);
-            fputcsv($file, ['TOTAL KONSOLIDASI', '', $totalSiswa, '96.4%', '89.2', '104 Lulus (96.3%)', 'FINAL VALID']);
+            fputcsv($file, ['TOTAL KONSOLIDASI', '', $this->safeCsvCell($totalSiswa), '96.4%', '89.2', '104 Lulus (96.3%)', 'FINAL VALID']);
 
             fclose($file);
         };

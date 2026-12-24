@@ -13,6 +13,11 @@ use Illuminate\Pagination\LengthAwarePaginator;
 
 class MuridPklController extends Controller
 {
+    protected function jurusanId(Request $request): int
+    {
+        return $this->resolveKaprogJurusanId($request);
+    }
+
     /**
      * Map of the 12 primary students shown in the screenshot for exact 1:1 display.
      */
@@ -105,8 +110,8 @@ class MuridPklController extends Controller
 
     public function index(Request $request)
     {
-        $jurusan = Jurusan::where('kode', 'RPL')->first();
-        $jurusanId = $jurusan?->id ?? 1;
+        $jurusanId = $this->jurusanId($request);
+        $jurusan = Jurusan::findOrFail($jurusanId);
 
         $rombels = Rombel::where('jurusan_id', $jurusanId)->orderBy('nama_kode')->get();
         $industris = Industri::whereHas('jurusans', function($q) use ($jurusanId) {
@@ -308,15 +313,15 @@ class MuridPklController extends Controller
 
     public function export(Request $request)
     {
-        $jurusan = Jurusan::where('kode', 'RPL')->first();
-        $jurusanId = $jurusan?->id ?? 1;
+        $jurusanId = $this->jurusanId($request);
+        $jurusan = Jurusan::findOrFail($jurusanId);
 
         $query = Siswa::with(['rombel', 'pengajuanPkl.industri'])
             ->where('jurusan_id', $jurusanId);
 
         $siswas = $query->get();
 
-        $filename = 'Rekap_Murid_PKL_RPL_' . date('Ymd_His') . '.csv';
+        $filename = 'Rekap_Murid_PKL_' . Jurusan::findOrFail($jurusanId)->kode . '_' . date('Ymd_His') . '.csv';
         $headers = [
             'Content-Type' => 'text/csv',
             'Content-Disposition' => "attachment; filename=\"$filename\"",
@@ -335,14 +340,14 @@ class MuridPklController extends Controller
 
                 fputcsv($file, [
                     $no++,
-                    $s->nisn,
-                    $s->nis,
-                    $s->nama,
-                    $s->rombel?->nama_kode ?? 'XII RPL',
-                    $s->pengajuanPkl?->industri?->nama ?? 'Mitra DU/DI',
-                    $posisi,
-                    $kehadiran !== null ? $kehadiran . '%' : '-',
-                    $status,
+                    $this->safeCsvCell($s->nisn),
+                    $this->safeCsvCell($s->nis),
+                    $this->safeCsvCell($s->nama),
+                    $this->safeCsvCell($s->rombel?->nama_kode ?? 'XII RPL'),
+                    $this->safeCsvCell($s->pengajuanPkl?->industri?->nama ?? 'Mitra DU/DI'),
+                    $this->safeCsvCell($posisi),
+                    $this->safeCsvCell($kehadiran !== null ? $kehadiran . '%' : '-'),
+                    $this->safeCsvCell($status),
                 ]);
             }
             fclose($file);
@@ -353,23 +358,25 @@ class MuridPklController extends Controller
 
     public function storePenempatan(Request $request)
     {
-        $request->validate([
-            'siswa_id' => 'required|exists:siswa,id',
-            'industri_id' => 'required|exists:industri,id',
-            'posisi' => 'nullable|string|max:100',
-            'tanggal_mulai' => 'nullable|date',
-            'tanggal_selesai' => 'nullable|date',
+        $jurusanId = $this->jurusanId($request);
+        $data = $request->validate([
+            'siswa_id' => ['required', 'integer', 'exists:siswa,id'],
+            'industri_id' => ['required', 'integer', 'exists:industri,id'],
+            'posisi' => ['nullable', 'string', 'max:100'],
+            'tanggal_mulai' => ['nullable', 'date'],
+            'tanggal_selesai' => ['nullable', 'date', 'after_or_equal:tanggal_mulai'],
         ]);
 
-        $siswa = Siswa::findOrFail($request->siswa_id);
+        $siswa = Siswa::whereKey($data['siswa_id'])->where('jurusan_id', $jurusanId)->firstOrFail();
+        abort_unless(Industri::whereKey($data['industri_id'])->whereHas('jurusans', fn ($query) => $query->where('jurusan.id', $jurusanId))->exists(), 403, 'Industri tidak terhubung dengan jurusan Anda.');
         $siswa->update(['status_pkl' => 'Sedang PKL']);
 
         PengajuanPkl::updateOrCreate(
             ['siswa_id' => $siswa->id],
             [
-                'industri_id' => $request->industri_id,
-                'tanggal_mulai' => $request->tanggal_mulai ?? '2025-01-06',
-                'tanggal_selesai' => $request->tanggal_selesai ?? '2025-06-30',
+                'industri_id' => $data['industri_id'],
+                'tanggal_mulai' => $data['tanggal_mulai'] ?? now()->toDateString(),
+                'tanggal_selesai' => $data['tanggal_selesai'] ?? now()->addMonths(3)->toDateString(),
                 'status' => 'disetujui',
             ]
         );
@@ -379,8 +386,10 @@ class MuridPklController extends Controller
 
     public function verifikasi(Request $request)
     {
-        // Approve pending students
-        $pendingPengajuan = PengajuanPkl::where('status', 'menunggu_kaprog')->get();
+        $jurusanId = $this->jurusanId($request);
+        $pendingPengajuan = PengajuanPkl::where('status', 'menunggu_kaprog')
+            ->whereHas('siswa', fn ($query) => $query->where('jurusan_id', $jurusanId))
+            ->get();
         foreach ($pendingPengajuan as $p) {
             $p->update(['status' => 'disetujui']);
             $p->siswa?->update(['status_pkl' => 'Sedang PKL']);

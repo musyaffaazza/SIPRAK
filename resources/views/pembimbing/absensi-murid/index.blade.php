@@ -516,7 +516,7 @@
                                 @if($isVerified)
                                     <span class="text-xs text-slate-500">{{ $verifikasiCatatan ?: 'Sudah diverifikasi.' }}</span>
                                 @else
-                                    <form method="POST" action="{{ route('pembimbing.absensi.verifikasi', $row->id) }}" class="inline-flex gap-1.5 items-center">
+                                    <form method="POST" action="{{ route('pembimbing.absensi.verifikasi', $row->uuid ?? $row->id) }}" class="inline-flex gap-1.5 items-center">
                                         @csrf
                                         <input name="catatan" placeholder="Catatan" class="w-28 border border-slate-200 rounded-lg px-2 py-1 text-xs">
                                         <button name="status_verifikasi" value="disetujui" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">Setujui</button>

@@ -139,7 +139,7 @@ class IndustriController extends Controller
             'pembimbing_nama' => 'nullable|string|max:150',
             'status_kemitraan' => 'required|in:aktif,baru,perlu_evaluasi',
             'jurusan_ids' => 'nullable|array',
-            'logo' => 'nullable|image|max:2048',
+            'logo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
         ]);
 
         if ($request->hasFile('logo')) {
@@ -177,7 +177,7 @@ class IndustriController extends Controller
             'pembimbing_nama' => 'nullable|string|max:150',
             'status_kemitraan' => 'required|in:aktif,baru,perlu_evaluasi',
             'jurusan_ids' => 'nullable|array',
-            'logo' => 'nullable|image|max:2048',
+            'logo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
         ]);
 
         if ($request->hasFile('logo')) {

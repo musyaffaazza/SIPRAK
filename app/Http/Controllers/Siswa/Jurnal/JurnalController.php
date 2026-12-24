@@ -212,8 +212,15 @@ class JurnalController extends SiswaController
         }
 
         $bukti = $request->boolean('hapus_bukti') ? null : $existing?->bukti_url;
+        if ($request->boolean('hapus_bukti') && $existing?->bukti_url) {
+            \Illuminate\Support\Facades\Storage::disk('public')->delete($existing->bukti_url);
+        }
         if ($request->hasFile('bukti')) {
+            $oldBukti = $existing?->bukti_url;
             $bukti = $request->file('bukti')->store('jurnal', 'public');
+            if ($oldBukti && $oldBukti !== $bukti) {
+                \Illuminate\Support\Facades\Storage::disk('public')->delete($oldBukti);
+            }
         }
 
         $values = [
@@ -228,7 +235,7 @@ class JurnalController extends SiswaController
         if ($journalId) {
             DB::table('jurnal')->where('id', $journalId)->where('siswa_id', $siswa->id)->update($values);
         } else {
-            DB::table('jurnal')->insert([...$values, 'siswa_id' => $siswa->id, 'tanggal' => $data['tanggal']]);
+            DB::table('jurnal')->insert([...$values, 'uuid' => (string) \Illuminate\Support\Str::uuid7(), 'siswa_id' => $siswa->id, 'tanggal' => $data['tanggal']]);
         }
 
         return redirect()->route('siswa.jurnal')->with('success', $isDraft ? 'Draf jurnal berhasil disimpan.' : 'Jurnal berhasil disimpan.');
