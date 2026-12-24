@@ -78,7 +78,7 @@ class AbsensiController extends SiswaController
             return back()->withErrors(['absensi' => 'Absensi pada tanggal tersebut sudah tercatat dan tidak dapat diubah.']);
         }
 
-        $dokumen = $request->file('dokumen_izin')->store('izin', 'public');
+        $dokumen = $request->file('dokumen_izin')->store('izin', 'local');
         $absensiUuid = (string) Str::uuid7();
         DB::table('absensi')->insert([
             'uuid' => $absensiUuid,
@@ -108,7 +108,7 @@ class AbsensiController extends SiswaController
             return back()->withErrors(['absensi' => 'Absensi pada tanggal tersebut sudah tercatat dan tidak dapat diubah.']);
         }
 
-        $dokumen = $request->file('dokumen_sakit')->store('sakit', 'public');
+        $dokumen = $request->file('dokumen_sakit')->store('sakit', 'local');
         $absensiUuid = (string) Str::uuid7();
         DB::table('absensi')->insert([
             'uuid' => $absensiUuid,

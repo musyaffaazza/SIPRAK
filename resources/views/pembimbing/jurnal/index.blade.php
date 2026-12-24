@@ -554,7 +554,7 @@ document.addEventListener('keydown', function (e) {
                     <button type="button"
                             @click="lightboxOpen = true"
                             class="relative group w-full sm:w-52 h-32 rounded-xl overflow-hidden bg-slate-900 shrink-0 text-left">
-                        <img src="{{ asset('storage/' . $active->bukti_url) }}"
+<img src="{{ route('files.jurnal', $active->uuid ?? $active->id) }}"
                              alt="Dokumentasi {{ $active->kegiatan }}"
                              class="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition">
                         <span class="absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-md bg-slate-900/75 px-2 py-1 text-[10px] font-semibold text-white">
@@ -566,7 +566,7 @@ document.addEventListener('keydown', function (e) {
                         <p class="mt-1 text-[11px] text-slate-500">
                             Diunggah pada jurnal tanggal {{ $activeCarbon->translatedFormat('d F Y') }}.
                         </p>
-                        <a href="{{ asset('storage/' . $active->bukti_url) }}"
+                        <a href="{{ route('files.jurnal', $active->uuid ?? $active->id) }}"
                            target="_blank"
                            rel="noopener noreferrer"
                            class="mt-2.5 inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700 hover:bg-emerald-100 transition">
@@ -710,7 +710,7 @@ document.addEventListener('keydown', function (e) {
                     @click="lightboxOpen = false"
                     aria-label="Tutup pratinjau foto"
                     class="absolute -top-3 -right-3 w-8 h-8 rounded-full bg-white text-slate-700 font-bold shadow-md hover:bg-slate-100">×</button>
-            <img src="{{ asset('storage/' . $active->bukti_url) }}"
+            <img src="{{ route('files.jurnal', $active->uuid ?? $active->id) }}"
                  alt="Dokumentasi {{ $active->kegiatan }}"
                  class="w-full max-h-[80vh] object-contain rounded-xl bg-slate-100">
         </div>

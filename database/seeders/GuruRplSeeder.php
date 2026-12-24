@@ -88,6 +88,8 @@ class GuruRplSeeder extends Seeder
             DB::table('guru')->updateOrInsert(
                 ['nip' => $data['nip']],
                 [
+                    'uuid' => (string) \Illuminate\Support\Str::uuid7(),
+                    'kode' => 'GRU-' . strtoupper(\Illuminate\Support\Str::random(6)),
                     'user_id' => $userId,
                     'nama' => $data['nama'],
                     'jenis_kelamin' => 'Laki-laki',

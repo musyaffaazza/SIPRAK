@@ -352,7 +352,7 @@
                     Foto Dokumentasi Lapangan
                 </h3>
                 <div class="max-w-md overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
-                    <img src="{{ asset('storage/' . $activeJurnal->bukti_url) }}"
+                    <img src="{{ route('files.jurnal', $activeJurnal->uuid ?? $activeJurnal->id) }}"
                          alt="Bukti kegiatan {{ $selectedSiswa->nama }}"
                          class="w-full h-auto object-cover">
                 </div>

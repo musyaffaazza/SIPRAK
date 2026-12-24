@@ -254,9 +254,9 @@ class SiswaPengajuanPklTest extends TestCase
         $this->get(route('wali-kelas.persetujuan.show', $pengajuan->id))
             ->assertOk()
             ->assertSee('Berkas Wajib Lengkap (3/3)')
-            ->assertSee('storage/' . $pengajuan->surat_izin_ortu_url, false)
-            ->assertSee('storage/' . $pengajuan->surat_kesediaan_dudi_url, false)
-            ->assertSee('storage/' . $pengajuan->pakta_integritas_url, false)
+            ->assertSee(route('files.pengajuan', [$pengajuan->uuid, 'surat_izin_ortu']), false)
+            ->assertSee(route('files.pengajuan', [$pengajuan->uuid, 'surat_kesediaan_dudi']), false)
+            ->assertSee(route('files.pengajuan', [$pengajuan->uuid, 'pakta_integritas']), false)
             ->assertSee('Tidak Dilampirkan');
 
         // 5. After Wali Kelas approves, Kaprog persetujuan page includes the 4 real berkas & view URLs

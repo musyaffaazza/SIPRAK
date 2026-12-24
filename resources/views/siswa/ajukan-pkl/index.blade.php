@@ -830,7 +830,7 @@
                                 <span class="text-[10px] font-semibold {{ $doc['required'] ? 'text-rose-600' : 'text-slate-400' }}">{{ $doc['required'] ? 'Wajib' : 'Opsional' }}</span>
                             </div>
                             @if($docPath)
-                                <a href="{{ asset('storage/' . $docPath) }}" target="_blank" rel="noopener noreferrer" class="shrink-0 rounded-full border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-700 transition">Lihat PDF</a>
+                                <a href="{{ route('files.pengajuan', [$pengajuan->uuid ?? $pengajuan->id, $doc['key']]) }}" target="_blank" rel="noopener noreferrer" class="shrink-0 rounded-full border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-700 transition">Lihat PDF</a>
                             @else
                                 <span class="shrink-0 rounded-full border {{ $doc['required'] ? 'border-amber-200 bg-amber-50 text-amber-700' : 'border-slate-200 bg-slate-50 text-slate-500' }} px-2.5 py-0.5 text-xs font-semibold">{{ $doc['required'] ? 'Belum Ada' : 'Tidak Dilampirkan' }}</span>
                             @endif
@@ -1249,7 +1249,7 @@
                             </div>
                             <div class="flex items-center gap-1.5 shrink-0">
                                 @if($existingPath)
-                                    <a href="{{ asset('storage/' . $existingPath) }}"
+                                    <a href="{{ route('files.pengajuan', [$pengajuan->uuid ?? $pengajuan->id, $doc['key']]) }}"
                                        target="_blank"
                                        rel="noopener noreferrer"
                                        data-berkas-view
