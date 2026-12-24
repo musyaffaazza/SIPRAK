@@ -12,46 +12,12 @@
     <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <!-- Tailwind CSS v3 CDN with forms plugin -->
-    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-
-    <!-- Tailwind Custom Configuration -->
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-                    },
-                    colors: {
-                        brand: {
-                            50: '#f0f5fa',
-                            100: '#dce8f4',
-                            200: '#bdd5ec',
-                            500: '#1e629e',
-                            700: '#103358',
-                            800: '#0f2942',
-                            900: '#081726',
-                        },
-                        accent: {
-                            cyan: '#0284c7',
-                            gold: '#eab308',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-
-    <!-- Custom Typography & Micro-interactions Styles -->
-    <style data-purpose="base-styling">
-        body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            -webkit-font-smoothing: antialiased;
-        }
-        .input-focus-ring:focus-within {
-            box-shadow: 0 0 0 3px rgba(15, 41, 66, 0.15);
-        }
+    @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
+        @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @endif
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; -webkit-font-smoothing: antialiased; }
+        .input-focus-ring:focus-within { box-shadow: 0 0 0 3px rgba(15, 41, 66, 0.15); }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased min-h-screen">
