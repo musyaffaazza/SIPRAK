@@ -20,6 +20,7 @@ use App\Http\Controllers\Siswa\Profil\ProfilController as SiswaProfilController;
 use App\Http\Controllers\Pembimbing\DashboardController as PembimbingDashboardController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\PrivateFileController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn() => redirect()->route('login'));
@@ -40,6 +41,12 @@ Route::get('/forgot-password', function () {
 Route::post('/forgot-password', [AuthController::class, 'resetPassword'])
     ->middleware('throttle:5,1')
     ->name('password.reset');
+
+Route::middleware('auth')->group(function () {
+    Route::get('/files/pengajuan/{identifier}/{document}', [PrivateFileController::class, 'pengajuan'])->name('files.pengajuan');
+    Route::get('/files/jurnal/{identifier}', [PrivateFileController::class, 'jurnal'])->name('files.jurnal');
+    Route::get('/files/absensi/{identifier}', [PrivateFileController::class, 'absensi'])->name('files.absensi');
+});
 
 Route::prefix('admin')->name('admin.')->middleware('admin.only')->group(function () {
     Route::get('/', fn() => redirect()->route('admin.jurusan.index'));

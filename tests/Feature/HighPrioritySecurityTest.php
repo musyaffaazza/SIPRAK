@@ -227,6 +227,44 @@ class HighPrioritySecurityTest extends TestCase
         ]);
     }
 
+    public function test_sensitive_document_download_requires_student_ownership_or_staff_scope(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('public');
+        $jurusanId = DB::table('jurusan')->insertGetId([
+            'kode' => 'RPL', 'nama' => 'Rekayasa Perangkat Lunak', 'singkatan' => 'RPL', 'status' => 'aktif',
+        ]);
+        $rombelId = DB::table('rombel')->insertGetId([
+            'nama_kode' => 'XII RPL 1', 'jurusan_id' => $jurusanId, 'tahun_ajaran' => '2026/2027', 'status' => 'aktif',
+        ]);
+        $studentUser = User::create([
+            'username' => 'file.owner', 'email' => 'file.owner@example.test', 'password_hash' => Hash::make('password123'),
+            'tipe_akun' => 'siswa', 'dibuat_pada' => now(),
+        ]);
+        $student = Siswa::create([
+            'user_id' => $studentUser->id, 'nis' => 'FILE001', 'nisn' => 'FILE001N', 'nama' => 'Pemilik Berkas',
+            'rombel_id' => $rombelId, 'jurusan_id' => $jurusanId, 'jenis_kelamin' => 'L', 'status_akun' => 'aktif',
+        ]);
+        $path = 'dokumen-pkl/surat_izin_ortu/izin.pdf';
+        Storage::disk('public')->put($path, 'pdf-content');
+        $pengajuan = \App\Models\PengajuanPkl::create([
+            'siswa_id' => $student->id, 'industri_id' => DB::table('industri')->insertGetId([
+                'nama' => 'PT File', 'alamat' => 'Bogor', 'kontak_nama' => 'PIC', 'kontak_no_hp' => '0812',
+                'kontak_email' => 'pic@file.test', 'kuota' => 1, 'status' => 'aktif', 'created_at' => now(), 'updated_at' => now(),
+            ]), 'tanggal_mulai' => now()->toDateString(), 'tanggal_selesai' => now()->addMonth()->toDateString(),
+            'surat_izin_ortu_url' => $path, 'status' => 'menunggu_walikelas', 'dibuat_pada' => now(),
+        ]);
+
+        $this->actingAs($studentUser);
+        $this->get(route('files.pengajuan', [$pengajuan->uuid, 'surat_izin_ortu']))->assertOk();
+
+        $otherUser = User::create([
+            'username' => 'file.other', 'email' => 'file.other@example.test', 'password_hash' => Hash::make('password123'),
+            'tipe_akun' => 'siswa', 'dibuat_pada' => now(),
+        ]);
+        $this->actingAs($otherUser);
+        $this->get(route('files.pengajuan', [$pengajuan->uuid, 'surat_izin_ortu']))->assertForbidden();
+    }
+
     public function test_admin_profile_upload_validates_image_mime_and_removes_previous_avatar(): void
     {
         Storage::fake('public');

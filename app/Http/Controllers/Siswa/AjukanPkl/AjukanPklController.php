@@ -68,13 +68,13 @@ class AjukanPklController extends SiswaController
             unset($data[$key]);
             $currentPath = $existing?->{$column};
             if ($request->hasFile($key)) {
-                $berkasData[$column] = $request->file($key)->store("dokumen-pkl/{$key}", 'public');
+                $berkasData[$column] = $request->file($key)->store("dokumen-pkl/{$key}", 'local');
                 if ($currentPath) {
-                    Storage::disk('public')->delete($currentPath);
+                    Storage::disk('local')->delete($currentPath);
                 }
             } elseif ($request->boolean("hapus_{$key}")) {
                 if ($currentPath) {
-                    Storage::disk('public')->delete($currentPath);
+                    Storage::disk('local')->delete($currentPath);
                 }
                 $berkasData[$column] = null;
             } else {
@@ -106,9 +106,9 @@ class AjukanPklController extends SiswaController
             'surat_balasan' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
         ]);
         $oldPath = $siswa->pengajuanPkl->dokumen_url;
-        $path = $request->file('surat_balasan')->store('surat-balasan', 'public');
+        $path = $request->file('surat_balasan')->store('surat-balasan', 'local');
         if ($oldPath && $oldPath !== $path) {
-            Storage::disk('public')->delete($oldPath);
+            Storage::disk('local')->delete($oldPath);
         }
         DB::table('pengajuan_pkl')->where('id', $siswa->pengajuanPkl->id)->update([
             'dokumen_url' => $path,

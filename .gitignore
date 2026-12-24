@@ -28,3 +28,4 @@ Thumbs.db
 /database/*.sqlite-journal
 sistem_pkl
 fix-laravel-permissions.bat
+/docs/

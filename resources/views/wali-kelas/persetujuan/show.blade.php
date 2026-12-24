@@ -69,7 +69,7 @@
                         <div class="mt-0.5 text-xs text-slate-600">{{ $file['deskripsi'] }}@if($path) • <span class="font-medium text-slate-800">{{ basename($path) }}</span>@endif</div>
                     </div>
                     @if($path)
-                        <a href="{{ asset('storage/' . $path) }}" target="_blank" rel="noopener noreferrer" class="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-center text-xs font-bold text-slate-800 shadow-2xs hover:bg-slate-50">◉ Lihat Berkas</a>
+                        <a href="{{ route('files.pengajuan', [$pengajuan->uuid ?? $pengajuan->id, $file['key']]) }}" target="_blank" rel="noopener noreferrer" class="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-center text-xs font-bold text-slate-800 shadow-2xs hover:bg-slate-50">◉ Lihat Berkas</a>
                         <span class="rounded-full border border-emerald-300 bg-emerald-50 px-3 py-1 text-center text-xs font-bold text-emerald-700">✓ {{ $file['ok_label'] }}</span>
                     @else
                         <span class="rounded-xl border border-slate-200 bg-slate-100 px-3.5 py-2 text-center text-xs font-semibold text-slate-400">Belum Diunggah</span>

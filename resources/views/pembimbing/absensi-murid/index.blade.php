@@ -505,7 +505,7 @@
                             </td>
                             <td class="py-4 px-4">
                                 @if(!empty($row->bukti_url))
-                                    <a href="{{ asset('storage/' . $row->bukti_url) }}" target="_blank" rel="noopener noreferrer" class="font-bold text-sky-700 hover:underline">
+                                    <a href="{{ route('files.absensi', $row->uuid ?? $row->id) }}" target="_blank" rel="noopener noreferrer" class="font-bold text-sky-700 hover:underline">
                                         {{ basename($row->bukti_url) }}
                                     </a>
                                 @else
