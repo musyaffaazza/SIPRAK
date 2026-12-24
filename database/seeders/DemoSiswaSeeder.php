@@ -42,11 +42,10 @@ class DemoSiswaSeeder extends Seeder
             'tipe_akun' => 'siswa',
         ]);
 
-        $azzaId = DB::table('siswa')->where('user_id', $azzaUserId)->value('id');
-        if (!$azzaId) {
-            $azzaId = DB::table('siswa')->insertGetId([
+        DB::table('siswa')->updateOrInsert(
+            ['nis' => '2026001'],
+            [
                 'user_id' => $azzaUserId,
-                'nis' => '2026001',
                 'nisn' => '0080000001',
                 'nama' => 'Azza',
                 'rombel_id' => $rombel?->id,
@@ -55,16 +54,9 @@ class DemoSiswaSeeder extends Seeder
                 'email' => 'azza@smkn1gunungputri.sch.id',
                 'status_akun' => 'aktif',
                 'status_pkl' => 'Menunggu Konfirmasi',
-            ]);
-        } else {
-            DB::table('siswa')->where('id', $azzaId)->update([
-                'nama' => 'Azza',
-                'rombel_id' => $rombel?->id,
-                'jurusan_id' => $jurusan?->id,
-                'status_akun' => 'aktif',
-                'status_pkl' => 'Menunggu Konfirmasi',
-            ]);
-        }
+            ]
+        );
+        $azzaId = DB::table('siswa')->where('nis', '2026001')->value('id');
 
         $industriId = DB::table('industri')->value('id');
         if ($azzaId && $industriId) {
@@ -99,9 +91,9 @@ class DemoSiswaSeeder extends Seeder
         ]);
 
         DB::table('siswa')->updateOrInsert(
-            ['user_id' => $hiiUserId],
+            ['nis' => '2026002'],
             [
-                'nis' => '2026002',
+                'user_id' => $hiiUserId,
                 'nisn' => '0080000002',
                 'nama' => 'hii',
                 'rombel_id' => $rombel?->id,
