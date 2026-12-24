@@ -416,7 +416,7 @@
                     </div>
 
                     <!-- Form submission -->
-                    <form action="{{ route('wali-kelas.jurnal.catatan', $activeJurnal->id) }}" method="POST" class="space-y-4">
+                    <form action="{{ route('wali-kelas.jurnal.catatan', $activeJurnal->uuid ?? $activeJurnal->id) }}" method="POST" class="space-y-4">
                         @csrf
                         <div>
                             <textarea name="catatan"

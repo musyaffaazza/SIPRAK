@@ -236,12 +236,13 @@ class PembimbingDaftarMuridPaginationTest extends TestCase
             'tipe_akun' => 'guru',
             'dibuat_pada' => now(),
         ]);
-        Guru::create([
+        $kaprogGuru = Guru::create([
             'user_id' => $kaprogUser->id,
             'nip' => 'NIP-KAPROG-SLIDE',
             'nama' => 'Kaprog Slide',
             'roles_list' => ['Kaprog'],
         ]);
+        DB::table('jurusan')->where('kode', 'RPL')->update(['kaprog_guru_id' => $kaprogGuru->id]);
 
         foreach (['kaprog.murid-pkl.index', 'kaprog.penempatan-industri.index', 'kaprog.persetujuan.index'] as $routeName) {
             $this->actingAs($kaprogUser->fresh())
@@ -257,12 +258,13 @@ class PembimbingDaftarMuridPaginationTest extends TestCase
             'tipe_akun' => 'guru',
             'dibuat_pada' => now(),
         ]);
-        Guru::create([
+        $waliGuru = Guru::create([
             'user_id' => $waliUser->id,
             'nip' => 'NIP-WALI-SLIDE',
             'nama' => 'Wali Slide',
             'roles_list' => ['Wali Kelas'],
         ]);
+        DB::table('rombel')->where('nama_kode', 'XII RPL 1')->update(['wali_kelas_guru_id' => $waliGuru->id]);
 
         foreach (['wali-kelas.murid.index', 'wali-kelas.persetujuan.index', 'wali-kelas.absensi.index'] as $routeName) {
             $this->actingAs($waliUser->fresh())

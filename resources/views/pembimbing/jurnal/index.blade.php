@@ -641,7 +641,7 @@ document.addEventListener('keydown', function (e) {
                 </span>
             </div>
         @else
-            <form method="POST" action="{{ route('pembimbing.jurnal.review', $active->id) }}" class="space-y-4">
+            <form method="POST" action="{{ route('pembimbing.jurnal.review', $active->uuid ?? $active->id) }}" class="space-y-4">
                 @csrf
                 <textarea name="catatan"
                           rows="4"

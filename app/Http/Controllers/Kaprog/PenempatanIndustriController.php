@@ -12,13 +12,18 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class PenempatanIndustriController extends Controller
 {
+    protected function jurusanId(Request $request): int
+    {
+        return $this->resolveKaprogJurusanId($request);
+    }
+
     /**
      * Display the list of partner industries with quota metrics matching the design.
      */
     public function index(Request $request)
     {
-        $jurusan = Jurusan::where('kode', 'RPL')->first();
-        $jurusanId = $jurusan?->id ?? 1;
+        $jurusanId = $this->jurusanId($request);
+        $jurusan = Jurusan::findOrFail($jurusanId);
 
         $perPage = $this->resolvePerPage($request);
         $search = $request->get('search');
@@ -117,7 +122,8 @@ class PenempatanIndustriController extends Controller
             'status_kemitraan' => 'nullable|string',
         ]);
 
-        $jurusan = Jurusan::where('kode', 'RPL')->first();
+        $jurusanId = $this->jurusanId($request);
+        $jurusan = Jurusan::findOrFail($jurusanId);
 
         $industri = Industri::create([
             'nama' => $request->nama,
@@ -142,9 +148,12 @@ class PenempatanIndustriController extends Controller
     /**
      * Export recap matrix of industry placements to CSV.
      */
-    public function export(): StreamedResponse
+    public function export(Request $request): StreamedResponse
     {
-        $industris = Industri::orderByRaw('(kuota_terisi / kuota) DESC')->get();
+        $jurusanId = $this->jurusanId($request);
+        $industris = Industri::whereHas('jurusans', fn ($query) => $query->where('jurusan.id', $jurusanId))
+            ->orderByRaw('(kuota_terisi / kuota) DESC')
+            ->get();
         $fileName = 'rekap_penempatan_industri_rpl_' . date('Ymd_His') . '.csv';
 
         $headers = [
@@ -178,15 +187,15 @@ class PenempatanIndustriController extends Controller
 
                 fputcsv($output, [
                     $index + 1,
-                    $ind->nama,
-                    $ind->bidang_usaha,
-                    $ind->alamat ?: $ind->wilayah,
+                    $this->safeCsvCell($ind->nama),
+                    $this->safeCsvCell($ind->bidang_usaha),
+                    $this->safeCsvCell($ind->alamat ?: $ind->wilayah),
                     $ind->kuota,
                     $ind->kuota_terisi,
                     $sisa,
                     $percent . '%',
-                    $ind->pembimbing_nama ?: 'Belum Ditugaskan',
-                    $ind->status_kemitraan ?: 'Aktif'
+                    $this->safeCsvCell($ind->pembimbing_nama ?: 'Belum Ditugaskan'),
+                    $this->safeCsvCell($ind->status_kemitraan ?: 'Aktif'),
                 ]);
             }
 

@@ -3,12 +3,15 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 class Guru extends Model
 {
     protected $table = 'guru';
 
     protected $fillable = [
+        'uuid',
+        'kode',
         'user_id',
         'nip',
         'nuptk',
@@ -25,6 +28,31 @@ class Guru extends Model
         'jurusan_id',
         'ttd_elektronik_url',
     ];
+
+    public function getRouteKeyName(): string
+    {
+        return 'uuid';
+    }
+
+    protected static function booted(): void
+    {
+        static::creating(function (Guru $guru) {
+            if (empty($guru->uuid)) {
+                $guru->uuid = (string) Str::uuid7();
+            }
+            if (empty($guru->kode)) {
+                $guru->kode = 'GRU-' . strtoupper(Str::random(6));
+            }
+        });
+
+        static::created(function (Guru $guru) {
+            $canonical = 'GRU-' . str_pad((string) $guru->id, 6, '0', STR_PAD_LEFT);
+            if ($guru->kode !== $canonical && !static::where('kode', $canonical)->exists()) {
+                $guru->kode = $canonical;
+                $guru->saveQuietly();
+            }
+        });
+    }
 
     protected function casts(): array
     {

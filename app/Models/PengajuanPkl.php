@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 class PengajuanPkl extends Model
 {
@@ -44,6 +45,7 @@ class PengajuanPkl extends Model
     ];
 
     protected $fillable = [
+        'uuid',
         'siswa_id',
         'industri_id',
         'tanggal_mulai',
@@ -56,6 +58,20 @@ class PengajuanPkl extends Model
         'status',
         'dibuat_pada',
     ];
+
+    public function getRouteKeyName(): string
+    {
+        return 'uuid';
+    }
+
+    protected static function booted(): void
+    {
+        static::creating(function (PengajuanPkl $pengajuan) {
+            if (empty($pengajuan->uuid)) {
+                $pengajuan->uuid = (string) Str::uuid7();
+            }
+        });
+    }
 
     protected function casts(): array
     {

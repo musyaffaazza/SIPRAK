@@ -18,140 +18,33 @@ use App\Http\Controllers\Siswa\Jurnal\JurnalController as SiswaJurnalController;
 use App\Http\Controllers\Siswa\Nilai\NilaiController as SiswaNilaiController;
 use App\Http\Controllers\Siswa\Profil\ProfilController as SiswaProfilController;
 use App\Http\Controllers\Pembimbing\DashboardController as PembimbingDashboardController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Auth\AuthController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn() => redirect()->route('login'));
 
 Route::get('/login', fn() => view()->exists('login') ? view('login') : view('auth.login'))->name('login');
 
-Route::post('/login', function (\Illuminate\Http\Request $request) {
-    $request->validate([
-        'user_id' => ['required', 'string'],
-        'password' => ['required', 'string'],
-    ]);
+Route::post('/login', [AuthController::class, 'login'])
+    ->middleware('throttle:5,1')
+    ->name('login.post');
 
-    $userId = trim($request->input('user_id'));
-    $password = $request->input('password');
-
-    $account = \App\Models\User::where('username', $userId)->orWhere('email', $userId)->first();
-    if (!$account) {
-        $account = \App\Models\Guru::where('nip', $userId)->orWhere('email', $userId)->with('user')->first()?->user;
-    }
-    if (!$account) {
-        $account = \App\Models\Siswa::where(function ($query) use ($userId) {
-            $query->where('nisn', $userId)->orWhere('nis', $userId)->orWhere('email', $userId);
-        })->with('user')->first()?->user;
-    }
-
-    if ($account && \Illuminate\Support\Facades\Hash::check($password, $account->password_hash)) {
-        \Illuminate\Support\Facades\Auth::login($account, $request->boolean('remember'));
-        $request->session()->regenerate();
-
-        $user = \Illuminate\Support\Facades\Auth::user();
-        if ($user->hasRole('siswa')) {
-            return redirect()->route('siswa.dashboard');
-        }
-
-        if ($user->hasRole('wali-kelas')) {
-            return redirect()->route('wali-kelas.murid.index');
-        }
-
-        if ($user->hasRole('kaprog')) {
-            return redirect()->route('kaprog.murid-pkl.index');
-        }
-
-        if ($user->hasRole('pembimbing')) {
-            return redirect()->route('pembimbing.murid.index');
-        }
-
-        // Akun administrator bawaan dari database diarahkan ke panel admin.
-        if ($user->hasRole('admin')) {
-            return redirect()->route('admin.jurusan.index');
-        }
-
-        // Guru dengan data & role selain Wali Kelas/Kaprog (mis. Pembimbing PKL
-        // atau Guru) belum punya halaman sendiri. Jangan jatuh ke panel admin.
-        \Illuminate\Support\Facades\Auth::logout();
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
-
-        return redirect()->route('login')->withErrors([
-            'user_id' => 'Akun Anda belum memiliki halaman sesuai role (Wali Kelas / Kaprog), sehingga tidak dapat mengakses panel admin. Silakan hubungi administrator.',
-        ]);
-    }
-
-    return back()->withErrors(['user_id' => 'USER ID atau kata sandi salah.'])->onlyInput('user_id');
-})->name('login.post');
-
-Route::post('/logout', function (\Illuminate\Http\Request $request) {
-    \Illuminate\Support\Facades\Auth::logout();
-    $request->session()->invalidate();
-    $request->session()->regenerateToken();
-    return redirect()->route('login');
-})->name('logout');
+Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 // Forgot password: show form & handle reset
 Route::get('/forgot-password', function () {
     return view()->exists('forgot-password') ? view('forgot-password') : view('auth.forgot-password');
 })->name('password.request');
 
-Route::post('/forgot-password', function (\Illuminate\Http\Request $request) {
-    $data = $request->validate([
-        'user_id' => ['required', 'string', 'max:50'],
-        'current_password' => ['required', 'string'],
-        'password' => ['required', 'string', 'min:8', 'confirmed'],
-    ]);
-
-    $userId = trim($data['user_id']);
-    $user = \App\Models\User::where('username', $userId)->first();
-    if (!$user) {
-        $user = \App\Models\Guru::where('nip', $userId)->with('user')->first()?->user;
-    }
-    if (!$user) {
-        $user = \App\Models\Siswa::where(function ($query) use ($userId) {
-            $query->where('nisn', $userId)->orWhere('nis', $userId);
-        })->with('user')->first()?->user;
-    }
-
-    if (!$user) {
-        return back()->withErrors(['user_id' => 'USER ID tidak ditemukan.'])->withInput();
-    }
-
-    if (!\Illuminate\Support\Facades\Hash::check($data['current_password'], $user->password_hash)) {
-        return back()->withErrors(['current_password' => 'Password lama salah.'])->withInput();
-    }
-
-    $user->password_hash = \Illuminate\Support\Facades\Hash::make($data['password']);
-    $user->save();
-
-    return redirect()->route('login')->with('success', 'Kata sandi berhasil diubah. Silakan login dengan kata sandi baru.');
-})->name('password.reset');
+Route::post('/forgot-password', [AuthController::class, 'resetPassword'])
+    ->middleware('throttle:5,1')
+    ->name('password.reset');
 
 Route::prefix('admin')->name('admin.')->middleware('admin.only')->group(function () {
     Route::get('/', fn() => redirect()->route('admin.jurusan.index'));
-    Route::get('/profile', function () {
-        $user = \Illuminate\Support\Facades\Auth::user();
-        return view('admin.profile.index', compact('user'));
-    })->name('profile');
-    Route::put('/profile', function (\Illuminate\Http\Request $request) {
-        $user = \Illuminate\Support\Facades\Auth::user();
-        $data = $request->validate([
-            'password' => ['nullable', 'string', 'min:8', 'confirmed'],
-            'avatar' => ['nullable', 'image', 'max:2048'],
-        ]);
-
-        if (!empty($data['password'])) {
-            $user->password_hash = \Illuminate\Support\Facades\Hash::make($data['password']);
-        }
-        if ($request->hasFile('avatar')) {
-            if ($user->avatar_url) {
-                \Illuminate\Support\Facades\Storage::disk('public')->delete($user->avatar_url);
-            }
-            $user->avatar_url = $request->file('avatar')->store('profile', 'public');
-        }
-        $user->save();
-        return redirect()->route('admin.profile')->with('success', 'Profil berhasil diperbarui.');
-    })->name('profile.update');
+    Route::get('/profile', [ProfileController::class, 'showAdmin'])->name('profile');
+    Route::put('/profile', [ProfileController::class, 'updateAdmin'])->name('profile.update');
 
     // Jurusan
     Route::get('/jurusan', [JurusanController::class, 'index'])->name('jurusan.index');
@@ -241,30 +134,8 @@ Route::prefix('kaprog')->name('kaprog.')->middleware(['auth', 'role.only:kaprog'
     Route::get('/', fn() => redirect()->route('kaprog.murid-pkl.index'));
 
     // Profile
-    Route::get('/profile', function () {
-        $user = \Illuminate\Support\Facades\Auth::user();
-        return view('kaprog.profile.index', compact('user'));
-    })->name('profile');
-    Route::put('/profile', function (\Illuminate\Http\Request $request) {
-        $user = \Illuminate\Support\Facades\Auth::user();
-        $data = $request->validate([
-            'password' => ['nullable', 'string', 'min:8', 'confirmed'],
-            'avatar' => ['nullable', 'image', 'max:2048'],
-        ]);
-
-        if (!empty($data['password'])) {
-            $user->password_hash = \Illuminate\Support\Facades\Hash::make($data['password']);
-        }
-        if ($request->hasFile('avatar')) {
-            if ($user->avatar_url) {
-                \Illuminate\Support\Facades\Storage::disk('public')->delete($user->avatar_url);
-            }
-            $user->avatar_url = $request->file('avatar')->store('profile', 'public');
-        }
-        $user->save();
-
-        return redirect()->route('kaprog.profile')->with('success', 'Profil berhasil diperbarui.');
-    })->name('profile.update');
+    Route::get('/profile', [ProfileController::class, 'showKaprog'])->name('profile');
+    Route::put('/profile', [ProfileController::class, 'updateKaprog'])->name('profile.update');
 
     // Murid PKL
     Route::get('/murid-pkl', [MuridPklController::class, 'index'])->name('murid-pkl.index');

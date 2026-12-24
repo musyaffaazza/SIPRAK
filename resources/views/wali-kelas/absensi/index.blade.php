@@ -132,7 +132,7 @@
             </div>
 
             <!-- Download PDF Button -->
-            <a href="{{ route('wali-kelas.absensi.pdf', ['siswa_id' => $selectedSiswa->id, 'periode' => $periode]) }}"
+            <a href="{{ route('wali-kelas.absensi.pdf', ['siswa_id' => $selectedSiswa->uuid ?? $selectedSiswa->id, 'periode' => $periode]) }}"
                target="_blank"
                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0f2942] hover:bg-[#143657] text-white text-xs font-bold shadow-xs transition cursor-pointer">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

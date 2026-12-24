@@ -10,10 +10,25 @@ use App\Models\Industri;
 use App\Models\Siswa;
 use App\Models\Rombel;
 use App\Models\Guru;
+use App\Support\PublicIdentifier;
 use Illuminate\Support\Facades\DB;
 
 class PersetujuanPklController extends Controller
 {
+    protected function jurusanId(Request $request): int
+    {
+        return $this->resolveKaprogJurusanId($request);
+    }
+
+    protected function scopedPengajuan(Request $request, string $identifier): ?PengajuanPkl
+    {
+        $jurusanId = $this->jurusanId($request);
+
+        return PublicIdentifier::resolveNullable($identifier, fn ($column, $value) => PengajuanPkl::where($column, $value)
+            ->where('status', 'menunggu_kaprog')
+            ->whereHas('siswa', fn ($query) => $query->where('jurusan_id', $jurusanId)));
+    }
+
     /**
      * Pastikan data pengajuan PKL terhubung nyata dengan database siswa & industri.
      */
@@ -24,8 +39,8 @@ class PersetujuanPklController extends Controller
 
     public function index(Request $request)
     {
-        $jurusan = Jurusan::where('kode', 'RPL')->first();
-        $jurusanId = $jurusan?->id ?? 1;
+        $jurusanId = $this->jurusanId($request);
+        $jurusan = Jurusan::findOrFail($jurusanId);
 
         $this->ensureDatabaseDataSynced($jurusanId);
 
@@ -119,6 +134,7 @@ class PersetujuanPklController extends Controller
 
             return [
                 'id' => $p->id,
+                'uuid' => $p->uuid,
                 'siswa_id' => $siswa?->id,
                 'nisn' => $siswa?->nisn ?? '-',
                 'nama' => $siswa?->nama ?? 'Siswa RPL',
@@ -183,7 +199,7 @@ class PersetujuanPklController extends Controller
 
     public function approve(Request $request, $id)
     {
-        $pengajuan = PengajuanPkl::whereKey($id)->where('status', 'menunggu_kaprog')->first();
+        $pengajuan = $this->scopedPengajuan($request, $id);
         if (!$pengajuan) {
             return redirect()->back()->withErrors(['pengajuan' => 'Pengajuan harus disetujui Wali Kelas terlebih dahulu.']);
         }
@@ -201,10 +217,12 @@ class PersetujuanPklController extends Controller
 
     public function batchApprove(Request $request)
     {
+        $jurusanId = $this->jurusanId($request);
         $ids = $request->input('selected_ids', []);
         if (!empty($ids)) {
             $ids = PengajuanPkl::whereIn('id', $ids)
                 ->where('status', 'menunggu_kaprog')
+                ->whereHas('siswa', fn ($query) => $query->where('jurusan_id', $jurusanId))
                 ->pluck('id');
             PengajuanPkl::whereIn('id', $ids)->update(['status' => 'disetujui']);
             
@@ -219,7 +237,7 @@ class PersetujuanPklController extends Controller
     public function reject(Request $request, $id)
     {
         $catatan = $request->input('catatan', 'Pengajuan ditolak / perlu revisi industri.');
-        $pengajuan = PengajuanPkl::whereKey($id)->where('status', 'menunggu_kaprog')->first();
+        $pengajuan = $this->scopedPengajuan($request, $id);
         if (!$pengajuan) {
             return redirect()->back()->withErrors(['pengajuan' => 'Pengajuan harus disetujui Wali Kelas terlebih dahulu.']);
         }
@@ -231,7 +249,7 @@ class PersetujuanPklController extends Controller
 
     public function dispensasi(Request $request, $id)
     {
-        $pengajuan = PengajuanPkl::whereKey($id)->where('status', 'menunggu_kaprog')->first();
+        $pengajuan = $this->scopedPengajuan($request, $id);
         if (!$pengajuan) {
             return redirect()->back()->withErrors(['pengajuan' => 'Pengajuan harus disetujui Wali Kelas terlebih dahulu.']);
         }
@@ -252,8 +270,8 @@ class PersetujuanPklController extends Controller
             'Expires' => '0',
         ];
 
-        $jurusan = Jurusan::where('kode', 'RPL')->first();
-        $jurusanId = $jurusan?->id ?? 1;
+        $jurusanId = $this->jurusanId($request);
+        $jurusan = Jurusan::findOrFail($jurusanId);
 
         $pengajuans = PengajuanPkl::with(['siswa.rombel', 'industri'])
             ->whereHas('siswa', fn ($q) => $q->where('jurusan_id', $jurusanId))
@@ -268,12 +286,12 @@ class PersetujuanPklController extends Controller
             foreach ($pengajuans as $p) {
                 fputcsv($file, [
                     $no++,
-                    $p->siswa?->nama ?? '-',
-                    $p->siswa?->nisn ?? '-',
-                    $p->siswa?->rombel?->nama_kode ?? 'XII RPL',
-                    $p->industri?->nama ?? '-',
-                    $p->industri?->bidang_usaha ?? 'Software Engineering',
-                    ucfirst(str_replace('_', ' ', $p->status)),
+                    $this->safeCsvCell($p->siswa?->nama ?? '-'),
+                    $this->safeCsvCell($p->siswa?->nisn ?? '-'),
+                    $this->safeCsvCell($p->siswa?->rombel?->nama_kode ?? 'XII RPL'),
+                    $this->safeCsvCell($p->industri?->nama ?? '-'),
+                    $this->safeCsvCell($p->industri?->bidang_usaha ?? 'Software Engineering'),
+                    $this->safeCsvCell(ucfirst(str_replace('_', ' ', $p->status))),
                 ]);
             }
 

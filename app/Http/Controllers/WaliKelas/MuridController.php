@@ -9,6 +9,7 @@ use App\Models\Rombel;
 use App\Models\Guru;
 use App\Models\PengajuanPkl;
 use App\Models\Industri;
+use App\Support\PublicIdentifier;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -92,7 +93,32 @@ class MuridController extends Controller
         $user = Auth::user();
         $guru = $user?->guru;
 
-        // 1. If logged in teacher is assigned as wali kelas
+        if ($user?->hasRole('admin')) {
+            if ($request->filled('rombel_id')) {
+                $r = Rombel::find($request->rombel_id);
+                if ($r) {
+                    return $r;
+                }
+            }
+
+            return Rombel::where('nama_kode', 'XII RPL 2')
+                ->orWhere('nama_rombel', 'XII RPL 2')
+                ->first() ?? Rombel::first();
+        }
+
+        if ($request->filled('rombel_id')) {
+            $requestedId = (int) $request->input('rombel_id');
+            if ($guru) {
+                $ownedRombel = Rombel::whereKey($requestedId)
+                    ->where('wali_kelas_guru_id', $guru->id)
+                    ->first();
+                if ($ownedRombel) {
+                    return $ownedRombel;
+                }
+            }
+            abort(403, 'Anda tidak memiliki akses ke rombel ini.');
+        }
+
         if ($guru) {
             $rombel = Rombel::where('wali_kelas_guru_id', $guru->id)->first();
             if ($rombel) {
@@ -100,16 +126,7 @@ class MuridController extends Controller
             }
         }
 
-        // 2. If specified by parameter (for admin or testing)
-        if ($request->filled('rombel_id')) {
-            $r = Rombel::find($request->rombel_id);
-            if ($r) return $r;
-        }
-
-        // 3. Fallback to XII RPL 2 matching screenshot
-        return Rombel::where('nama_kode', 'XII RPL 2')
-            ->orWhere('nama_rombel', 'XII RPL 2')
-            ->first() ?? Rombel::first();
+        abort(403, 'Akun wali kelas belum terhubung ke rombel yang diampu.');
     }
 
     protected function pendingApprovalCount(int $rombelId): int
@@ -295,10 +312,9 @@ class MuridController extends Controller
     public function showPersetujuan(Request $request, $id)
     {
         $rombel = $this->resolveRombel($request);
-        $pengajuan = PengajuanPkl::with(['siswa.rombel.jurusan', 'siswa.user', 'industri', 'penugasan.pembimbing'])
-            ->whereKey($id)
-            ->whereHas('siswa', fn ($q) => $q->where('rombel_id', $rombel->id))
-            ->firstOrFail();
+        $pengajuan = PublicIdentifier::resolve((string) $id, fn ($column, $value) => PengajuanPkl::with(['siswa.rombel.jurusan', 'siswa.user', 'industri', 'penugasan.pembimbing'])
+            ->where($column, $value)
+            ->whereHas('siswa', fn ($q) => $q->where('rombel_id', $rombel->id)));
 
         $siswa = $pengajuan->siswa;
         $industri = $pengajuan->industri;
@@ -333,7 +349,7 @@ class MuridController extends Controller
         $filename = 'Rekap_Murid_PKL_' . str_replace(' ', '_', $rombel->nama_rombel ?: 'XII_RPL_2') . '_' . date('Ymd') . '.csv';
 
         $headers = [
-            'Content-Type' => 'text/csv',
+            'Content-Type' => 'text/csv; charset=UTF-8',
             'Content-Disposition' => "attachment; filename=\"$filename\"",
             'Pragma' => 'no-cache',
             'Cache-Control' => 'must-revalidate, post-check=0, pre-check=0',
@@ -352,13 +368,13 @@ class MuridController extends Controller
 
                 fputcsv($handle, [
                     $idx + 1,
-                    $s->nama,
-                    $s->nisn,
-                    $s->nis,
-                    $s->pengajuanPkl?->industri?->nama ?? '-',
-                    $posisi,
-                    $pembimbing,
-                    $status,
+                    $this->safeCsvCell($s->nama),
+                    $this->safeCsvCell($s->nisn),
+                    $this->safeCsvCell($s->nis),
+                    $this->safeCsvCell($s->pengajuanPkl?->industri?->nama ?? '-'),
+                    $this->safeCsvCell($posisi),
+                    $this->safeCsvCell($pembimbing),
+                    $this->safeCsvCell($status),
                 ]);
             }
 
@@ -547,10 +563,9 @@ class MuridController extends Controller
     public function approve(Request $request, $id)
     {
         $rombel = $this->resolveRombel($request);
-        $pengajuan = PengajuanPkl::whereKey($id)
+        $pengajuan = PublicIdentifier::resolve((string) $id, fn ($column, $value) => PengajuanPkl::where($column, $value)
             ->whereIn('status', ['menunggu_walikelas', 'menunggu'])
-            ->whereHas('siswa', fn ($q) => $q->where('rombel_id', $rombel->id))
-            ->firstOrFail();
+            ->whereHas('siswa', fn ($q) => $q->where('rombel_id', $rombel->id)));
         $user = Auth::user();
         $guru = $user?->guru;
 
@@ -577,10 +592,9 @@ class MuridController extends Controller
     public function reject(Request $request, $id)
     {
         $rombel = $this->resolveRombel($request);
-        $pengajuan = PengajuanPkl::whereKey($id)
+        $pengajuan = PublicIdentifier::resolve((string) $id, fn ($column, $value) => PengajuanPkl::where($column, $value)
             ->whereIn('status', ['menunggu_walikelas', 'menunggu'])
-            ->whereHas('siswa', fn ($q) => $q->where('rombel_id', $rombel->id))
-            ->firstOrFail();
+            ->whereHas('siswa', fn ($q) => $q->where('rombel_id', $rombel->id)));
         $user = Auth::user();
         $guru = $user?->guru;
 
@@ -714,8 +728,10 @@ class MuridController extends Controller
 
         // Selected student
         $selectedSiswa = Siswa::with(['pengajuanPkl.industri', 'penugasanPembimbing.pembimbing'])
-            ->where('id', $siswa_id)
-            ->orWhere('nisn', $siswa_id)
+            ->where('rombel_id', $rombel->id)
+            ->where(function ($query) use ($siswa_id) {
+                $query->where('id', $siswa_id)->orWhere('nisn', $siswa_id);
+            })
             ->first();
 
         if (!$selectedSiswa) {
@@ -791,7 +807,22 @@ class MuridController extends Controller
      */
     public function simpanCatatanJurnal(Request $request, $id)
     {
-        $catatan = $request->input('catatan');
+        $rombel = $this->resolveRombel($request);
+        $jurnal = DB::table('jurnal')->where('id', $id)->first();
+        if (!$jurnal) {
+            abort(404, 'Data jurnal tidak ditemukan.');
+        }
+
+        $isOwned = Siswa::where('id', $jurnal->siswa_id)
+            ->where('rombel_id', $rombel->id)
+            ->exists();
+        abort_unless($isOwned, 403, 'Anda tidak memiliki akses ke jurnal siswa ini.');
+
+        $data = $request->validate([
+            'catatan' => ['nullable', 'string', 'max:2000'],
+        ]);
+
+        $catatan = $data['catatan'] ?? null;
         if (!empty($catatan)) {
             DB::table('jurnal')->where('id', $id)->update([
                 'status' => 'disetujui',
@@ -886,8 +917,10 @@ class MuridController extends Controller
         // Selected student
         if ($siswa_id) {
             $selectedSiswa = Siswa::with(['pengajuanPkl.industri', 'penugasanPembimbing.pembimbing'])
-                ->where('id', $siswa_id)
-                ->orWhere('nisn', $siswa_id)
+                ->where('rombel_id', $rombel->id)
+                ->where(function ($query) use ($siswa_id) {
+                    $query->where('id', $siswa_id)->orWhere('nisn', $siswa_id);
+                })
                 ->first();
         } else {
             $selectedSiswa = Siswa::with(['pengajuanPkl.industri', 'penugasanPembimbing.pembimbing'])
@@ -1190,8 +1223,15 @@ class MuridController extends Controller
      */
     public function simpanSupervisi(Request $request, $siswa_id)
     {
-        $note = $request->input('catatan');
-        session(['supervisi_note_' . $siswa_id => $note]);
+        $rombel = $this->resolveRombel($request);
+        $owned = Siswa::where('id', $siswa_id)->where('rombel_id', $rombel->id)->exists();
+        abort_unless($owned, 403, 'Anda tidak memiliki akses ke data siswa ini.');
+
+        $data = $request->validate([
+            'catatan' => ['nullable', 'string', 'max:2000'],
+        ]);
+
+        session(['supervisi_note_' . $siswa_id => $data['catatan'] ?? null]);
 
         return back()->with('success', 'Catatan supervisi berhasil disimpan dan terekam dalam rekap kehadiran siswa.');
     }
@@ -1201,13 +1241,16 @@ class MuridController extends Controller
      */
     public function unduhAbsensiPdf(Request $request, $siswa_id = null)
     {
+        $rombel = $this->resolveRombel($request);
         $selectedSiswa = Siswa::with(['pengajuanPkl.industri', 'penugasanPembimbing.pembimbing'])
-            ->where('id', $siswa_id)
-            ->orWhere('nisn', $siswa_id)
+            ->where('rombel_id', $rombel->id)
+            ->where(function ($query) use ($siswa_id) {
+                $query->where('id', $siswa_id)->orWhere('nisn', $siswa_id);
+            })
             ->first();
 
         if (!$selectedSiswa) {
-            $selectedSiswa = Siswa::where('nama', 'LIKE', '%Raka%')->first();
+            abort(404, 'Data siswa tidak ditemukan.');
         }
 
         $rawPeriode = $request->get('periode', $request->get('bulan', '2026-09'));

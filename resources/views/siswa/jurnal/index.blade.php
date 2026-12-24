@@ -205,7 +205,7 @@
                                 'waktu_hadir' => $waktuKehadiran,
                                 'status_hadir' => $statusKehadiran,
                                 'edit_url' => route('siswa.jurnal.tulis', ['id' => $item->id, 'tanggal' => $item->tanggal]),
-                                'cetak_url' => route('siswa.jurnal.cetak', $item->id),
+                                'cetak_url' => route('siswa.jurnal.cetak', $item->uuid ?? $item->id),
                             ];
                         @endphp
                         <tr class="hover:bg-slate-50/70 transition">
