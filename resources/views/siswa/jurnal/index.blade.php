@@ -254,9 +254,12 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="4" class="py-12 px-6 text-center">
-                                <p class="text-sm font-bold text-slate-700">Belum ada entri jurnal</p>
-                                <p class="mt-1 text-xs text-slate-500">Klik tombol “Tulis Jurnal” untuk mencatat kegiatan harian PKL Anda.</p>
+                            <td colspan="4" class="p-5">
+                                <x-ui.empty-state
+                                    title="Belum ada entri jurnal"
+                                    message="Catat kegiatan PKL untuk mulai membangun riwayat jurnal Anda."
+                                    :action="route('siswa.jurnal.tulis')"
+                                    action-label="Tulis jurnal" />
                             </td>
                         </tr>
                     @endforelse
