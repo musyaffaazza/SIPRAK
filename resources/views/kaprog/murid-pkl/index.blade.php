@@ -1,6 +1,6 @@
 @extends('layouts.kaprog')
 
-@section('title', 'Murid PKL — Rekayasa Perangkat Lunak | SIPRAK')
+@section('title', 'Murid PKL — ' . ($jurusan->nama ?? 'Jurusan') . ' | SIPRAK')
 
 @section('content')
 <div x-data="{
@@ -8,32 +8,16 @@
 }">
     <!-- Page Header -->
     <div class="mb-6">
-        <!-- Main Title & Action Buttons -->
-        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-            <div>
-                <div class="flex items-center gap-3 flex-wrap">
-                    <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
-                        Murid PKL — Rekayasa Perangkat Lunak
-                    </h1>
-                </div>
-                <p class="text-xs text-slate-500 mt-1.5 leading-relaxed max-w-3xl">
-                    Monitoring komprehensif dan rekapitulasi penempatan, presensi, serta progres magang {{ $totalSiswa }} siswa{{ $rombels->isNotEmpty() ? ' lintas rombel (' . $rombels->pluck('nama_kode')->filter()->implode(', ') . ')' : '' }}.
-                </p>
+        <!-- Main Title -->
+        <div>
+            <div class="flex items-center gap-3 flex-wrap">
+                <h1 class="text-xl sm:text-2xl font-extrabold text-[#0f2942] tracking-tight">
+                    Murid PKL — {{ $jurusan->nama }}
+                </h1>
             </div>
-
-            <!-- Action Buttons -->
-            <div class="flex items-center gap-2.5 shrink-0">
-                <x-ui.export-button :href="route('kaprog.murid-pkl.export')" size="sm" />
-
-                <button type="button"
-                        @click="openModalTambah = true"
-                        class="inline-flex items-center gap-2 px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl transition shadow-xs">
-                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
-                    </svg>
-                    <span>Tambah Penempatan Baru</span>
-                </button>
-            </div>
+            <p class="text-xs text-slate-500 mt-1.5 leading-relaxed max-w-3xl">
+                Monitoring komprehensif dan rekapitulasi penempatan, presensi, serta progres magang {{ $totalSiswa }} siswa{{ $rombels->isNotEmpty() ? ' lintas rombel (' . $rombels->pluck('nama_kode')->filter()->implode(', ') . ')' : '' }}.
+            </p>
         </div>
     </div>
 
@@ -53,7 +37,7 @@
                     </div>
                 </div>
                 <div class="flex items-baseline gap-2 mt-2">
-                    <span class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">{{ $totalSiswa }}</span>
+                    <span class="text-2xl font-black text-slate-900 tracking-tight">{{ $totalSiswa }}</span>
                     <span class="text-xs font-bold text-slate-400">Siswa</span>
                 </div>
             </div>
@@ -73,7 +57,7 @@
                     </div>
                 </div>
                 <div class="flex items-baseline gap-2 mt-2">
-                    <span class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">{{ $sudahDitempatkan }}</span>
+                    <span class="text-2xl font-black text-slate-900 tracking-tight">{{ $sudahDitempatkan }}</span>
                     <span class="text-xs font-bold text-slate-400">Siswa</span>
                 </div>
             </div>
@@ -93,7 +77,7 @@
                     </div>
                 </div>
                 <div class="flex items-baseline gap-2 mt-2">
-                    <span class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">{{ $menungguKonfirmasi }}</span>
+                    <span class="text-2xl font-black text-slate-900 tracking-tight">{{ $menungguKonfirmasi }}</span>
                     <span class="text-xs font-bold text-slate-400">Siswa</span>
                 </div>
             </div>
@@ -113,188 +97,261 @@
                     </div>
                 </div>
                 <div class="flex items-baseline gap-2 mt-2">
-                    <span class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">{{ $rataRataKehadiran }}%</span>
-                    @if($totalSiswa > 0)
-                    <span class="text-[11px] font-bold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">
-                        ↑ +1.2%
-                    </span>
-                    @endif
+                    <span class="text-2xl font-black text-slate-900 tracking-tight">{{ $rataRataKehadiran }}%</span>
                 </div>
             </div>
         </div>
     </div>
 
+    @php
+        $activeFilterCount = (request('kelas') ? 1 : 0)
+            + (request('industri') ? 1 : 0)
+            + (request('status') ? 1 : 0);
+    @endphp
+
     <!-- Search & Filter Bar -->
-    <div class="bg-white border border-slate-200 rounded-2xl p-3.5 sm:p-4 mb-6 shadow-2xs">
-        <form action="{{ route('kaprog.murid-pkl.index') }}" method="GET" class="flex flex-col lg:flex-row items-stretch lg:items-center gap-3">
-            <!-- Search input -->
-            <div class="relative flex-1">
-                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-                    </svg>
-                </div>
-                <input type="text"
-                       name="search"
-                       value="{{ request('search') }}"
-                       placeholder="Cari nama siswa, NISN, atau mentor industri..."
-                       class="w-full h-11 pl-10 pr-4 bg-slate-50/70 border border-slate-200 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 transition">
-            </div>
-
-            <!-- Dropdown Filter: Kelas -->
-            @php
-                $kelasLabel = request('kelas') ?: 'Semua Kelas';
-            @endphp
-            <div class="relative w-full lg:w-44" x-data="{ open: false }">
-                <input type="hidden" name="kelas" id="input_kelas" value="{{ request('kelas') }}">
-                <button type="button" 
-                        @click="open = !open" 
-                        class="w-full h-11 pl-3.5 pr-8 bg-slate-50/70 border {{ request('kelas') ? 'border-sky-300 bg-sky-50/90 text-sky-900 font-bold ring-1 ring-sky-300/50' : 'border-slate-200 text-slate-700 font-semibold' }} rounded-xl text-xs flex items-center justify-between transition focus:outline-none hover:bg-slate-100/70 shadow-2xs">
-                    <span class="truncate">{{ $kelasLabel }}</span>
-                    <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-slate-400">
-                        <svg class="w-3.5 h-3.5 transition-transform duration-200" :class="open ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
+    <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 mb-6 shadow-2xs">
+        <form action="{{ route('kaprog.murid-pkl.index') }}" method="GET"
+              class="admin-filter-form admin-toolbar-form"
+              x-data="{ filterPanelOpen: false, actionsOpen: false }"
+              @keydown.escape.window="filterPanelOpen = false; actionsOpen = false">
+            <div class="app-toolbar-row">
+                <!-- Search input -->
+                <div class="relative min-w-0 flex-1">
+                    <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                        </svg>
                     </div>
-                </button>
-                <div x-show="open" 
-                     @click.outside="open = false" 
-                     x-cloak
-                     x-transition:enter="transition ease-out duration-100"
-                     x-transition:enter-start="transform opacity-0 scale-95"
-                     x-transition:enter-end="transform opacity-100 scale-100"
-                     x-transition:leave="transition ease-in duration-75"
-                     x-transition:leave-start="transform opacity-100 scale-100"
-                     x-transition:leave-end="transform opacity-0 scale-95"
-                     class="absolute left-0 mt-1.5 w-48 max-h-64 overflow-y-auto bg-white rounded-2xl border border-slate-200/90 shadow-xl z-50 p-1.5 space-y-0.5">
-                    <div class="px-2.5 py-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Kelas / Rombel</div>
-                    <button type="button" 
-                            @click="document.getElementById('input_kelas').value = ''; $el.closest('form').submit();"
-                            class="w-full text-left px-2.5 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition {{ !request('kelas') ? 'bg-blue-50 text-blue-700 font-bold' : 'text-slate-700 hover:bg-slate-50' }}">
-                        <span>Semua Kelas</span>
-                        @if(!request('kelas'))
-                            <svg class="w-4 h-4 text-blue-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                    <input type="text"
+                           name="search"
+                           value="{{ request('search') }}"
+                           placeholder="Search"
+                           aria-label="Cari siswa, NISN, atau mentor industri"
+                           class="w-full h-12 pl-10 pr-12 bg-slate-50/80 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">
+                    <button type="submit"
+                            aria-label="Jalankan pencarian"
+                            title="Cari"
+                            class="absolute right-1.5 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg bg-slate-100 text-slate-500 transition hover:bg-slate-200 hover:text-[#0f2942]">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-6-6 6 6-6 6"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Filter Popup -->
+                <div class="app-toolbar-filter-wrap" @click.outside="filterPanelOpen = false">
+                    <button type="button"
+                            @click="filterPanelOpen = !filterPanelOpen; actionsOpen = false"
+                            aria-controls="muridPklFilterPanel"
+                            :aria-expanded="filterPanelOpen ? 'true' : 'false'"
+                            :aria-label="filterPanelOpen ? 'Tutup filter data' : 'Buka filter data'"
+                            :class="filterPanelOpen ? 'border-sky-300 bg-sky-50 text-sky-900 ring-1 ring-sky-300/50' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'"
+                            class="app-toolbar-filter-toggle inline-flex h-12 min-w-12 shrink-0 items-center justify-center gap-2 rounded-xl border px-3 text-xs font-bold transition sm:px-4">
+                        <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M7 12h10M10 18h4"/>
+                        </svg>
+                        <span class="hidden sm:inline">Filter</span>
+                        @if($activeFilterCount > 0)
+                            <span class="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#0f2942] px-1.5 text-[10px] font-extrabold text-white">{{ $activeFilterCount }}</span>
                         @endif
                     </button>
-                    @foreach($rombels as $r)
-                        <button type="button" 
-                                @click="document.getElementById('input_kelas').value = '{{ $r->nama_kode }}'; $el.closest('form').submit();"
-                                class="w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center justify-between transition {{ request('kelas') == $r->nama_kode ? 'bg-blue-50 text-blue-700 font-bold' : 'text-slate-700 hover:bg-slate-50' }}">
-                            <span class="truncate">{{ $r->nama_kode }}</span>
-                            @if(request('kelas') == $r->nama_kode)
-                                <svg class="w-4 h-4 text-blue-600 shrink-0 ml-1.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
-                            @endif
-                        </button>
-                    @endforeach
-                </div>
-            </div>
 
-            <!-- Dropdown Filter: Industri -->
-            @php
-                $industriLabel = request('industri') ? Str::limit(request('industri'), 18) : 'Semua Industri';
-            @endphp
-            <div class="relative w-full lg:w-56" x-data="{ open: false }">
-                <input type="hidden" name="industri" id="input_industri" value="{{ request('industri') }}">
-                <button type="button" 
-                        @click="open = !open" 
-                        class="w-full h-11 pl-3.5 pr-8 bg-slate-50/70 border {{ request('industri') ? 'border-sky-300 bg-sky-50/90 text-sky-900 font-bold ring-1 ring-sky-300/50' : 'border-slate-200 text-slate-700 font-semibold' }} rounded-xl text-xs flex items-center justify-between transition focus:outline-none hover:bg-slate-100/70 shadow-2xs">
-                    <span class="truncate">{{ $industriLabel }}</span>
-                    <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-slate-400">
-                        <svg class="w-3.5 h-3.5 transition-transform duration-200" :class="open ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
+                    <div id="muridPklFilterPanel"
+                         x-cloak
+                         :class="{ 'is-open': filterPanelOpen }"
+                         class="app-toolbar-panel">
+                        <div class="app-toolbar-panel-body">
+                            <div class="app-toolbar-filter-grid">
+                                <!-- Dropdown Filter: Kelas -->
+                                <div class="app-toolbar-filter-field">
+                                    @php
+                                        $kelasLabel = request('kelas') ?: 'Semua Kelas';
+                                    @endphp
+                                    <div class="relative w-full" x-data="{ open: false }">
+                                        <input type="hidden" name="kelas" id="input_kelas" value="{{ request('kelas') }}">
+                                        <button type="button"
+                                                @click="open = !open"
+                                                class="w-full h-12 pl-3.5 pr-8 bg-slate-50/70 border {{ request('kelas') ? 'border-sky-300 bg-sky-50/90 text-sky-900 font-bold ring-1 ring-sky-300/50' : 'border-slate-200 text-slate-700 font-semibold' }} rounded-xl text-xs flex items-center justify-between transition focus:outline-none hover:bg-slate-100/70 shadow-2xs">
+                                            <span class="truncate">{{ $kelasLabel }}</span>
+                                            <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-slate-400">
+                                                <svg class="w-3.5 h-3.5 transition-transform duration-200" :class="open ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
+                                            </div>
+                                        </button>
+                                        <div x-show="open"
+                                             @click.outside="open = false"
+                                             x-cloak
+                                             class="absolute left-0 mt-1.5 w-full min-w-[200px] max-h-64 overflow-y-auto bg-white rounded-2xl border border-slate-200/90 shadow-xl z-50 p-1.5 space-y-0.5">
+                                            <div class="px-2.5 py-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Kelas / Rombel</div>
+                                            <button type="button"
+                                                    @click="document.getElementById('input_kelas').value = ''; $el.closest('form').submit();"
+                                                    class="w-full text-left px-2.5 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition {{ !request('kelas') ? 'bg-blue-50 text-blue-700 font-bold' : 'text-slate-700 hover:bg-slate-50' }}">
+                                                <span>Semua Kelas</span>
+                                                @if(!request('kelas'))
+                                                    <svg class="w-4 h-4 text-blue-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                                                @endif
+                                            </button>
+                                            @foreach($rombels as $r)
+                                                <button type="button"
+                                                        @click="document.getElementById('input_kelas').value = '{{ $r->nama_kode }}'; $el.closest('form').submit();"
+                                                        class="w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center justify-between transition {{ request('kelas') == $r->nama_kode ? 'bg-blue-50 text-blue-700 font-bold' : 'text-slate-700 hover:bg-slate-50' }}">
+                                                    <span class="truncate">{{ $r->nama_kode }}</span>
+                                                    @if(request('kelas') == $r->nama_kode)
+                                                        <svg class="w-4 h-4 text-blue-600 shrink-0 ml-1.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                                                    @endif
+                                                </button>
+                                            @endforeach
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Dropdown Filter: Industri -->
+                                <div class="app-toolbar-filter-field">
+                                    @php
+                                        $industriLabel = request('industri') ? Str::limit(request('industri'), 18) : 'Semua Industri';
+                                    @endphp
+                                    <div class="relative w-full" x-data="{ open: false }">
+                                        <input type="hidden" name="industri" id="input_industri" value="{{ request('industri') }}">
+                                        <button type="button"
+                                                @click="open = !open"
+                                                class="w-full h-12 pl-3.5 pr-8 bg-slate-50/70 border {{ request('industri') ? 'border-sky-300 bg-sky-50/90 text-sky-900 font-bold ring-1 ring-sky-300/50' : 'border-slate-200 text-slate-700 font-semibold' }} rounded-xl text-xs flex items-center justify-between transition focus:outline-none hover:bg-slate-100/70 shadow-2xs">
+                                            <span class="truncate">{{ $industriLabel }}</span>
+                                            <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-slate-400">
+                                                <svg class="w-3.5 h-3.5 transition-transform duration-200" :class="open ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
+                                            </div>
+                                        </button>
+                                        <div x-show="open"
+                                             @click.outside="open = false"
+                                             x-cloak
+                                             class="absolute left-0 mt-1.5 w-full min-w-[240px] max-h-64 overflow-y-auto bg-white rounded-2xl border border-slate-200/90 shadow-xl z-50 p-1.5 space-y-0.5">
+                                            <div class="px-2.5 py-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Mitra Industri</div>
+                                            <button type="button"
+                                                    @click="document.getElementById('input_industri').value = ''; $el.closest('form').submit();"
+                                                    class="w-full text-left px-2.5 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition {{ !request('industri') ? 'bg-blue-50 text-blue-700 font-bold' : 'text-slate-700 hover:bg-slate-50' }}">
+                                                <span>Semua Industri</span>
+                                                @if(!request('industri'))
+                                                    <svg class="w-4 h-4 text-blue-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                                                @endif
+                                            </button>
+                                            @foreach($industris as $ind)
+                                                <button type="button"
+                                                        @click="document.getElementById('input_industri').value = '{{ $ind->nama }}'; $el.closest('form').submit();"
+                                                        class="w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center justify-between transition {{ request('industri') == $ind->nama ? 'bg-blue-50 text-blue-700 font-bold' : 'text-slate-700 hover:bg-slate-50' }}">
+                                                    <span class="truncate">{{ $ind->nama }}</span>
+                                                    @if(request('industri') == $ind->nama)
+                                                        <svg class="w-4 h-4 text-blue-600 shrink-0 ml-1.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                                                    @endif
+                                                </button>
+                                            @endforeach
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Dropdown Filter: Status -->
+                                <div class="app-toolbar-filter-field">
+                                    @php
+                                        $statusMap = [
+                                            'Aktif Magang' => 'bg-emerald-500',
+                                            'Menunggu Konfirmasi' => 'bg-amber-500',
+                                            'Selesai PKL' => 'bg-blue-500',
+                                        ];
+                                        $statusLabel = request('status') ?: 'Semua Status';
+                                    @endphp
+                                    <div class="relative w-full" x-data="{ open: false }">
+                                        <input type="hidden" name="status" id="input_status" value="{{ request('status') }}">
+                                        <button type="button"
+                                                @click="open = !open"
+                                                class="w-full h-12 pl-3.5 pr-8 bg-slate-50/70 border {{ request('status') ? 'border-sky-300 bg-sky-50/90 text-sky-900 font-bold ring-1 ring-sky-300/50' : 'border-slate-200 text-slate-700 font-semibold' }} rounded-xl text-xs flex items-center justify-between transition focus:outline-none hover:bg-slate-100/70 shadow-2xs">
+                                            <span class="truncate">{{ $statusLabel }}</span>
+                                            <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-slate-400">
+                                                <svg class="w-3.5 h-3.5 transition-transform duration-200" :class="open ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
+                                            </div>
+                                        </button>
+                                        <div x-show="open"
+                                             @click.outside="open = false"
+                                             x-cloak
+                                             class="absolute left-0 mt-1.5 w-full min-w-[200px] max-h-64 overflow-y-auto bg-white rounded-2xl border border-slate-200/90 shadow-xl z-50 p-1.5 space-y-0.5">
+                                            <div class="px-2.5 py-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Status Siswa</div>
+                                            <button type="button"
+                                                    @click="document.getElementById('input_status').value = ''; $el.closest('form').submit();"
+                                                    class="w-full text-left px-2.5 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition {{ !request('status') ? 'bg-blue-50 text-blue-700 font-bold' : 'text-slate-700 hover:bg-slate-50' }}">
+                                                <span>Semua Status</span>
+                                                @if(!request('status'))
+                                                    <svg class="w-4 h-4 text-blue-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                                                @endif
+                                            </button>
+                                            @foreach($statusMap as $sVal => $dotColor)
+                                                <button type="button"
+                                                        @click="document.getElementById('input_status').value = '{{ $sVal }}'; $el.closest('form').submit();"
+                                                        class="w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center justify-between transition {{ request('status') == $sVal ? 'bg-blue-50 text-blue-700 font-bold' : 'text-slate-700 hover:bg-slate-50' }}">
+                                                    <span class="inline-flex items-center gap-2">
+                                                        <span class="w-2 h-2 rounded-full {{ $dotColor }}"></span>
+                                                        {{ $sVal }}
+                                                    </span>
+                                                    @if(request('status') == $sVal)
+                                                        <svg class="w-4 h-4 text-blue-600 shrink-0 ml-1.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                                                    @endif
+                                                </button>
+                                            @endforeach
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <a href="{{ route('kaprog.murid-pkl.index') }}"
+                               class="app-toolbar-reset"
+                               aria-label="Reset filter"
+                               title="Reset filter">
+                                <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011 1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>
+                                </svg>
+                                <span>Reset Filter</span>
+                            </a>
+                        </div>
                     </div>
-                </button>
-                <div x-show="open" 
-                     @click.outside="open = false" 
-                     x-cloak
-                     x-transition:enter="transition ease-out duration-100"
-                     x-transition:enter-start="transform opacity-0 scale-95"
-                     x-transition:enter-end="transform opacity-100 scale-100"
-                     x-transition:leave="transition ease-in duration-75"
-                     x-transition:leave-start="transform opacity-100 scale-100"
-                     x-transition:leave-end="transform opacity-0 scale-95"
-                     class="absolute left-0 mt-1.5 w-64 max-h-64 overflow-y-auto bg-white rounded-2xl border border-slate-200/90 shadow-xl z-50 p-1.5 space-y-0.5">
-                    <div class="px-2.5 py-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Mitra Industri</div>
-                    <button type="button" 
-                            @click="document.getElementById('input_industri').value = ''; $el.closest('form').submit();"
-                            class="w-full text-left px-2.5 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition {{ !request('industri') ? 'bg-blue-50 text-blue-700 font-bold' : 'text-slate-700 hover:bg-slate-50' }}">
-                        <span>Semua Industri</span>
-                        @if(!request('industri'))
-                            <svg class="w-4 h-4 text-blue-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
-                        @endif
-                    </button>
-                    @foreach($industris as $ind)
-                        <button type="button" 
-                                @click="document.getElementById('input_industri').value = '{{ $ind->nama }}'; $el.closest('form').submit();"
-                                class="w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center justify-between transition {{ request('industri') == $ind->nama ? 'bg-blue-50 text-blue-700 font-bold' : 'text-slate-700 hover:bg-slate-50' }}">
-                            <span class="truncate">{{ $ind->nama }}</span>
-                            @if(request('industri') == $ind->nama)
-                                <svg class="w-4 h-4 text-blue-600 shrink-0 ml-1.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
-                            @endif
-                        </button>
-                    @endforeach
                 </div>
-            </div>
 
-            <!-- Dropdown Filter: Status -->
-            @php
-                $statusMap = [
-                    'Aktif Magang' => 'bg-emerald-500',
-                    'Menunggu Konfirmasi' => 'bg-amber-500',
-                    'Selesai PKL' => 'bg-blue-500',
-                ];
-                $statusLabel = request('status') ?: 'Semua Status';
-            @endphp
-            <div class="relative w-full lg:w-44" x-data="{ open: false }">
-                <input type="hidden" name="status" id="input_status" value="{{ request('status') }}">
-                <button type="button" 
-                        @click="open = !open" 
-                        class="w-full h-11 pl-3.5 pr-8 bg-slate-50/70 border {{ request('status') ? 'border-sky-300 bg-sky-50/90 text-sky-900 font-bold ring-1 ring-sky-300/50' : 'border-slate-200 text-slate-700 font-semibold' }} rounded-xl text-xs flex items-center justify-between transition focus:outline-none hover:bg-slate-100/70 shadow-2xs">
-                    <span class="truncate">{{ $statusLabel }}</span>
-                    <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-slate-400">
-                        <svg class="w-3.5 h-3.5 transition-transform duration-200" :class="open ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
+                <!-- Action Buttons (Desktop) -->
+                <div class="hidden shrink-0 items-center gap-2.5 xl:flex">
+                    <x-ui.export-button :href="route('kaprog.murid-pkl.export', request()->query())" />
+                    <button type="button"
+                            @click="openModalTambah = true"
+                            class="h-12 min-w-[160px] shrink-0 inline-flex items-center justify-center gap-2 px-5 whitespace-nowrap bg-[#0f2942] hover:bg-[#1a385c] text-white text-xs font-bold rounded-xl transition shadow-xs">
+                        <svg class="w-4 h-4 text-white shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
+                        </svg>
+                        <span>Tambah Penempatan</span>
+                    </button>
+                </div>
+
+                <!-- Action Menu (Tablet/Mobile) -->
+                <div class="relative shrink-0 xl:hidden" @click.outside="actionsOpen = false">
+                    <button type="button"
+                            @click="actionsOpen = !actionsOpen; filterPanelOpen = false"
+                            aria-controls="muridPklActionsMenu"
+                            :aria-expanded="actionsOpen ? 'true' : 'false'"
+                            aria-label="Menu aksi"
+                            :class="actionsOpen ? 'border-sky-300 bg-sky-50 text-sky-900' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'"
+                            class="inline-flex h-12 min-w-12 shrink-0 items-center justify-center gap-2 rounded-xl border px-3 text-xs font-bold transition sm:px-4">
+                        <svg class="h-4 w-4 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M12 6a2 2 0 110-4 2 2 0 010 4zm0 8a2 2 0 110-4 2 2 0 010 4zm0 8a2 2 0 110-4 2 2 0 010 4z"/>
+                        </svg>
+                        <span class="hidden sm:inline">Aksi</span>
+                    </button>
+                    <div id="muridPklActionsMenu"
+                         x-show="actionsOpen"
+                         x-cloak
+                         class="absolute right-0 z-50 mt-2 w-60 space-y-1 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl">
+                        <x-ui.export-button :href="route('kaprog.murid-pkl.export', request()->query())" size="sm" align="start" class="w-full" />
+                        <button type="button" @click="actionsOpen = false; openModalTambah = true" class="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-bold text-[#0f2942] transition hover:bg-slate-50">
+                            <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                            </svg>
+                            <span>Tambah Penempatan</span>
+                        </button>
                     </div>
-                </button>
-                <div x-show="open" 
-                     @click.outside="open = false" 
-                     x-cloak
-                     x-transition:enter="transition ease-out duration-100"
-                     x-transition:enter-start="transform opacity-0 scale-95"
-                     x-transition:enter-end="transform opacity-100 scale-100"
-                     x-transition:leave="transition ease-in duration-75"
-                     x-transition:leave-start="transform opacity-100 scale-100"
-                     x-transition:leave-end="transform opacity-0 scale-95"
-                     class="absolute left-0 mt-1.5 w-52 max-h-64 overflow-y-auto bg-white rounded-2xl border border-slate-200/90 shadow-xl z-50 p-1.5 space-y-0.5">
-                    <div class="px-2.5 py-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Status Siswa</div>
-                    <button type="button" 
-                            @click="document.getElementById('input_status').value = ''; $el.closest('form').submit();"
-                            class="w-full text-left px-2.5 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition {{ !request('status') ? 'bg-blue-50 text-blue-700 font-bold' : 'text-slate-700 hover:bg-slate-50' }}">
-                        <span>Semua Status</span>
-                        @if(!request('status'))
-                            <svg class="w-4 h-4 text-blue-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
-                        @endif
-                    </button>
-                    @foreach($statusMap as $sVal => $dotColor)
-                        <button type="button" 
-                                @click="document.getElementById('input_status').value = '{{ $sVal }}'; $el.closest('form').submit();"
-                                class="w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center justify-between transition {{ request('status') == $sVal ? 'bg-blue-50 text-blue-700 font-bold' : 'text-slate-700 hover:bg-slate-50' }}">
-                            <span class="inline-flex items-center gap-2">
-                                <span class="w-2 h-2 rounded-full {{ $dotColor }}"></span>
-                                {{ $sVal }}
-                            </span>
-                            @if(request('status') == $sVal)
-                                <svg class="w-4 h-4 text-blue-600 shrink-0 ml-1.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
-                            @endif
-                        </button>
-                    @endforeach
                 </div>
             </div>
-
-            <!-- Reset Filter Button -->
-            <a href="{{ route('kaprog.murid-pkl.index') }}"
-               class="h-11 w-11 flex items-center justify-center bg-slate-50/70 border border-slate-200 hover:bg-slate-100 rounded-xl text-slate-400 hover:text-slate-600 transition shrink-0"
-               title="Reset Filter">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>
-                </svg>
-            </a>
         </form>
     </div>
 
@@ -433,7 +490,7 @@
 
         <x-slide-pagination
             :paginator="$paginatedSiswa"
-            label="total siswa (3 Kelas RPL)"
+            label="total siswa ({{ $rombels->count() }} Kelas {{ $jurusan->singkatan ?: $jurusan->kode }})"
             wrapper-class="px-4 sm:px-6 py-4 bg-white border-t border-slate-200"
         />
     </div>

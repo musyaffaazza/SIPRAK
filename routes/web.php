@@ -150,7 +150,6 @@ Route::prefix('kaprog')->name('kaprog.')->middleware(['auth', 'role.only:kaprog'
     // Persetujuan PKL
     Route::get('/persetujuan', [PersetujuanPklController::class, 'index'])->name('persetujuan.index');
     Route::get('/persetujuan/export', [PersetujuanPklController::class, 'export'])->name('persetujuan.export');
-    Route::post('/persetujuan/batch-approve', [PersetujuanPklController::class, 'batchApprove'])->name('persetujuan.batch-approve');
     Route::post('/persetujuan/{id}/approve', [PersetujuanPklController::class, 'approve'])->name('persetujuan.approve');
     Route::post('/persetujuan/{id}/reject', [PersetujuanPklController::class, 'reject'])->name('persetujuan.reject');
     Route::post('/persetujuan/{id}/dispensasi', [PersetujuanPklController::class, 'dispensasi'])->name('persetujuan.dispensasi');

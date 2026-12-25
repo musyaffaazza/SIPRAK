@@ -29,20 +29,10 @@ class PersetujuanPklController extends Controller
             ->whereHas('siswa', fn ($query) => $query->where('jurusan_id', $jurusanId)));
     }
 
-    /**
-     * Pastikan data pengajuan PKL terhubung nyata dengan database siswa & industri.
-     */
-    protected function ensureDatabaseDataSynced(int $jurusanId): void
-    {
-        // No auto-seeding
-    }
-
     public function index(Request $request)
     {
         $jurusanId = $this->jurusanId($request);
         $jurusan = Jurusan::findOrFail($jurusanId);
-
-        $this->ensureDatabaseDataSynced($jurusanId);
 
         $rombels = Rombel::where('jurusan_id', $jurusanId)->orderBy('nama_kode')->get();
 
@@ -212,26 +202,7 @@ class PersetujuanPklController extends Controller
             $pengajuan->industri->increment('kuota_terisi');
         }
 
-        return redirect()->back()->with('success', 'Pengajuan PKL berhasil disetujui dengan E-Sign Kaprog terotentikasi BSrE/BSSN!');
-    }
-
-    public function batchApprove(Request $request)
-    {
-        $jurusanId = $this->jurusanId($request);
-        $ids = $request->input('selected_ids', []);
-        if (!empty($ids)) {
-            $ids = PengajuanPkl::whereIn('id', $ids)
-                ->where('status', 'menunggu_kaprog')
-                ->whereHas('siswa', fn ($query) => $query->where('jurusan_id', $jurusanId))
-                ->pluck('id');
-            PengajuanPkl::whereIn('id', $ids)->update(['status' => 'disetujui']);
-            
-            $siswaIds = PengajuanPkl::whereIn('id', $ids)->pluck('siswa_id');
-            Siswa::whereIn('id', $siswaIds)->update(['status_pkl' => 'Sedang PKL']);
-        }
-
-        $count = count($ids);
-        return redirect()->back()->with('success', "Berhasil menyetujui {$count} berkas pengajuan PKL terpilih dengan Batch E-Sign!");
+        return redirect()->back()->with('success', 'Pengajuan PKL berhasil disetujui.');
     }
 
     public function reject(Request $request, $id)
@@ -261,7 +232,10 @@ class PersetujuanPklController extends Controller
 
     public function export(Request $request)
     {
-        $filename = 'Rekap_Persetujuan_PKL_RPL_' . date('Ymd_His') . '.csv';
+        $jurusanId = $this->jurusanId($request);
+        $jurusan = Jurusan::findOrFail($jurusanId);
+        $jurusanCode = $jurusan->singkatan ?: $jurusan->kode;
+        $filename = 'Rekap_Persetujuan_PKL_' . $jurusanCode . '_' . date('Ymd_His') . '.csv';
         $headers = [
             'Content-Type' => 'text/csv; charset=UTF-8',
             'Content-Disposition' => "attachment; filename=\"$filename\"",
@@ -270,12 +244,31 @@ class PersetujuanPklController extends Controller
             'Expires' => '0',
         ];
 
-        $jurusanId = $this->jurusanId($request);
-        $jurusan = Jurusan::findOrFail($jurusanId);
+        $query = PengajuanPkl::with(['siswa.rombel', 'industri'])
+            ->whereHas('siswa', fn ($q) => $q->where('jurusan_id', $jurusanId));
 
-        $pengajuans = PengajuanPkl::with(['siswa.rombel', 'industri'])
-            ->whereHas('siswa', fn ($q) => $q->where('jurusan_id', $jurusanId))
-            ->get();
+        if ($request->filled('tab')) {
+            if ($request->tab === 'disetujui') {
+                $query->where('status', 'disetujui');
+            } elseif ($request->tab === 'ditolak') {
+                $query->where('status', 'ditolak');
+            } elseif ($request->tab === 'menunggu') {
+                $query->where('status', 'menunggu_kaprog');
+            }
+        }
+        if ($request->filled('kelas')) {
+            $kelas = $request->kelas;
+            $query->whereHas('siswa.rombel', fn ($rq) => $rq->where('nama_kode', $kelas)->orWhere('nama_rombel', $kelas));
+        }
+        if ($request->filled('search')) {
+            $search = strtolower($request->search);
+            $query->where(function ($q) use ($search) {
+                $q->whereHas('siswa', fn ($sq) => $sq->where('nama', 'LIKE', "%{$search}%")->orWhere('nisn', 'LIKE', "%{$search}%")->orWhere('nis', 'LIKE', "%{$search}%"))
+                    ->orWhereHas('industri', fn ($iq) => $iq->where('nama', 'LIKE', "%{$search}%")->orWhere('wilayah', 'LIKE', "%{$search}%"));
+            });
+        }
+
+        $pengajuans = $query->get();
 
         $callback = function () use ($pengajuans) {
             $file = fopen('php://output', 'w');

@@ -1,6 +1,6 @@
 @extends('layouts.kaprog')
 
-@section('title', 'Penempatan Industri — Rekayasa Perangkat Lunak | SIPRAK')
+@section('title', 'Penempatan Industri — ' . ($jurusan->nama ?? 'Jurusan') . ' | SIPRAK')
 
 @section('content')
 <div x-data="{
@@ -9,30 +9,14 @@
 }">
     <!-- Page Header -->
     <div class="mb-6">
-        <!-- Main Title & Top Action Buttons -->
-        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-            <div>
-                <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
-                    Penempatan Industri — Jurusan RPL
-                </h1>
-                <p class="text-xs text-slate-500 mt-1.5 leading-relaxed max-w-3xl">
-                    Monitoring kuota dan distribusi penempatan {{ $totalSiswa }} siswa lintas {{ $totalMitra }} mitra industri DU/DI.
-                </p>
-            </div>
-
-            <!-- Action Buttons -->
-            <div class="flex items-center gap-2.5 shrink-0">
-                <x-ui.export-button :href="route('kaprog.penempatan-industri.export')" size="sm" />
-
-                <button type="button"
-                        @click="openModalTambah = true"
-                        class="inline-flex items-center gap-2 px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl transition shadow-xs">
-                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                    </svg>
-                    <span>Tambah Kuota Industri</span>
-                </button>
-            </div>
+        <!-- Main Title -->
+        <div>
+            <h1 class="text-xl sm:text-2xl font-extrabold text-[#0f2942] tracking-tight">
+                Penempatan Industri — {{ $jurusan->nama }}
+            </h1>
+            <p class="text-xs text-slate-500 mt-1.5 leading-relaxed max-w-3xl">
+                Monitoring kuota dan distribusi penempatan {{ $totalSiswa }} siswa lintas {{ $totalMitra }} mitra industri DU/DI.
+            </p>
         </div>
     </div>
 
@@ -52,7 +36,7 @@
                     </div>
                 </div>
                 <div class="flex items-baseline gap-2 mt-2">
-                    <span class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">{{ $totalMitra }}</span>
+                    <span class="text-2xl font-black text-slate-900 tracking-tight">{{ $totalMitra }}</span>
                     <span class="text-xs font-bold text-slate-400">Perusahaan</span>
                 </div>
             </div>
@@ -72,7 +56,7 @@
                     </div>
                 </div>
                 <div class="flex items-baseline gap-2 mt-2">
-                    <span class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">{{ $totalKapasitas }}</span>
+                    <span class="text-2xl font-black text-slate-900 tracking-tight">{{ $totalKapasitas }}</span>
                     <span class="text-xs font-bold text-slate-400">Kursi</span>
                 </div>
             </div>
@@ -93,7 +77,7 @@
                 </div>
                 <div class="flex items-baseline justify-between gap-2 mt-2">
                     <div class="flex items-baseline gap-1.5">
-                        <span class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">{{ $totalTerisi }}</span>
+                        <span class="text-2xl font-black text-slate-900 tracking-tight">{{ $totalTerisi }}</span>
                         <span class="text-xs font-bold text-slate-400">/ {{ $totalSiswa }} Siswa</span>
                     </div>
                     <span class="text-xs font-bold text-sky-600">{{ $terplotPercent }}%</span>
@@ -115,200 +99,278 @@
                     </div>
                 </div>
                 <div class="flex items-baseline gap-2 mt-2">
-                    <span class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">{{ $mitraPenuhCount }}</span>
+                    <span class="text-2xl font-black text-slate-900 tracking-tight">{{ $mitraPenuhCount }}</span>
                     <span class="text-xs font-bold text-slate-400">Perusahaan</span>
                 </div>
             </div>
         </div>
     </div>
 
+    @php
+        $activeFilterCount = (request('sort') && request('sort') !== 'penuh' ? 1 : 0)
+            + (request('sektor') ? 1 : 0)
+            + (request('wilayah') ? 1 : 0);
+    @endphp
+
     <!-- Filter & Search Bar -->
-    <div class="bg-white border border-slate-200 rounded-2xl p-3.5 sm:p-4 mb-4 shadow-2xs">
-        <form action="{{ route('kaprog.penempatan-industri.index') }}" method="GET" class="flex flex-col lg:flex-row items-stretch lg:items-center gap-3">
-            <!-- Search input -->
-            <div class="relative flex-1">
-                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-                    </svg>
-                </div>
-                <input type="text"
-                       name="search"
-                       value="{{ request('search') }}"
-                       placeholder="Cari nama mitra industri, kota/alamat, atau keahlian..."
-                       class="w-full h-11 pl-10 pr-4 bg-slate-50/70 border border-slate-200 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 transition">
-            </div>
-
-            <!-- Dropdown: Urutan -->
-            @php
-                $sortOptions = [
-                    'penuh' => 'Kuota Paling Penuh',
-                    'tersedia' => 'Kuota Tersedia',
-                    'kuota_terbanyak' => 'Kapasitas Terbanyak',
-                    'nama' => 'Nama Perusahaan (A-Z)',
-                ];
-                $sortLabel = 'Urutkan: ' . ($sortOptions[request('sort', 'penuh')] ?? 'Kuota Paling Penuh');
-            @endphp
-            <div class="relative w-full lg:w-56" x-data="{ open: false }">
-                <input type="hidden" name="sort" id="input_sort" value="{{ request('sort', 'penuh') }}">
-                <button type="button" 
-                        @click="open = !open" 
-                        class="w-full h-11 pl-3.5 pr-8 bg-slate-50/70 border {{ request('sort') && request('sort') != 'penuh' ? 'border-sky-300 bg-sky-50/90 text-sky-900 font-bold ring-1 ring-sky-300/50' : 'border-slate-200 text-slate-700 font-semibold' }} rounded-xl text-xs flex items-center justify-between transition focus:outline-none hover:bg-slate-100/70 shadow-2xs">
-                    <span class="truncate">{{ $sortLabel }}</span>
-                    <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-slate-400">
-                        <svg class="w-3.5 h-3.5 transition-transform duration-200" :class="open ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
+    <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 mb-4 shadow-2xs">
+        <form action="{{ route('kaprog.penempatan-industri.index') }}" method="GET"
+              class="admin-filter-form admin-toolbar-form"
+              x-data="{ filterPanelOpen: false, actionsOpen: false }"
+              @keydown.escape.window="filterPanelOpen = false; actionsOpen = false">
+            <div class="app-toolbar-row">
+                <!-- Search input -->
+                <div class="relative min-w-0 flex-1">
+                    <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                        </svg>
                     </div>
-                </button>
-                <div x-show="open" 
-                     @click.outside="open = false" 
-                     x-cloak
-                     x-transition:enter="transition ease-out duration-100"
-                     x-transition:enter-start="transform opacity-0 scale-95"
-                     x-transition:enter-end="transform opacity-100 scale-100"
-                     x-transition:leave="transition ease-in duration-75"
-                     x-transition:leave-start="transform opacity-100 scale-100"
-                     x-transition:leave-end="transform opacity-0 scale-95"
-                     class="absolute left-0 mt-1.5 w-60 max-h-64 overflow-y-auto bg-white rounded-2xl border border-slate-200/90 shadow-xl z-50 p-1.5 space-y-0.5">
-                    <div class="px-2.5 py-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Urutan Data</div>
-                    @foreach($sortOptions as $sKey => $sTitle)
-                        <button type="button" 
-                                @click="document.getElementById('input_sort').value = '{{ $sKey }}'; $el.closest('form').submit();"
-                                class="w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center justify-between transition {{ request('sort', 'penuh') == $sKey ? 'bg-blue-50 text-blue-700 font-bold' : 'text-slate-700 hover:bg-slate-50' }}">
-                            <span class="truncate">{{ $sTitle }}</span>
-                            @if(request('sort', 'penuh') == $sKey)
-                                <svg class="w-4 h-4 text-blue-600 shrink-0 ml-1.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
-                            @endif
-                        </button>
-                    @endforeach
+                    <input type="text"
+                           name="search"
+                           value="{{ request('search') }}"
+                           placeholder="Search"
+                           aria-label="Cari mitra industri, kota, atau keahlian"
+                           class="w-full h-12 pl-10 pr-12 bg-slate-50/80 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">
+                    <button type="submit"
+                            aria-label="Jalankan pencarian"
+                            title="Cari"
+                            class="absolute right-1.5 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg bg-slate-100 text-slate-500 transition hover:bg-slate-200 hover:text-[#0f2942]">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-6-6 6 6-6 6"/>
+                        </svg>
+                    </button>
                 </div>
-            </div>
 
-            <!-- Dropdown: Sektor -->
-            @php
-                $sektorList = [
-                    'Software House',
-                    'Telekomunikasi',
-                    'Cloud Platform',
-                    'Automotive' => 'Automotive & IoT',
-                    'Fintech' => 'Fintech & Banking',
-                    'E-Commerce',
-                    'Healthcare' => 'Healthcare IT',
-                    'Game' => 'Game Development',
-                ];
-                $sektorVal = request('sektor');
-                $sektorDisplay = 'Semua Sektor';
-                if ($sektorVal) {
-                    $sektorDisplay = $sektorList[$sektorVal] ?? $sektorVal;
-                }
-            @endphp
-            <div class="relative w-full lg:w-48" x-data="{ open: false }">
-                <input type="hidden" name="sektor" id="input_sektor" value="{{ request('sektor') }}">
-                <button type="button" 
-                        @click="open = !open" 
-                        class="w-full h-11 pl-3.5 pr-8 bg-slate-50/70 border {{ request('sektor') ? 'border-sky-300 bg-sky-50/90 text-sky-900 font-bold ring-1 ring-sky-300/50' : 'border-slate-200 text-slate-700 font-semibold' }} rounded-xl text-xs flex items-center justify-between transition focus:outline-none hover:bg-slate-100/70 shadow-2xs">
-                    <span class="truncate">{{ $sektorDisplay }}</span>
-                    <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-slate-400">
-                        <svg class="w-3.5 h-3.5 transition-transform duration-200" :class="open ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
-                    </div>
-                </button>
-                <div x-show="open" 
-                     @click.outside="open = false" 
-                     x-cloak
-                     x-transition:enter="transition ease-out duration-100"
-                     x-transition:enter-start="transform opacity-0 scale-95"
-                     x-transition:enter-end="transform opacity-100 scale-100"
-                     x-transition:leave="transition ease-in duration-75"
-                     x-transition:leave-start="transform opacity-100 scale-100"
-                     x-transition:leave-end="transform opacity-0 scale-95"
-                     class="absolute left-0 mt-1.5 w-56 max-h-64 overflow-y-auto bg-white rounded-2xl border border-slate-200/90 shadow-xl z-50 p-1.5 space-y-0.5">
-                    <div class="px-2.5 py-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Sektor Industri</div>
-                    <button type="button" 
-                            @click="document.getElementById('input_sektor').value = ''; $el.closest('form').submit();"
-                            class="w-full text-left px-2.5 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition {{ !request('sektor') ? 'bg-blue-50 text-blue-700 font-bold' : 'text-slate-700 hover:bg-slate-50' }}">
-                        <span>Semua Sektor</span>
-                        @if(!request('sektor'))
-                            <svg class="w-4 h-4 text-blue-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                <!-- Filter Popup -->
+                <div class="app-toolbar-filter-wrap" @click.outside="filterPanelOpen = false">
+                    <button type="button"
+                            @click="filterPanelOpen = !filterPanelOpen; actionsOpen = false"
+                            aria-controls="penempatanFilterPanel"
+                            :aria-expanded="filterPanelOpen ? 'true' : 'false'"
+                            :aria-label="filterPanelOpen ? 'Tutup filter data' : 'Buka filter data'"
+                            :class="filterPanelOpen ? 'border-sky-300 bg-sky-50 text-sky-900 ring-1 ring-sky-300/50' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'"
+                            class="app-toolbar-filter-toggle inline-flex h-12 min-w-12 shrink-0 items-center justify-center gap-2 rounded-xl border px-3 text-xs font-bold transition sm:px-4">
+                        <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M7 12h10M10 18h4"/>
+                        </svg>
+                        <span class="hidden sm:inline">Filter</span>
+                        @if($activeFilterCount > 0)
+                            <span class="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#0f2942] px-1.5 text-[10px] font-extrabold text-white">{{ $activeFilterCount }}</span>
                         @endif
                     </button>
-                    @foreach($sektorList as $k => $v)
-                        @php
-                            $valKey = is_numeric($k) ? $v : $k;
-                            $valTitle = $v;
-                        @endphp
-                        <button type="button" 
-                                @click="document.getElementById('input_sektor').value = '{{ $valKey }}'; $el.closest('form').submit();"
-                                class="w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center justify-between transition {{ request('sektor') == $valKey ? 'bg-blue-50 text-blue-700 font-bold' : 'text-slate-700 hover:bg-slate-50' }}">
-                            <span class="truncate">{{ $valTitle }}</span>
-                            @if(request('sektor') == $valKey)
-                                <svg class="w-4 h-4 text-blue-600 shrink-0 ml-1.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
-                            @endif
-                        </button>
-                    @endforeach
-                </div>
-            </div>
 
-            <!-- Dropdown: Wilayah -->
-            @php
-                $wilayahMap = [
-                    'Jakarta' => 'DKI Jakarta',
-                    'Bogor' => 'Bogor / Sentul / Cileungsi',
-                    'Tangerang' => 'Tangerang & BSD',
-                    'Bekasi' => 'Bekasi & Cikarang',
-                    'Bandung' => 'Bandung',
-                ];
-                $wilayahVal = request('wilayah');
-                $wilayahDisplay = $wilayahVal && isset($wilayahMap[$wilayahVal]) ? $wilayahMap[$wilayahVal] : 'Semua Wilayah';
-            @endphp
-            <div class="relative w-full lg:w-48" x-data="{ open: false }">
-                <input type="hidden" name="wilayah" id="input_wilayah" value="{{ request('wilayah') }}">
-                <button type="button" 
-                        @click="open = !open" 
-                        class="w-full h-11 pl-3.5 pr-8 bg-slate-50/70 border {{ request('wilayah') ? 'border-sky-300 bg-sky-50/90 text-sky-900 font-bold ring-1 ring-sky-300/50' : 'border-slate-200 text-slate-700 font-semibold' }} rounded-xl text-xs flex items-center justify-between transition focus:outline-none hover:bg-slate-100/70 shadow-2xs">
-                    <span class="truncate">{{ $wilayahDisplay }}</span>
-                    <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-slate-400">
-                        <svg class="w-3.5 h-3.5 transition-transform duration-200" :class="open ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
+                    <div id="penempatanFilterPanel"
+                         x-cloak
+                         :class="{ 'is-open': filterPanelOpen }"
+                         class="app-toolbar-panel">
+                        <div class="app-toolbar-panel-body">
+                            <div class="app-toolbar-filter-grid">
+                                <!-- Dropdown: Urutan -->
+                                <div class="app-toolbar-filter-field">
+                                    @php
+                                        $sortOptions = [
+                                            'penuh' => 'Kuota Paling Penuh',
+                                            'tersedia' => 'Kuota Tersedia',
+                                            'kuota_terbanyak' => 'Kapasitas Terbanyak',
+                                            'nama' => 'Nama Perusahaan (A-Z)',
+                                        ];
+                                        $sortLabel = $sortOptions[request('sort', 'penuh')] ?? 'Kuota Paling Penuh';
+                                    @endphp
+                                    <div class="relative w-full" x-data="{ open: false }">
+                                        <input type="hidden" name="sort" id="input_sort" value="{{ request('sort', 'penuh') }}">
+                                        <button type="button"
+                                                @click="open = !open"
+                                                class="w-full h-12 pl-3.5 pr-8 bg-slate-50/70 border {{ request('sort') && request('sort') != 'penuh' ? 'border-sky-300 bg-sky-50/90 text-sky-900 font-bold ring-1 ring-sky-300/50' : 'border-slate-200 text-slate-700 font-semibold' }} rounded-xl text-xs flex items-center justify-between transition focus:outline-none hover:bg-slate-100/70 shadow-2xs">
+                                            <span class="truncate">{{ $sortLabel }}</span>
+                                            <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-slate-400">
+                                                <svg class="w-3.5 h-3.5 transition-transform duration-200" :class="open ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
+                                            </div>
+                                        </button>
+                                        <div x-show="open"
+                                             @click.outside="open = false"
+                                             x-cloak
+                                             class="absolute left-0 mt-1.5 w-full min-w-[220px] max-h-64 overflow-y-auto bg-white rounded-2xl border border-slate-200/90 shadow-xl z-50 p-1.5 space-y-0.5">
+                                            <div class="px-2.5 py-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Urutan Data</div>
+                                            @foreach($sortOptions as $sKey => $sTitle)
+                                                <button type="button"
+                                                        @click="document.getElementById('input_sort').value = '{{ $sKey }}'; $el.closest('form').submit();"
+                                                        class="w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center justify-between transition {{ request('sort', 'penuh') == $sKey ? 'bg-blue-50 text-blue-700 font-bold' : 'text-slate-700 hover:bg-slate-50' }}">
+                                                    <span class="truncate">{{ $sTitle }}</span>
+                                                    @if(request('sort', 'penuh') == $sKey)
+                                                        <svg class="w-4 h-4 text-blue-600 shrink-0 ml-1.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                                                    @endif
+                                                </button>
+                                            @endforeach
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Dropdown: Sektor -->
+                                <div class="app-toolbar-filter-field">
+                                    @php
+                                        $sektorList = [
+                                            'Software House',
+                                            'Telekomunikasi',
+                                            'Cloud Platform',
+                                            'Automotive' => 'Automotive & IoT',
+                                            'Fintech' => 'Fintech & Banking',
+                                            'E-Commerce',
+                                            'Healthcare' => 'Healthcare IT',
+                                            'Game' => 'Game Development',
+                                        ];
+                                        $sektorVal = request('sektor');
+                                        $sektorDisplay = 'Semua Sektor';
+                                        if ($sektorVal) {
+                                            $sektorDisplay = $sektorList[$sektorVal] ?? $sektorVal;
+                                        }
+                                    @endphp
+                                    <div class="relative w-full" x-data="{ open: false }">
+                                        <input type="hidden" name="sektor" id="input_sektor" value="{{ request('sektor') }}">
+                                        <button type="button"
+                                                @click="open = !open"
+                                                class="w-full h-12 pl-3.5 pr-8 bg-slate-50/70 border {{ request('sektor') ? 'border-sky-300 bg-sky-50/90 text-sky-900 font-bold ring-1 ring-sky-300/50' : 'border-slate-200 text-slate-700 font-semibold' }} rounded-xl text-xs flex items-center justify-between transition focus:outline-none hover:bg-slate-100/70 shadow-2xs">
+                                            <span class="truncate">{{ $sektorDisplay }}</span>
+                                            <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-slate-400">
+                                                <svg class="w-3.5 h-3.5 transition-transform duration-200" :class="open ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
+                                            </div>
+                                        </button>
+                                        <div x-show="open"
+                                             @click.outside="open = false"
+                                             x-cloak
+                                             class="absolute left-0 mt-1.5 w-full min-w-[220px] max-h-64 overflow-y-auto bg-white rounded-2xl border border-slate-200/90 shadow-xl z-50 p-1.5 space-y-0.5">
+                                            <div class="px-2.5 py-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Sektor Industri</div>
+                                            <button type="button"
+                                                    @click="document.getElementById('input_sektor').value = ''; $el.closest('form').submit();"
+                                                    class="w-full text-left px-2.5 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition {{ !request('sektor') ? 'bg-blue-50 text-blue-700 font-bold' : 'text-slate-700 hover:bg-slate-50' }}">
+                                                <span>Semua Sektor</span>
+                                                @if(!request('sektor'))
+                                                    <svg class="w-4 h-4 text-blue-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                                                @endif
+                                            </button>
+                                            @foreach($sektorList as $k => $v)
+                                                @php
+                                                    $valKey = is_numeric($k) ? $v : $k;
+                                                    $valTitle = $v;
+                                                @endphp
+                                                <button type="button"
+                                                        @click="document.getElementById('input_sektor').value = '{{ $valKey }}'; $el.closest('form').submit();"
+                                                        class="w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center justify-between transition {{ request('sektor') == $valKey ? 'bg-blue-50 text-blue-700 font-bold' : 'text-slate-700 hover:bg-slate-50' }}">
+                                                    <span class="truncate">{{ $valTitle }}</span>
+                                                    @if(request('sektor') == $valKey)
+                                                        <svg class="w-4 h-4 text-blue-600 shrink-0 ml-1.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                                                    @endif
+                                                </button>
+                                            @endforeach
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Dropdown: Wilayah -->
+                                <div class="app-toolbar-filter-field">
+                                    @php
+                                        $wilayahMap = [
+                                            'Jakarta' => 'DKI Jakarta',
+                                            'Bogor' => 'Bogor / Sentul / Cileungsi',
+                                            'Tangerang' => 'Tangerang & BSD',
+                                            'Bekasi' => 'Bekasi & Cikarang',
+                                            'Bandung' => 'Bandung',
+                                        ];
+                                        $wilayahVal = request('wilayah');
+                                        $wilayahDisplay = $wilayahVal && isset($wilayahMap[$wilayahVal]) ? $wilayahMap[$wilayahVal] : 'Semua Wilayah';
+                                    @endphp
+                                    <div class="relative w-full" x-data="{ open: false }">
+                                        <input type="hidden" name="wilayah" id="input_wilayah" value="{{ request('wilayah') }}">
+                                        <button type="button"
+                                                @click="open = !open"
+                                                class="w-full h-12 pl-3.5 pr-8 bg-slate-50/70 border {{ request('wilayah') ? 'border-sky-300 bg-sky-50/90 text-sky-900 font-bold ring-1 ring-sky-300/50' : 'border-slate-200 text-slate-700 font-semibold' }} rounded-xl text-xs flex items-center justify-between transition focus:outline-none hover:bg-slate-100/70 shadow-2xs">
+                                            <span class="truncate">{{ $wilayahDisplay }}</span>
+                                            <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-slate-400">
+                                                <svg class="w-3.5 h-3.5 transition-transform duration-200" :class="open ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
+                                            </div>
+                                        </button>
+                                        <div x-show="open"
+                                             @click.outside="open = false"
+                                             x-cloak
+                                             class="absolute left-0 mt-1.5 w-full min-w-[220px] max-h-64 overflow-y-auto bg-white rounded-2xl border border-slate-200/90 shadow-xl z-50 p-1.5 space-y-0.5">
+                                            <div class="px-2.5 py-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Wilayah / Kota</div>
+                                            <button type="button"
+                                                    @click="document.getElementById('input_wilayah').value = ''; $el.closest('form').submit();"
+                                                    class="w-full text-left px-2.5 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition {{ !request('wilayah') ? 'bg-blue-50 text-blue-700 font-bold' : 'text-slate-700 hover:bg-slate-50' }}">
+                                                <span>Semua Wilayah</span>
+                                                @if(!request('wilayah'))
+                                                    <svg class="w-4 h-4 text-blue-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                                                @endif
+                                            </button>
+                                            @foreach($wilayahMap as $wKey => $wTitle)
+                                                <button type="button"
+                                                        @click="document.getElementById('input_wilayah').value = '{{ $wKey }}'; $el.closest('form').submit();"
+                                                        class="w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center justify-between transition {{ request('wilayah') == $wKey ? 'bg-blue-50 text-blue-700 font-bold' : 'text-slate-700 hover:bg-slate-50' }}">
+                                                    <span class="truncate">{{ $wTitle }}</span>
+                                                    @if(request('wilayah') == $wKey)
+                                                        <svg class="w-4 h-4 text-blue-600 shrink-0 ml-1.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                                                    @endif
+                                                </button>
+                                            @endforeach
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <a href="{{ route('kaprog.penempatan-industri.index') }}"
+                               class="app-toolbar-reset"
+                               aria-label="Reset filter"
+                               title="Reset filter">
+                                <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011 1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>
+                                </svg>
+                                <span>Reset Filter</span>
+                            </a>
+                        </div>
                     </div>
-                </button>
-                <div x-show="open" 
-                     @click.outside="open = false" 
-                     x-cloak
-                     x-transition:enter="transition ease-out duration-100"
-                     x-transition:enter-start="transform opacity-0 scale-95"
-                     x-transition:enter-end="transform opacity-100 scale-100"
-                     x-transition:leave="transition ease-in duration-75"
-                     x-transition:leave-start="transform opacity-100 scale-100"
-                     x-transition:leave-end="transform opacity-0 scale-95"
-                     class="absolute left-0 mt-1.5 w-56 max-h-64 overflow-y-auto bg-white rounded-2xl border border-slate-200/90 shadow-xl z-50 p-1.5 space-y-0.5">
-                    <div class="px-2.5 py-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Wilayah / Kota</div>
-                    <button type="button" 
-                            @click="document.getElementById('input_wilayah').value = ''; $el.closest('form').submit();"
-                            class="w-full text-left px-2.5 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition {{ !request('wilayah') ? 'bg-blue-50 text-blue-700 font-bold' : 'text-slate-700 hover:bg-slate-50' }}">
-                        <span>Semua Wilayah</span>
-                        @if(!request('wilayah'))
-                            <svg class="w-4 h-4 text-blue-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
-                        @endif
+                </div>
+
+                <!-- Action Buttons (Desktop) -->
+                <div class="hidden shrink-0 items-center gap-2.5 xl:flex">
+                    <x-ui.export-button :href="route('kaprog.penempatan-industri.export', request()->query())" />
+                    <button type="button"
+                            @click="openModalTambah = true"
+                            class="h-12 min-w-[160px] shrink-0 inline-flex items-center justify-center gap-2 px-5 whitespace-nowrap bg-[#0f2942] hover:bg-[#1a385c] text-white text-xs font-bold rounded-xl transition shadow-xs">
+                        <svg class="w-4 h-4 text-white shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
+                        </svg>
+                        <span>Tambah Kuota</span>
                     </button>
-                    @foreach($wilayahMap as $wKey => $wTitle)
-                        <button type="button" 
-                                @click="document.getElementById('input_wilayah').value = '{{ $wKey }}'; $el.closest('form').submit();"
-                                class="w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center justify-between transition {{ request('wilayah') == $wKey ? 'bg-blue-50 text-blue-700 font-bold' : 'text-slate-700 hover:bg-slate-50' }}">
-                            <span class="truncate">{{ $wTitle }}</span>
-                            @if(request('wilayah') == $wKey)
-                                <svg class="w-4 h-4 text-blue-600 shrink-0 ml-1.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
-                            @endif
+                </div>
+
+                <!-- Action Menu (Tablet/Mobile) -->
+                <div class="relative shrink-0 xl:hidden" @click.outside="actionsOpen = false">
+                    <button type="button"
+                            @click="actionsOpen = !actionsOpen; filterPanelOpen = false"
+                            aria-controls="penempatanActionsMenu"
+                            :aria-expanded="actionsOpen ? 'true' : 'false'"
+                            aria-label="Menu aksi"
+                            :class="actionsOpen ? 'border-sky-300 bg-sky-50 text-sky-900' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'"
+                            class="inline-flex h-12 min-w-12 shrink-0 items-center justify-center gap-2 rounded-xl border px-3 text-xs font-bold transition sm:px-4">
+                        <svg class="h-4 w-4 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M12 6a2 2 0 110-4 2 2 0 010 4zm0 8a2 2 0 110-4 2 2 0 010 4zm0 8a2 2 0 110-4 2 2 0 010 4z"/>
+                        </svg>
+                        <span class="hidden sm:inline">Aksi</span>
+                    </button>
+                    <div id="penempatanActionsMenu"
+                         x-show="actionsOpen"
+                         x-cloak
+                         class="absolute right-0 z-50 mt-2 w-60 space-y-1 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl">
+                        <x-ui.export-button :href="route('kaprog.penempatan-industri.export', request()->query())" size="sm" align="start" class="w-full" />
+                        <button type="button" @click="actionsOpen = false; openModalTambah = true" class="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-bold text-[#0f2942] transition hover:bg-slate-50">
+                            <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                            </svg>
+                            <span>Tambah Kuota</span>
                         </button>
-                    @endforeach
+                    </div>
                 </div>
             </div>
-
-            <!-- Reset Filter Button -->
-            <a href="{{ route('kaprog.penempatan-industri.index') }}"
-               class="h-11 w-11 flex items-center justify-center bg-slate-50/70 border border-slate-200 hover:bg-slate-100 rounded-xl text-slate-400 hover:text-slate-600 transition shrink-0"
-               title="Reset Filter">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>
-                </svg>
-            </a>
         </form>
     </div>
 

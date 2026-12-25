@@ -70,7 +70,7 @@ class PenempatanIndustriController extends Controller
                 break;
             case 'penuh':
             default:
-                $query->orderByRaw('(kuota_terisi / kuota) DESC')->orderBy('kuota', 'DESC');
+                $query->orderByRaw('(kuota_terisi / NULLIF(kuota, 0)) DESC')->orderBy('kuota', 'DESC');
                 break;
         }
 
@@ -151,10 +151,29 @@ class PenempatanIndustriController extends Controller
     public function export(Request $request): StreamedResponse
     {
         $jurusanId = $this->jurusanId($request);
-        $industris = Industri::whereHas('jurusans', fn ($query) => $query->where('jurusan.id', $jurusanId))
-            ->orderByRaw('(kuota_terisi / kuota) DESC')
-            ->get();
-        $fileName = 'rekap_penempatan_industri_rpl_' . date('Ymd_His') . '.csv';
+        $jurusan = Jurusan::findOrFail($jurusanId);
+        $query = Industri::whereHas('jurusans', fn ($query) => $query->where('jurusan.id', $jurusanId));
+
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('nama', 'LIKE', "%{$search}%")
+                    ->orWhere('alamat', 'LIKE', "%{$search}%")
+                    ->orWhere('wilayah', 'LIKE', "%{$search}%")
+                    ->orWhere('bidang_usaha', 'LIKE', "%{$search}%")
+                    ->orWhere('pembimbing_nama', 'LIKE', "%{$search}%");
+            });
+        }
+        if ($request->filled('sektor')) {
+            $query->where('bidang_usaha', 'LIKE', '%' . $request->sektor . '%');
+        }
+        if ($request->filled('wilayah')) {
+            $query->where('wilayah', 'LIKE', '%' . $request->wilayah . '%');
+        }
+
+        $industris = $query->orderByRaw('(kuota_terisi / NULLIF(kuota, 0)) DESC')->get();
+        $jurusanCode = strtolower($jurusan->singkatan ?: $jurusan->kode);
+        $fileName = 'rekap_penempatan_industri_' . $jurusanCode . '_' . date('Ymd_His') . '.csv';
 
         $headers = [
             'Content-Type' => 'text/csv; charset=UTF-8',

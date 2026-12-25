@@ -1,29 +1,19 @@
 @extends('layouts.kaprog')
 
-@section('title', 'Persetujuan PKL Siswa — Rekayasa Perangkat Lunak | SIPRAK')
+@section('title', 'Persetujuan PKL Siswa — ' . ($jurusan->nama ?? 'Jurusan') . ' | SIPRAK')
 
 @section('content')
 <div x-data="{
-    selectAll: false,
-    selected: [],
-    allIds: {{ json_encode($antrean->pluck('id')->values()->toArray()) }},
-    toggleSelectAll() {
-        if (this.selectAll) {
-            this.selected = [...this.allIds];
-        } else {
-            this.selected = [];
-        }
-    },
     // Modal Revisi / Catatan
     openModalRevisi: false,
     selectedRevisiItem: {
-        id: 102,
-        nama: 'Farhan Maulana',
-        kelas: 'XII RPL 1',
-        industri: 'CV Mitra Logika Grafika',
-        posisi: 'Digital Printing & Kasir',
-        alasan: 'Perusahaan yang dituju bergerak di bidang Digital Printing & Kasir. Bidang ini termasuk kompetensi DKV / Retail, sehingga tidak memenuhi capaian kurikulum Rekayasa Perangkat Lunak (RPL).',
-        rekomendasi: 'Arahkan siswa Farhan Maulana untuk mendaftar ke slot kemitraan resmi RPL: PT Indocyber Global Technology atau Divisi IT RS Thamrin Cileungsi (masih tersedia 2 kuota).'
+        id: null,
+        nama: '',
+        kelas: '',
+        industri: '',
+        posisi: '',
+        alasan: '',
+        rekomendasi: ''
     },
     bukaModalRevisi(item) {
         this.selectedRevisiItem = item;
@@ -47,150 +37,50 @@
 
     <!-- Page Header -->
     <div>
-        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-            <div>
-                <div class="flex items-center gap-3 flex-wrap">
-                    <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
-                        Persetujuan Tempat PKL Siswa
-                    </h1>
-                </div>
-                <p class="text-xs sm:text-sm text-slate-500 mt-1 leading-relaxed max-w-3xl">
-                    Periksa kesesuaian bidang magang dan berikan persetujuan untuk siswa kelas XII Rekayasa Perangkat Lunak.
-                </p>
+        <div>
+            <div class="flex items-center gap-3 flex-wrap">
+                <h1 class="text-xl sm:text-2xl font-extrabold text-[#0f2942] tracking-tight">
+                    Persetujuan Tempat PKL Siswa
+                </h1>
             </div>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1 leading-relaxed max-w-3xl">
+                Periksa kesesuaian bidang magang dan berikan persetujuan untuk siswa {{ $jurusan->nama }}.
+            </p>
+        </div>
+    </div>
 
-            <!-- Tombol Aksi Cepat -->
-            <div class="flex items-center gap-2.5 shrink-0">
-                <x-ui.export-button :href="route('kaprog.persetujuan.export')" size="sm" />
-
-                <form action="{{ route('kaprog.persetujuan.batch-approve') }}" method="POST">
-                    @csrf
-                    <template x-for="id in selected" :key="id">
-                        <input type="hidden" name="selected_ids[]" :value="id">
-                    </template>
-                    <button type="submit"
-                            :disabled="selected.length === 0"
-                            :class="selected.length === 0 ? 'opacity-50 cursor-not-allowed bg-slate-400' : 'bg-emerald-600 hover:bg-emerald-700'"
-                            class="inline-flex items-center gap-2 px-4 py-2.5 text-white text-xs font-bold rounded-xl transition shadow-xs">
-                        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+    <!-- Search Bar -->
+    <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-2xs">
+        <form action="{{ route('kaprog.persetujuan.index') }}" method="GET" class="admin-filter-form space-y-3">
+            <div class="relative w-full">
+                <input type="hidden" name="tab" value="{{ $activeTab }}">
+                <div class="relative w-full">
+                    <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                         </svg>
-                        <span>Setujui Semua yang Dipilih (<span x-text="selected.length"></span>)</span>
-                    </button>
-                </form>
-            </div>
-        </div>
-    </div>
-
-    <!-- Alur Otorisasi 3 Langkah (Sangat Jelas & Mudah Dipahami) -->
-    <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-2xs">
-        <div class="flex items-center justify-between mb-3">
-            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">
-                Alur Tahapan Persetujuan PKL
-            </span>
-            <span class="text-xs font-semibold text-slate-400">
-                SMK Negeri 1 Gunungputri
-            </span>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-            <!-- Tahap 1: Wali Kelas -->
-            <div class="p-3.5 rounded-xl border border-emerald-200 bg-emerald-50/50 flex items-center gap-3">
-                <div class="w-8 h-8 rounded-full bg-emerald-600 text-white font-extrabold text-xs flex items-center justify-center shrink-0">
-                    ✓
-                </div>
-                <div>
-                    <div class="text-xs font-bold text-emerald-900 leading-tight">1. Wali Kelas</div>
-                    <div class="text-[11px] text-emerald-700 font-medium mt-0.5">Sikap, BK, & Izin Ortu</div>
-                    <div class="text-[11px] font-bold text-emerald-600 mt-0.5">{{ $totalSiswa > 0 ? 'Sudah Disetujui (' . $totalSiswa . ' Siswa)' : 'Belum Ada Siswa' }}</div>
-                </div>
-            </div>
-
-            <!-- Tahap 2: Kaprog RPL (Sedang Berjalan) -->
-            <div class="p-3.5 rounded-xl border-2 border-sky-400 bg-sky-50/70 flex items-center gap-3 shadow-xs">
-                <div class="w-8 h-8 rounded-full bg-sky-600 text-white font-extrabold text-xs flex items-center justify-center shrink-0 animate-pulse">
-                    2
-                </div>
-                <div>
-                    <div class="flex items-center gap-2">
-                        <span class="text-xs font-extrabold text-slate-900 leading-tight">2. Kaprog RPL</span>
-                        <span class="px-1.5 py-0.5 bg-sky-600 text-white text-[10px] font-extrabold rounded">
-                            GILIRAN ANDA
-                        </span>
                     </div>
-                    <div class="text-[11px] text-slate-600 font-medium mt-0.5">Kesesuaian Kompetensi Kerja</div>
-                    <div class="text-[11px] font-bold text-sky-700 mt-0.5">{{ $menungguCount }} Berkas Perlu Keputusan</div>
+                    <input type="text"
+                           name="search"
+                           value="{{ request('search') }}"
+                           placeholder="Cari siswa atau nama PT..."
+                           aria-label="Cari siswa atau nama perusahaan"
+                           class="w-full h-12 pl-10 pr-4 bg-slate-50/80 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">
                 </div>
             </div>
-
-            <!-- Tahap 3: Hubinmas & Kepala Sekolah -->
-            <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center gap-3">
-                <div class="w-8 h-8 rounded-full bg-slate-200 text-slate-500 font-extrabold text-xs flex items-center justify-center shrink-0">
-                    3
-                </div>
-                <div>
-                    <div class="text-xs font-bold text-slate-700 leading-tight">3. Waka Hubin & Kepsek</div>
-                    <div class="text-[11px] text-slate-400 font-medium mt-0.5">Penerbitan Surat Tugas Resmi</div>
-                    <div class="text-[11px] font-semibold text-slate-400 mt-0.5">Menunggu Otorisasi Kaprog</div>
-                </div>
+            <div class="flex items-center gap-2.5 shrink-0">
+                @if(request('search'))
+                    <a href="{{ route('kaprog.persetujuan.index', ['tab' => $activeTab]) }}"
+                       class="h-12 px-4 shrink-0 inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-xs font-semibold transition"
+                       title="Reset Pencarian">
+                        <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                        <span>Reset</span>
+                    </a>
+                @endif
+                <x-ui.export-button :href="route('kaprog.persetujuan.export', request()->query())" />
             </div>
-        </div>
-    </div>
-
-    <!-- Filter & Navigasi Tab Status -->
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <!-- Tab Pilihan -->
-        <div class="flex items-center gap-2">
-            <a href="{{ route('kaprog.persetujuan.index', ['tab' => 'menunggu']) }}"
-               class="px-4 py-2 {{ $activeTab === 'menunggu' ? 'bg-slate-900 text-white shadow-xs' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shadow-2xs' }} rounded-xl text-xs font-bold flex items-center gap-2 transition">
-                <span>Perlu Diperiksa</span>
-                <span class="px-2 py-0.5 {{ $activeTab === 'menunggu' ? 'bg-amber-400 text-slate-900' : 'bg-amber-100 text-amber-800' }} text-[11px] font-extrabold rounded-full">
-                    {{ $menungguCount }}
-                </span>
-            </a>
-
-            <a href="{{ route('kaprog.persetujuan.index', ['tab' => 'disetujui']) }}"
-               class="px-4 py-2 {{ $activeTab === 'disetujui' ? 'bg-slate-900 text-white shadow-xs' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shadow-2xs' }} rounded-xl text-xs font-bold flex items-center gap-2 transition">
-                <span>Sudah Disetujui</span>
-                <span class="px-2 py-0.5 {{ $activeTab === 'disetujui' ? 'bg-emerald-400 text-slate-900' : 'bg-slate-100 text-slate-600' }} text-[11px] font-bold rounded-full">
-                    {{ $disetujuiCount }}
-                </span>
-            </a>
-
-            <a href="{{ route('kaprog.persetujuan.index', ['tab' => 'ditolak']) }}"
-               class="px-4 py-2 {{ $activeTab === 'ditolak' ? 'bg-slate-900 text-white shadow-xs' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shadow-2xs' }} rounded-xl text-xs font-bold flex items-center gap-2 transition">
-                <span>Perlu Revisi</span>
-                <span class="px-2 py-0.5 {{ $activeTab === 'ditolak' ? 'bg-rose-400 text-slate-900' : 'bg-rose-50 text-rose-600 border border-rose-200' }} text-[11px] font-bold rounded-full">
-                    {{ $ditolakCount }}
-                </span>
-            </a>
-        </div>
-
-        <!-- Pencarian Cepat -->
-        <form action="{{ route('kaprog.persetujuan.index') }}" method="GET" class="flex items-center gap-2 w-full sm:w-auto">
-            <input type="hidden" name="tab" value="{{ $activeTab }}">
-            <div class="relative flex-1 sm:w-72">
-                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-                    </svg>
-                </div>
-                <input type="text"
-                       name="search"
-                       value="{{ request('search') }}"
-                       placeholder="Cari siswa atau nama PT..."
-                       class="w-full h-10 pl-9 pr-3 bg-white border border-slate-200 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 transition">
-            </div>
-            @if(request('search'))
-                <a href="{{ route('kaprog.persetujuan.index', ['tab' => $activeTab]) }}" 
-                   class="h-10 px-3 flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-xs font-semibold transition"
-                   title="Reset Pencarian">
-                    <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                    <span>Reset</span>
-                </a>
-            @endif
         </form>
     </div>
 
@@ -200,16 +90,9 @@
             <table class="w-full text-left border-collapse">
                 <thead>
                     <tr class="bg-slate-50/90 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-                        <th class="py-3.5 px-4 w-12 text-center">
-                            <input type="checkbox"
-                                   x-model="selectAll"
-                                   @change="toggleSelectAll()"
-                                   class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 w-4 h-4 cursor-pointer"
-                                   title="Pilih Semua">
-                        </th>
                         <th class="py-3.5 px-4">Nama Siswa &amp; Kelas</th>
                         <th class="py-3.5 px-4">Perusahaan yang Dituju</th>
-                        <th class="py-3.5 px-4">Kesesuaian Jurusan RPL</th>
+                        <th class="py-3.5 px-4">Kesesuaian {{ $jurusan->singkatan ?: $jurusan->kode }}</th>
                         <th class="py-3.5 px-4">Wali Kelas</th>
                         <th class="py-3.5 px-4 text-center">Berkas</th>
                         <th class="py-3.5 px-6 text-center">Keputusan Kaprog</th>
@@ -221,14 +104,6 @@
                             $isProblematic = $item['has_perhatian'] ?? false;
                         @endphp
                         <tr class="hover:bg-slate-50/70 transition {{ $isProblematic ? 'bg-amber-50/30' : '' }}">
-                            <!-- Checkbox -->
-                            <td class="py-4 px-4 text-center">
-                                <input type="checkbox"
-                                       :value="{{ $item['id'] }}"
-                                       x-model="selected"
-                                       class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 w-4 h-4 cursor-pointer">
-                            </td>
-
                             <!-- Siswa & Kelas -->
                             <td class="py-4 px-4">
                                 <div class="flex items-center gap-3">
@@ -388,7 +263,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="py-12 text-center text-slate-400 text-xs font-medium">
+                            <td colspan="6" class="py-12 text-center text-slate-400 text-xs font-medium">
                                 Tidak ada pengajuan yang perlu diperiksa pada tab ini.
                             </td>
                         </tr>

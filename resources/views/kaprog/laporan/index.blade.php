@@ -1,6 +1,6 @@
 @extends('layouts.kaprog')
 
-@section('title', 'Laporan PKL — Rekayasa Perangkat Lunak, Semester Ganjil 2026 | SIPRAK')
+@section('title', 'Statistik PKL — ' . ($jurusan->nama ?? 'Jurusan') . ' | SIPRAK')
 
 @section('content')
 <div class="space-y-6 pb-8">
@@ -10,12 +10,9 @@
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
             <div>
                 <div class="flex items-center gap-2.5 flex-wrap">
-                    <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
-                        Laporan PKL — Jurusan RPL, Semester Ganjil 2026
+                    <h1 class="text-xl sm:text-2xl font-extrabold text-[#0f2942] tracking-tight">
+                        Statistik PKL — {{ $jurusan->nama }}
                     </h1>
-                    <span class="px-2.5 py-0.5 bg-slate-200/80 text-slate-700 rounded-md text-[10px] font-extrabold uppercase tracking-wider">
-                        {{ $docInfo['status_arsip'] }}
-                    </span>
                 </div>
                 <p class="text-xs text-slate-500 mt-1.5 leading-relaxed max-w-4xl">
                     Rekapitulasi komprehensif pelaksanaan Praktik Kerja Lapangan {{ $summary['total_siswa'] }} siswa ({{ $rekapRombel->pluck('kelas')->join(', ') }}) untuk evaluasi pimpinan dan Waka Hubinmas.
@@ -26,14 +23,14 @@
             <div class="flex flex-wrap items-center gap-2.5 shrink-0">
                 <button type="button"
                         onclick="window.print()"
-                        class="inline-flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold rounded-xl transition shadow-2xs">
-                    <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        class="h-12 inline-flex items-center justify-center gap-2 px-5 whitespace-nowrap bg-white border border-slate-200 hover:bg-slate-50 text-[#0f2942] text-xs font-bold rounded-xl transition shadow-2xs">
+                    <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
                     </svg>
                     <span>Pratinjau Cetak</span>
                 </button>
 
-                <x-ui.export-button :href="route('kaprog.laporan.export')" size="sm" />
+                <x-ui.export-button :href="route('kaprog.laporan.export', request()->query())" />
             </div>
         </div>
     </div>
@@ -53,7 +50,7 @@
                         </svg>
                     </div>
                 </div>
-                <div class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mt-2">
+                <div class="text-2xl font-black text-slate-900 tracking-tight mt-2">
                     {{ $summary['total_siswa'] }}
                 </div>
             </div>
@@ -72,8 +69,8 @@
                         </svg>
                     </div>
                 </div>
-                <div class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mt-2">
-                    {{ $summary['kehadiran'] }}%
+                <div class="text-2xl font-black text-slate-900 tracking-tight mt-2">
+                    {{ $summary['total_absensi'] > 0 ? $summary['kehadiran'] . '%' : '-' }}
                 </div>
             </div>
         </div>
@@ -92,8 +89,8 @@
                     </div>
                 </div>
                 <div class="flex items-baseline gap-1.5 mt-2">
-                    <span class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">{{ $summary['siswa_lulus'] }}</span>
-                    <span class="text-base sm:text-lg font-bold text-slate-400">/ {{ $summary['total_siswa'] }}</span>
+                    <span class="text-2xl font-black text-slate-900 tracking-tight">{{ $summary['siswa_lulus'] }}</span>
+                    <span class="text-sm font-bold text-slate-400">/ {{ $summary['total_siswa'] }}</span>
                 </div>
             </div>
         </div>
@@ -161,7 +158,7 @@
             <div class="flex items-center gap-6 sm:text-right shrink-0">
                 <div>
                     <div class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-                        Rata-rata Nilai RPL
+                        Rata-rata Nilai {{ $jurusan->singkatan ?: $jurusan->kode }}
                     </div>
                     <div class="text-lg sm:text-xl font-extrabold text-slate-900 mt-0.5">
                         {{ $nilaiDistribusi['rata_rata'] }}
@@ -229,7 +226,7 @@
                 Rekapitulasi Per Rombongan Belajar (Rombel)
             </h3>
             <p class="text-xs text-slate-500 mt-0.5">
-                Rincian capaian akademik, jam kerja, dan kelulusan per kelas bimbingan program RPL.
+                Rincian capaian akademik, kehadiran, dan status PKL per kelas bimbingan {{ $jurusan->nama }}.
             </p>
         </div>
 
@@ -268,15 +265,15 @@
                     </tr>
                     @endforeach
 
-                    <!-- TOTAL KONSOLIDASI JURUSAN RPL -->
+                    <!-- TOTAL KONSOLIDASI JURUSAN -->
                     <tr class="bg-slate-50/80 border-t-2 border-slate-200 text-xs font-bold">
-                        <td class="py-4 px-6 text-slate-900 font-extrabold uppercase">TOTAL KONSOLIDASI JURUSAN {{ $jurusan?->kode ?? 'RPL' }}</td>
+                        <td class="py-4 px-6 text-slate-900 font-extrabold uppercase">TOTAL KONSOLIDASI {{ $jurusan->singkatan ?: $jurusan->kode }}</td>
                         <td class="py-4 px-6 text-slate-400"></td>
                         <td class="py-4 px-6 text-center text-slate-900 font-extrabold">{{ $summary['total_siswa'] }} Siswa</td>
-                        <td class="py-4 px-6 text-center text-emerald-600 font-extrabold">{{ $summary['kehadiran'] }}%</td>
+                        <td class="py-4 px-6 text-center text-emerald-600 font-extrabold">{{ $summary['total_absensi'] > 0 ? $summary['kehadiran'] . '%' : '-' }}</td>
                         <td class="py-4 px-6 text-center text-slate-900 font-extrabold">{{ $nilaiDistribusi['rata_rata'] }}</td>
-                        <td class="py-4 px-6 text-center text-slate-900 font-extrabold">{{ $summary['siswa_lulus'] }} Lulus ({{ $summary['lulus_badge'] }})</td>
-                        <td class="py-4 px-6 text-center text-sky-600 font-extrabold tracking-wide">FINAL VALID</td>
+                        <td class="py-4 px-6 text-center text-slate-900 font-extrabold">{{ $summary['siswa_lulus'] }} Aktif/Tuntas ({{ $summary['lulus_percent'] }}%)</td>
+                        <td class="py-4 px-6 text-center text-sky-600 font-extrabold tracking-wide">{{ $summary['total_siswa'] > 0 ? 'TERDATA' : '-' }}</td>
                     </tr>
                 </tbody>
             </table>
