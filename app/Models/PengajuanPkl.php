@@ -70,6 +70,9 @@ class PengajuanPkl extends Model
             if (empty($pengajuan->uuid)) {
                 $pengajuan->uuid = (string) Str::uuid7();
             }
+            if (empty($pengajuan->dibuat_pada)) {
+                $pengajuan->dibuat_pada = now();
+            }
         });
     }
 
