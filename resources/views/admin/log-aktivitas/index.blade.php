@@ -8,21 +8,10 @@
     <!-- Page Header & Title Section -->
     <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div>
-            <div class="text-[11px] font-semibold text-slate-400 mb-1.5 flex items-center gap-1.5">
-                <span>Pengaturan &amp; Master Data</span>
-                <span class="text-slate-300">&gt;</span>
-                <span class="text-slate-600">Log Aktivitas Sistem</span>
-            </div>
             <div class="flex flex-wrap items-center gap-3">
                 <h1 class="text-2xl font-extrabold text-[#0f2942] tracking-tight">
                     Log Aktivitas Sistem
                 </h1>
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold tracking-wide bg-sky-50 text-sky-700 border border-sky-200 shadow-2xs">
-                    <svg class="w-3.5 h-3.5 text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                    AUDIT TRAIL RESMI
-                </span>
             </div>
             <p class="text-xs text-slate-500 mt-1 max-w-3xl leading-relaxed">
                 Rekaman jejak digital seluruh aktivitas, otorisasi berkas, dan mutasi data sistem secara real-time untuk transparansi dan kepatuhan operasional.
@@ -31,12 +20,12 @@
 
         <!-- Top Right Actions -->
         <div class="flex flex-wrap items-center gap-2.5 shrink-0">
-            <x-ui.export-button :href="route('admin.log-aktivitas.export', request()->query())" size="sm" />
+            <x-ui.export-button :href="route('admin.log-aktivitas.export', request()->query())" />
 
             <button type="button"
                     onclick="window.location.reload()"
-                    class="flex items-center gap-2 px-4 py-2.5 bg-[#0f2942] hover:bg-[#1a385c] text-white rounded-xl text-xs font-bold shadow-xs transition active:scale-98">
-                <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    class="h-12 min-w-[160px] shrink-0 inline-flex items-center justify-center gap-2 px-5 whitespace-nowrap bg-[#0f2942] hover:bg-[#1a385c] text-white rounded-xl text-xs font-bold shadow-xs transition active:scale-98">
+                <svg class="w-4 h-4 text-white shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                 </svg>
                 <span>Penyegaran (Live)</span>
@@ -53,7 +42,7 @@
                 <div class="text-2xl font-black text-slate-900 mt-1 leading-tight">{{ $logHariIni }} Aktivitas</div>
                 <div class="text-[11px] font-medium text-slate-400 mt-1">Aktivitas sistem hari ini</div>
             </div>
-            <div class="w-11 h-11 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0 border border-sky-100/80">
+            <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0 border border-sky-100/80">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 3H7a2 2 0 01-2-2V5a2 2 0 012-2h7l5 5v9a2 2 0 01-2 2z" />
                 </svg>
@@ -67,7 +56,7 @@
                 <div class="text-2xl font-black text-emerald-600 mt-1 leading-tight">{{ $otorisasiCount }} Tindakan</div>
                 <div class="text-[11px] font-medium text-slate-400 mt-1">Persetujuan &amp; status</div>
             </div>
-            <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 border border-emerald-100/80">
+            <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 border border-emerald-100/80">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
@@ -81,7 +70,7 @@
                 <div class="text-2xl font-black text-slate-900 mt-1 leading-tight">{{ $mutasiCount }} Pembaruan</div>
                 <div class="text-[11px] font-medium text-slate-400 mt-1">Tambah, edit, &amp; hapus</div>
             </div>
-            <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 border border-amber-100/80">
+            <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 border border-amber-100/80">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                 </svg>
@@ -95,7 +84,7 @@
                 <div class="text-2xl font-black text-slate-900 mt-1 leading-tight">{{ $securityCount }} Sukses</div>
                 <div class="text-[11px] font-medium text-slate-400 mt-1">{{ $penggunaAktif }} pengguna aktif</div>
             </div>
-            <div class="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0 border border-indigo-100/80">
+            <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0 border border-indigo-100/80">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 2h12a2 2 0 002-2v-6a2 2 0 00-2-2h-1V7a5 5 0 00-10 0v2H6a2 2 0 00-2 2v6a2 2 0 002 2z" />
                 </svg>

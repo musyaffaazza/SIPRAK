@@ -251,7 +251,7 @@ class SiswaController extends Controller
         if (!empty($ids)) {
             Siswa::whereIn('id', $ids)->update(['status_akun' => 'aktif']);
             LogAktivitas::catat('Otorisasi', 'Master Siswa', 'Mengaktifkan akun massal untuk ' . count($ids) . ' siswa');
-            return redirect()->back()->with('success', "Akses akun berhasil diaktifkan dan dikirim ulang untuk " . count($ids) . " siswa terpilih!");
+            return redirect()->back()->with('success', count($ids) . " akun siswa terpilih berhasil diaktifkan.");
         }
         return redirect()->back()->with('info', "Pilih minimal 1 siswa terlebih dahulu.");
     }
@@ -301,8 +301,8 @@ class SiswaController extends Controller
     {
         $count = Siswa::whereIn('status_akun', ['belum_aktivasi', 'ditangguhkan'])->count();
         Siswa::whereIn('status_akun', ['belum_aktivasi', 'ditangguhkan'])->update(['status_akun' => 'aktif']);
-        LogAktivitas::catat('Otorisasi', 'Master Siswa', 'Mengirimkan undangan dan mengaktifkan ' . $count . ' akun siswa');
-        return redirect()->back()->with('success', "Undangan aktivasi akun berhasil dikirimkan secara serentak ke {$count} siswa belum aktif!");
+        LogAktivitas::catat('Otorisasi', 'Master Siswa', 'Mengaktifkan ' . $count . ' akun siswa');
+        return redirect()->back()->with('success', "{$count} akun siswa yang belum aktif berhasil diaktifkan.");
     }
 
 

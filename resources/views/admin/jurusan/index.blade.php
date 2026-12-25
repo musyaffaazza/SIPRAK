@@ -4,12 +4,6 @@
 
 @section('content')
 <div x-data="jurusanApp()" class="space-y-6">
-    <div class="text-[11px] font-semibold text-slate-500 flex items-center gap-1.5">
-        <span>Data Master</span>
-        <span class="text-slate-300">&gt;</span>
-        <span class="text-slate-600">Master Data Jurusan</span>
-    </div>
-
     <!-- Page Header & Action Buttons -->
     <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
         <div>
@@ -34,7 +28,7 @@
                     <div class="text-[11px] font-bold text-slate-500 tracking-wider uppercase">
                         TOTAL PROGRAM KEAHLIAN
                     </div>
-                    <div class="text-xl font-extrabold text-slate-900 mt-1">
+                    <div class="text-2xl font-black text-slate-900 mt-1 leading-tight">
                         {{ $totalPrograms }} Konsentrasi Keahlian
                     </div>
                 </div>
@@ -54,7 +48,7 @@
                     <div class="text-[11px] font-bold text-slate-500 tracking-wider uppercase">
                         SISWA MAGANG AKTIF
                     </div>
-                    <div class="text-xl font-extrabold text-slate-900 mt-1">
+                    <div class="text-2xl font-black text-slate-900 mt-1 leading-tight">
                         {{ $totalSiswaMagang }} Siswa
                     </div>
                 </div>
@@ -74,7 +68,7 @@
                     <div class="text-[11px] font-bold text-slate-500 tracking-wider uppercase">
                         TOTAL KEMITRAAN DU/DI
                     </div>
-                    <div class="text-xl font-extrabold text-slate-900 mt-1">
+                    <div class="text-2xl font-black text-slate-900 mt-1 leading-tight">
                         {{ $totalKemitraan }} Perusahaan
                     </div>
                 </div>
@@ -94,7 +88,7 @@
                     <div class="text-[11px] font-bold text-slate-500 tracking-wider uppercase">
                         KETERSERAPAN INDUSTRI
                     </div>
-                    <div class="text-xl font-extrabold text-slate-900 mt-1">
+                    <div class="text-2xl font-black text-slate-900 mt-1 leading-tight">
                         {{ $persentaseKeterserapan }}%
                     </div>
                 </div>
@@ -177,8 +171,15 @@
                 </a>
             </div>
             <div class="flex flex-wrap items-center justify-end gap-2.5 shrink-0">
-                <x-ui.export-button :href="route('admin.jurusan.export')" size="sm" />
-                <button type="button" @click="openCreateModal()" class="flex items-center gap-2 px-4 py-2.5 bg-[#0f2942] hover:bg-[#1a385c] text-white rounded-xl text-xs font-bold shadow-xs transition active:scale-98"><span>Tambah Jurusan</span></button>
+                <x-ui.export-button :href="route('admin.jurusan.export', request()->query())" />
+                <button type="button"
+                        @click="openCreateModal()"
+                        class="h-12 min-w-[160px] shrink-0 inline-flex items-center justify-center gap-2 px-5 whitespace-nowrap bg-[#0f2942] hover:bg-[#1a385c] text-white rounded-xl text-xs font-bold shadow-xs transition active:scale-98">
+                    <svg class="w-4 h-4 text-white shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />
+                    </svg>
+                    <span>Tambah Jurusan</span>
+                </button>
             </div>
         </div>
     </form>
@@ -672,27 +673,27 @@
 
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
                             <div>
-                                <label for="jurusan-edit-kode" class="block text-xs font-bold text-slate-700 mb-1">Kode Jurusan *</label>
+                                <label for="jurusan-edit-kode" class="block text-sm font-bold text-slate-700 mb-2">Kode Jurusan *</label>
                                 <input id="jurusan-edit-kode" type="text" name="kode" x-model="editForm.kode" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                             </div>
 
                             <div>
-                                <label for="jurusan-edit-singkatan" class="block text-xs font-bold text-slate-700 mb-1">Singkatan</label>
+                                <label for="jurusan-edit-singkatan" class="block text-sm font-bold text-slate-700 mb-2">Singkatan</label>
                                 <input id="jurusan-edit-singkatan" type="text" name="singkatan" x-model="editForm.singkatan" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                             </div>
 
                             <div class="md:col-span-2">
-                                <label for="jurusan-edit-nama" class="block text-xs font-bold text-slate-700 mb-1">Nama Konsentrasi Keahlian *</label>
+                                <label for="jurusan-edit-nama" class="block text-sm font-bold text-slate-700 mb-2">Nama Konsentrasi Keahlian *</label>
                                 <input id="jurusan-edit-nama" type="text" name="nama" x-model="editForm.nama" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                             </div>
 
                             <div>
-                                <label for="jurusan-edit-bidang" class="block text-xs font-bold text-slate-700 mb-1">Bidang Keahlian *</label>
+                                <label for="jurusan-edit-bidang" class="block text-sm font-bold text-slate-700 mb-2">Bidang Keahlian *</label>
                                 <input id="jurusan-edit-bidang" type="text" name="bidang" x-model="editForm.bidang" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                             </div>
 
                             <div x-data="kaprogPicker(true)" @click.outside="open = false" class="relative">
-                                <label for="kaprog-search-edit" class="block text-xs font-bold text-slate-700 mb-1">Kepala Program (Kaprog)</label>
+                                <label for="kaprog-search-edit" class="block text-sm font-bold text-slate-700 mb-2">Kepala Program (Kaprog)</label>
                                 <input type="hidden" name="kaprog_guru_id" :value="selected">
                                 <input id="kaprog-search-edit" type="search" x-model="query" @focus="open = true" @keydown.escape="open = false" autocomplete="off" placeholder="Cari nama atau NIP guru..." class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                                 <div x-show="open" x-cloak class="absolute z-30 mt-1 w-full overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl">
@@ -772,7 +773,7 @@
                             </div>
 
                             <div>
-                                <label for="jurusan-kurikulum-text" class="block text-xs font-bold text-slate-700 mb-1.5">
+                                <label for="jurusan-kurikulum-text" class="block text-sm font-bold text-slate-700 mb-2.5">
                                     Capaian Pembelajaran (CP) &amp; Kompetensi Wajib PKL
                                 </label>
                                 <textarea id="jurusan-kurikulum-text" name="capaian_kurikulum" 

@@ -5,14 +5,8 @@
 @section('content')
 <div x-data="industriApp()" class="space-y-6">
 
-    <!-- Breadcrumb & Header Section -->
+    <!-- Header Section -->
     <div>
-        <div class="text-[11px] font-semibold text-slate-400 mb-1.5 flex items-center gap-1.5">
-            <span>Pengaturan &amp; Master Data</span>
-            <span class="text-slate-300">&gt;</span>
-            <span class="text-slate-600">Direktori Kemitraan DU/DI</span>
-        </div>
-
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
             <div>
                 <div class="flex flex-wrap items-center gap-3">
@@ -349,9 +343,16 @@
                     </button>
                 </div>
 
-                <div class="hidden shrink-0 items-center gap-2 xl:flex">
+                <div class="hidden shrink-0 items-center gap-2.5 xl:flex">
                     <x-ui.export-button :href="route('admin.industri.export', request()->query())" />
-                    <button type="button" @click="openCreateModal()" class="inline-flex h-12 items-center gap-2 rounded-xl bg-[#0f2942] px-4 text-xs font-bold text-white shadow-xs transition hover:bg-[#1a385c] active:scale-98"><span>Tambah Mitra Industri</span></button>
+                    <button type="button"
+                            @click="openCreateModal()"
+                            class="h-12 min-w-[160px] shrink-0 inline-flex items-center justify-center gap-2 px-5 whitespace-nowrap bg-[#0f2942] hover:bg-[#1a385c] text-white rounded-xl text-xs font-bold shadow-xs transition active:scale-98">
+                        <svg class="w-4 h-4 text-white shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />
+                        </svg>
+                        <span>Tambah Mitra Industri</span>
+                    </button>
                 </div>
 
                 <div class="relative shrink-0 xl:hidden" @click.outside="actionsOpen = false">
@@ -411,10 +412,22 @@
     </div>
     <!-- ==================== MAIN CONTENT: GRID OR TABLE ==================== -->
 
-    <div x-show="selectedIds.length" class="fixed bottom-4 sm:bottom-8 left-3 right-3 sm:left-1/2 sm:right-auto z-30 flex -translate-x-0 sm:-translate-x-1/2 flex-wrap items-center justify-center gap-2 sm:gap-4 rounded-2xl border border-slate-700 bg-[#0f2942] px-4 sm:px-5 py-3 text-white shadow-xl max-w-[calc(100vw-1.5rem)]">
-        <span class="text-xs font-semibold"><span class="text-blue-300" x-text="selectedIds.length"></span> industri dipilih</span>
-        <button type="button" @click="bulkDelete()" class="text-xs font-bold text-rose-300 hover:text-rose-100">Hapus Terpilih</button>
-        <button type="button" @click="selectedIds = []" class="text-xs text-slate-300 hover:text-white">Batal</button>
+    <!-- Floating Batch Action Bar -->
+    <div x-show="selectedIds.length > 0"
+         x-cloak
+         x-transition:enter="transition ease-out duration-200"
+         x-transition:enter-start="opacity-0 translate-y-4"
+         x-transition:enter-end="opacity-100 translate-y-0"
+         x-transition:leave="transition ease-in duration-150"
+         x-transition:leave-start="opacity-100 translate-y-0"
+         x-transition:leave-end="opacity-0 translate-y-4"
+         class="fixed bottom-4 sm:bottom-8 left-3 right-3 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 bg-[#0f2942] text-white px-4 sm:px-5 py-3 rounded-2xl shadow-xl flex flex-wrap items-center justify-center gap-2 sm:gap-4 z-30 border border-slate-700 max-w-[calc(100vw-1.5rem)]">
+        <div class="text-xs font-semibold">
+            <span class="text-blue-300 font-bold" x-text="selectedIds.length"></span> industri dipilih
+        </div>
+        <div class="h-4 w-px bg-slate-600"></div>
+        <button type="button" @click="bulkDelete()" class="text-xs font-semibold text-rose-300 hover:text-rose-100 transition">Hapus Terpilih</button>
+        <button type="button" @click="selectedIds = []" class="text-xs text-slate-400 hover:text-white transition">Batal</button>
     </div>
 
     <!-- VIEW 1: GRID CARDS (Default) -->
@@ -1098,25 +1111,25 @@
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
                             <!-- Nama Industri -->
                             <div class="md:col-span-2">
-                                <label for="industri-edit-nama" class="block text-xs font-bold text-slate-700 mb-1">Nama Perusahaan / DU-DI *</label>
+                                <label for="industri-edit-nama" class="block text-sm font-bold text-slate-700 mb-2">Nama Perusahaan / DU-DI *</label>
                                 <input id="industri-edit-nama" type="text" name="nama" x-model="editForm.nama" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                             </div>
 
                             <!-- Logo Industri -->
                             <div class="md:col-span-2">
-                                <label for="industri-edit-logo" class="block text-xs font-bold text-slate-700 mb-1">Ubah Logo Perusahaan</label>
+                                <label for="industri-edit-logo" class="block text-sm font-bold text-slate-700 mb-2">Ubah Logo Perusahaan</label>
                                 <input id="industri-edit-logo" type="file" name="logo" accept="image/*" class="w-full text-xs file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200">
                             </div>
 
                             <!-- Bidang Usaha -->
                             <div>
-                                <label for="industri-edit-bidang" class="block text-xs font-bold text-slate-700 mb-1">Bidang Usaha *</label>
+                                <label for="industri-edit-bidang" class="block text-sm font-bold text-slate-700 mb-2">Bidang Usaha *</label>
                                 <input id="industri-edit-bidang" type="text" name="bidang_usaha" x-model="editForm.bidang_usaha" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                             </div>
 
                             <!-- Wilayah -->
                             <div>
-                                <label for="industri-edit-wilayah" class="block text-xs font-bold text-slate-700 mb-1">Wilayah / Kota *</label>
+                                <label for="industri-edit-wilayah" class="block text-sm font-bold text-slate-700 mb-2">Wilayah / Kota *</label>
                                 <select id="industri-edit-wilayah" name="wilayah" x-model="editForm.wilayah" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 bg-white">
                                     @foreach($wilayahList as $w)
                                     <option value="{{ $w }}">{{ $w }}</option>
@@ -1126,25 +1139,25 @@
 
                             <!-- Alamat Lengkap -->
                             <div class="md:col-span-2">
-                                <label for="industri-edit-alamat" class="block text-xs font-bold text-slate-700 mb-1">Alamat Lengkap Kantor / Pabrik *</label>
+                                <label for="industri-edit-alamat" class="block text-sm font-bold text-slate-700 mb-2">Alamat Lengkap Kantor / Pabrik *</label>
                                 <textarea id="industri-edit-alamat" name="alamat" rows="2" x-model="editForm.alamat" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"></textarea>
                             </div>
 
                             <!-- No MoU -->
                             <div>
-                                <label for="industri-edit-mou" class="block text-xs font-bold text-slate-700 mb-1">Nomor MoU Kemitraan</label>
+                                <label for="industri-edit-mou" class="block text-sm font-bold text-slate-700 mb-2">Nomor MoU Kemitraan</label>
                                 <input id="industri-edit-mou" type="text" name="no_mou" x-model="editForm.no_mou" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                             </div>
 
                             <!-- Masa Berlaku MoU -->
                             <div>
-                                <label for="industri-edit-mou-berlaku" class="block text-xs font-bold text-slate-700 mb-1">Masa Berlaku MoU Sampai</label>
+                                <label for="industri-edit-mou-berlaku" class="block text-sm font-bold text-slate-700 mb-2">Masa Berlaku MoU Sampai</label>
                                 <input id="industri-edit-mou-berlaku" type="date" name="mou_berlaku_sampai" x-model="editForm.mou_berlaku_sampai" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                             </div>
 
                             <!-- Jurusan Afiliasi Checkboxes -->
                             <div class="md:col-span-2">
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Program Keahlian Terkait (PKL)</label>
+                                <label class="block text-sm font-bold text-slate-700 mb-2">Program Keahlian Terkait (PKL)</label>
                                 <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 p-3 bg-slate-50 border border-slate-200 rounded-xl">
                                     @foreach($jurusans as $j)
                                     <label class="flex items-center gap-2 text-xs text-slate-700 font-medium cursor-pointer">
@@ -1162,31 +1175,31 @@
 
                             <!-- Kontak PIC Nama -->
                             <div>
-                                <label for="industri-edit-pic" class="block text-xs font-bold text-slate-700 mb-1">Nama PIC / Mentor Lapangan *</label>
+                                <label for="industri-edit-pic" class="block text-sm font-bold text-slate-700 mb-2">Nama PIC / Mentor Lapangan *</label>
                                 <input id="industri-edit-pic" type="text" name="kontak_nama" x-model="editForm.kontak_nama" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                             </div>
 
                             <!-- Kontak Jabatan -->
                             <div>
-                                <label for="industri-edit-jabatan" class="block text-xs font-bold text-slate-700 mb-1">Jabatan PIC</label>
+                                <label for="industri-edit-jabatan" class="block text-sm font-bold text-slate-700 mb-2">Jabatan PIC</label>
                                 <input id="industri-edit-jabatan" type="text" name="kontak_jabatan" x-model="editForm.kontak_jabatan" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                             </div>
 
                             <!-- No HP / WA -->
                             <div>
-                                <label for="industri-edit-hp" class="block text-xs font-bold text-slate-700 mb-1">No. HP / WhatsApp *</label>
+                                <label for="industri-edit-hp" class="block text-sm font-bold text-slate-700 mb-2">No. HP / WhatsApp *</label>
                                 <input id="industri-edit-hp" type="text" name="kontak_no_hp" x-model="editForm.kontak_no_hp" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                             </div>
 
                             <!-- Email PIC -->
                             <div>
-                                <label for="industri-edit-email" class="block text-xs font-bold text-slate-700 mb-1">Email Resmi PIC *</label>
+                                <label for="industri-edit-email" class="block text-sm font-bold text-slate-700 mb-2">Email Resmi PIC *</label>
                                 <input id="industri-edit-email" type="email" name="kontak_email" x-model="editForm.kontak_email" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                             </div>
 
                             <!-- Total Kuota -->
                             <div>
-                                <label for="industri-edit-kuota" class="block text-xs font-bold text-slate-700 mb-1">Total Kuota Penerimaan Siswa *</label>
+                                <label for="industri-edit-kuota" class="block text-sm font-bold text-slate-700 mb-2">Total Kuota Penerimaan Siswa *</label>
                                 <input id="industri-edit-kuota" type="number" name="kuota" x-model="editForm.kuota" required min="1" max="50" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                             </div>
 
@@ -1195,13 +1208,13 @@
                             </div>
                             <!-- Pembimbing Sekolah -->
                             <div>
-                                <label for="industri-edit-pembimbing" class="block text-xs font-bold text-slate-700 mb-1">Pembimbing Sekolah</label>
+                                <label for="industri-edit-pembimbing" class="block text-sm font-bold text-slate-700 mb-2">Pembimbing Sekolah</label>
                                 <input id="industri-edit-pembimbing" type="text" name="pembimbing_nama" x-model="editForm.pembimbing_nama" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                             </div>
 
                             <!-- Status Kemitraan -->
                             <div>
-                                <label for="industri-edit-status" class="block text-xs font-bold text-slate-700 mb-1">Status Kemitraan *</label>
+                                <label for="industri-edit-status" class="block text-sm font-bold text-slate-700 mb-2">Status Kemitraan *</label>
                                 <select id="industri-edit-status" name="status_kemitraan" x-model="editForm.status_kemitraan" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 bg-white">
                                     <option value="aktif">Aktif Tersedia</option>
                                     <option value="baru">Kemitraan Baru</option>
@@ -1254,7 +1267,7 @@
 
                         <div class="space-y-4 mt-4">
                             <div>
-                                <label for="industri-kuota-input" class="block text-xs font-bold text-slate-700 mb-1">Total Daya Tampung Kuota (Siswa) *</label>
+                                <label for="industri-kuota-input" class="block text-sm font-bold text-slate-700 mb-2">Total Daya Tampung Kuota (Siswa) *</label>
                                 <input id="industri-kuota-input" type="number" 
                                        name="kuota" 
                                        x-model="kuotaForm.kuota"

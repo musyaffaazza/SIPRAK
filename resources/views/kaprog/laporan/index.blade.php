@@ -4,21 +4,8 @@
 
 @section('content')
 <div class="space-y-6 pb-8">
-    <!-- Top Breadcrumb & Page Header -->
+    <!-- Page Header -->
     <div class="no-print">
-        <!-- Breadcrumb Links -->
-        <nav class="flex items-center gap-1.5 text-xs font-semibold text-slate-400 mb-2">
-            <a href="{{ route('kaprog.murid-pkl.index') }}" class="text-slate-500 hover:text-sky-600 transition">Kaprog RPL</a>
-            <svg class="w-3.5 h-3.5 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
-            </svg>
-            <span class="text-slate-500">Rekapitulasi &amp; Laporan</span>
-            <svg class="w-3.5 h-3.5 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
-            </svg>
-            <span class="text-slate-800 font-bold">Laporan PKL Semester Ganjil 2026</span>
-        </nav>
-
         <!-- Title & Action Buttons -->
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
             <div>
@@ -70,13 +57,6 @@
                     {{ $summary['total_siswa'] }}
                 </div>
             </div>
-            <div class="flex items-center justify-between mt-5 pt-3 border-t border-slate-100 text-xs">
-                <span class="text-slate-500 font-medium">{{ $summary['mitra_dudi'] }} Mitra DUDI Rekanan</span>
-                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 bg-sky-50 text-sky-700 border border-sky-100 rounded-full font-bold text-[11px]">
-                    <span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>
-                    <span>{{ $summary['total_siswa'] > 0 ? 'Lengkap (100%)' : 'Belum Ada Siswa' }}</span>
-                </span>
-            </div>
         </div>
 
         <!-- Card 2: RATA-RATA KEHADIRAN -->
@@ -95,12 +75,6 @@
                 <div class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mt-2">
                     {{ $summary['kehadiran'] }}%
                 </div>
-            </div>
-            <div class="flex items-center justify-between mt-5 pt-3 border-t border-slate-100 text-xs">
-                <span class="text-slate-500 font-medium">{{ $summary['jam_terverifikasi'] }}</span>
-                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 bg-teal-50 text-teal-700 border border-teal-100 rounded-full font-bold text-[11px]">
-                    <span>{{ $summary['kehadiran_badge'] }}</span>
-                </span>
             </div>
         </div>
 
@@ -121,13 +95,6 @@
                     <span class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">{{ $summary['siswa_lulus'] }}</span>
                     <span class="text-base sm:text-lg font-bold text-slate-400">/ {{ $summary['total_siswa'] }}</span>
                 </div>
-            </div>
-            <div class="flex items-center justify-between mt-5 pt-3 border-t border-slate-100 text-xs">
-                <span class="text-slate-500 font-medium">{{ $summary['portofolio_bimbingan'] }}</span>
-                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 bg-sky-50 text-sky-700 border border-sky-100 rounded-full font-bold text-[11px]">
-                    <span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>
-                    <span>{{ $summary['lulus_badge'] }}</span>
-                </span>
             </div>
         </div>
     </div>

@@ -6,31 +6,15 @@
 <div x-data="{
     openModalTambah: false
 }">
-    <!-- Top Breadcrumb & Page Header -->
+    <!-- Page Header -->
     <div class="mb-6">
-        <!-- Breadcrumb Links -->
-        <nav class="flex items-center gap-1.5 text-xs font-semibold text-slate-400 mb-2">
-            <span class="text-sky-600 hover:underline cursor-pointer">Kaprog Rekayasa Perangkat Lunak</span>
-            <svg class="w-3.5 h-3.5 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
-            </svg>
-            <span class="text-slate-500">Monitoring PKL</span>
-            <svg class="w-3.5 h-3.5 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
-            </svg>
-            <span class="text-slate-800 font-bold">Murid PKL</span>
-        </nav>
-
-        <!-- Main Title, Badge & Action Buttons -->
+        <!-- Main Title & Action Buttons -->
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
             <div>
                 <div class="flex items-center gap-3 flex-wrap">
                     <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
                         Murid PKL — Rekayasa Perangkat Lunak
                     </h1>
-                    <span class="px-3 py-1 bg-sky-100 text-sky-800 border border-sky-200 rounded-full text-xs font-bold shadow-2xs">
-                        {{ $rombels->count() }} Rombel • {{ $totalSiswa }} Siswa
-                    </span>
                 </div>
                 <p class="text-xs text-slate-500 mt-1.5 leading-relaxed max-w-3xl">
                     Monitoring komprehensif dan rekapitulasi penempatan, presensi, serta progres magang {{ $totalSiswa }} siswa{{ $rombels->isNotEmpty() ? ' lintas rombel (' . $rombels->pluck('nama_kode')->filter()->implode(', ') . ')' : '' }}.
@@ -72,16 +56,6 @@
                     <span class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">{{ $totalSiswa }}</span>
                     <span class="text-xs font-bold text-slate-400">Siswa</span>
                 </div>
-                <div class="text-xs font-bold {{ $totalSiswa > 0 ? 'text-emerald-600' : 'text-slate-400' }} flex items-center gap-1.5 mt-2">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
-                    </svg>
-                    <span>{{ $totalSiswa > 0 ? '100% Terdaftar PKL Resmi' : 'Belum Ada Siswa Terdaftar' }}</span>
-                </div>
-            </div>
-            <!-- Accent Line -->
-            <div class="w-full bg-slate-100 h-1.5 rounded-full mt-4 overflow-hidden">
-                <div class="bg-emerald-400 h-full rounded-full" style="width: {{ $totalSiswa > 0 ? '100%' : '0%' }};"></div>
             </div>
         </div>
 
@@ -102,22 +76,6 @@
                     <span class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">{{ $sudahDitempatkan }}</span>
                     <span class="text-xs font-bold text-slate-400">Siswa</span>
                 </div>
-                <div class="text-xs text-slate-500 font-medium flex items-center gap-1.5 mt-2 flex-wrap">
-                    <span>{{ $persenDitempatkan }}% di {{ $mitraCount }} Mitra DU/DI</span>
-                    @if($persenDitempatkan >= 90 && $totalSiswa > 0)
-                    <span class="text-[10px] font-bold bg-emerald-50 text-emerald-700 px-1.5 py-0.5 rounded border border-emerald-200">
-                        Optimal
-                    </span>
-                    @elseif($persenDitempatkan > 0)
-                    <span class="text-[10px] font-bold bg-amber-50 text-amber-700 px-1.5 py-0.5 rounded border border-amber-200">
-                        Proses
-                    </span>
-                    @endif
-                </div>
-            </div>
-            <!-- Progress Line -->
-            <div class="w-full bg-slate-100 h-1.5 rounded-full mt-4 overflow-hidden">
-                <div class="bg-emerald-500 h-full rounded-full" style="width: {{ $persenDitempatkan }}%;"></div>
             </div>
         </div>
 
@@ -138,14 +96,6 @@
                     <span class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">{{ $menungguKonfirmasi }}</span>
                     <span class="text-xs font-bold text-slate-400">Siswa</span>
                 </div>
-                <div class="text-xs text-slate-600 font-medium flex items-center gap-1.5 mt-2">
-                    <span class="w-1.5 h-1.5 rounded-full {{ $menungguKonfirmasi > 0 ? 'bg-sky-500' : 'bg-slate-300' }} inline-block"></span>
-                    <span>{{ $menungguKonfirmasi > 0 ? $menungguKonfirmasi . ' Siswa Dalam Proses' : 'Tidak Ada Antrean' }}</span>
-                </div>
-            </div>
-            <!-- Progress Line -->
-            <div class="w-full bg-slate-100 h-1.5 rounded-full mt-4 overflow-hidden">
-                <div class="bg-sky-400 h-full rounded-full" style="width: {{ $persenMenunggu }}%;"></div>
             </div>
         </div>
 
@@ -170,16 +120,6 @@
                     </span>
                     @endif
                 </div>
-                <div class="text-xs font-bold {{ $totalSiswa > 0 ? 'text-emerald-600' : 'text-slate-400' }} flex items-center gap-1.5 mt-2">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5"/>
-                    </svg>
-                    <span>{{ $totalSiswa > 0 ? 'Standar Disiplin Terpenuhi' : 'Belum Ada Data Presensi' }}</span>
-                </div>
-            </div>
-            <!-- Accent Line -->
-            <div class="w-full bg-slate-100 h-1.5 rounded-full mt-4 overflow-hidden">
-                <div class="bg-emerald-400 h-full rounded-full" style="width: {{ $rataRataKehadiran }}%;"></div>
             </div>
         </div>
     </div>

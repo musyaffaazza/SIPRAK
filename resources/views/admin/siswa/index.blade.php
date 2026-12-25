@@ -5,14 +5,8 @@
 @section('content')
 <div x-data="siswaApp()" class="space-y-6">
 
-    <!-- Breadcrumb & Header Section -->
+    <!-- Header Section -->
     <div>
-        <div class="text-[11px] font-semibold text-slate-400 mb-1.5 flex items-center gap-1.5">
-            <span>Data Master</span>
-            <span class="text-slate-300">&gt;</span>
-            <span class="text-slate-600">Master Data Siswa</span>
-        </div>
-
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
                 <h1 class="text-2xl font-extrabold text-[#0f2942] tracking-tight">
@@ -32,7 +26,7 @@
             <div class="flex items-start justify-between">
                 <div>
                     <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">TOTAL SISWA</div>
-                    <div class="text-3xl font-black text-slate-900 mt-1 leading-tight">{{ number_format($totalSiswa, 0, ',', '.') }}</div>
+                    <div class="text-2xl font-black text-slate-900 mt-1 leading-tight">{{ number_format($totalSiswa, 0, ',', '.') }}</div>
                 </div>
                 <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0 border border-sky-100">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -48,7 +42,7 @@
             <div class="flex items-start justify-between">
                 <div>
                     <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">SISWA SIAP PKL (TINGKAT XII)</div>
-                    <div class="text-3xl font-black text-[#0284c7] mt-1 leading-tight">{{ $siapPklXII }} <span class="text-sm font-bold text-slate-500">Siswa</span></div>
+                    <div class="text-2xl font-black text-[#0284c7] mt-1 leading-tight">{{ $siapPklXII }} <span class="text-sm font-bold text-slate-500">Siswa</span></div>
                 </div>
                 <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0 border border-sky-100">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -64,7 +58,7 @@
             <div class="flex items-start justify-between">
                 <div>
                     <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">AKUN SISWA AKTIF</div>
-                    <div class="text-3xl font-black text-slate-900 mt-1 leading-tight">{{ number_format($akunAktif, 0, ',', '.') }} <span class="text-sm font-bold text-slate-500">Siswa</span></div>
+                    <div class="text-2xl font-black text-slate-900 mt-1 leading-tight">{{ number_format($akunAktif, 0, ',', '.') }} <span class="text-sm font-bold text-slate-500">Siswa</span></div>
                 </div>
                 <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 border border-emerald-100">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -79,7 +73,7 @@
             <div class="flex items-start justify-between">
                 <div>
                     <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">BELUM AKTIVASI / PENDING</div>
-                    <div class="text-3xl font-black text-[#e11d48] mt-1 leading-tight">{{ $belumAktivasi }} <span class="text-sm font-bold text-slate-500">Siswa</span></div>
+                    <div class="text-2xl font-black text-[#e11d48] mt-1 leading-tight">{{ $belumAktivasi }} <span class="text-sm font-bold text-slate-500">Siswa</span></div>
                 </div>
                 <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0 border border-rose-100">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -245,46 +239,28 @@
             </div>
         </form>
     </div>
-    <!-- Collective Action Bar (Selected Items) -->
-    <div x-show="selectedIds.length > 0" 
+    <!-- Floating Batch Action Bar -->
+    <div x-show="selectedIds.length > 0"
+         x-cloak
          x-transition:enter="transition ease-out duration-200"
-         x-transition:enter-start="opacity-0 -translate-y-2"
+         x-transition:enter-start="opacity-0 translate-y-4"
          x-transition:enter-end="opacity-100 translate-y-0"
          x-transition:leave="transition ease-in duration-150"
          x-transition:leave-start="opacity-100 translate-y-0"
-         x-transition:leave-end="opacity-0 -translate-y-2"
-         class="bg-[#eff6ff] border border-blue-200 text-slate-800 px-4 py-3 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
-        
-        <div class="flex items-center gap-2">
-            <input type="checkbox" checked class="w-4 h-4 rounded text-blue-600 border-slate-300">
-            <span class="text-xs font-bold text-slate-800"><span x-text="selectedIds.length"></span> siswa terpilih</span>
+         x-transition:leave-end="opacity-0 translate-y-4"
+         class="fixed bottom-4 sm:bottom-8 left-3 right-3 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 bg-[#0f2942] text-white px-4 sm:px-5 py-3 rounded-2xl shadow-xl flex flex-wrap items-center justify-center gap-2 sm:gap-4 z-30 border border-slate-700 max-w-[calc(100vw-1.5rem)]">
+        <div class="text-xs font-semibold">
+            <span class="text-blue-300 font-bold" x-text="selectedIds.length"></span> siswa dipilih
         </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-            <!-- Kirim Ulang Aktivasi -->
-            <button type="button" 
-                    @click="bulkActivate()"
-                    class="flex items-center gap-1.5 px-3 py-1.5 bg-white border border-blue-200 text-blue-700 hover:bg-blue-50 rounded-xl text-xs font-bold transition">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                </svg>
-                <span>Kirim Ulang Aktivasi</span>
-            </button>
-
-            <x-ui.export-button x-on:click="exportSelected()" size="xs" aria-label="Ekspor Excel data siswa terpilih" />
-
-            <!-- Setel Rombel Masal -->
-            <button type="button" 
-                    @click="openBulkRombelModal()"
-                    class="flex items-center gap-1.5 px-3 py-1.5 bg-white border border-blue-200 text-blue-700 hover:bg-blue-50 rounded-xl text-xs font-bold transition">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
-                </svg>
-                <span>Setel Rombel Masal</span>
-            </button>
-
-            <button type="button" @click="bulkDelete()" class="flex items-center gap-1.5 px-3 py-1.5 bg-rose-50 border border-rose-200 text-rose-700 hover:bg-rose-100 rounded-xl text-xs font-bold transition">Hapus Terpilih</button>
-        </div>
+        <div class="h-4 w-px bg-slate-600"></div>
+        <button type="button"
+                @click="openBulkRombelModal()"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white/10 hover:bg-white/20 text-white rounded-xl text-xs font-semibold transition whitespace-nowrap">
+            <span>Setel Rombel</span>
+        </button>
+        <x-ui.export-button x-on:click="exportSelected()" size="xs" aria-label="Ekspor Excel data siswa terpilih" />
+        <button type="button" @click="bulkDelete()" class="text-xs font-semibold text-rose-300 hover:text-rose-100 transition whitespace-nowrap">Hapus Terpilih</button>
+        <button type="button" @click="selectedIds = []; allSelected = false" class="text-xs text-slate-400 hover:text-white transition">Batal</button>
     </div>
 
     <!-- Main Table Card -->
@@ -617,38 +593,38 @@
                     <div class="p-6 space-y-4 max-h-[70vh] overflow-y-auto">
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
-                                <label for="siswa-edit-nis" class="block text-xs font-bold text-slate-700 mb-1">NIS <span class="text-rose-500">*</span></label>
-                                <input id="siswa-edit-nis" type="text" name="nis" x-model="editData.nis" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                                <label for="siswa-edit-nis" class="block text-sm font-bold text-slate-700 mb-2">NIS <span class="text-rose-500">*</span></label>
+                                <input id="siswa-edit-nis" type="text" name="nis" x-model="editData.nis" required class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                             </div>
 
                             <div>
-                                <label for="siswa-edit-nisn" class="block text-xs font-bold text-slate-700 mb-1">NISN <span class="text-rose-500">*</span></label>
-                                <input id="siswa-edit-nisn" type="text" name="nisn" x-model="editData.nisn" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                                <label for="siswa-edit-nisn" class="block text-sm font-bold text-slate-700 mb-2">NISN <span class="text-rose-500">*</span></label>
+                                <input id="siswa-edit-nisn" type="text" name="nisn" x-model="editData.nisn" required class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                             </div>
 
                             <div class="sm:col-span-2">
-                                <label for="siswa-edit-nama" class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap Siswa <span class="text-rose-500">*</span></label>
-                                <input id="siswa-edit-nama" type="text" name="nama" x-model="editData.nama" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                                <label for="siswa-edit-nama" class="block text-sm font-bold text-slate-700 mb-2">Nama Lengkap Siswa <span class="text-rose-500">*</span></label>
+                                <input id="siswa-edit-nama" type="text" name="nama" x-model="editData.nama" required class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                             </div>
 
                             <div>
-                                <label for="siswa-edit-jk" class="block text-xs font-bold text-slate-700 mb-1">Jenis Kelamin <span class="text-rose-500">*</span></label>
-                                <select id="siswa-edit-jk" name="jenis_kelamin" x-model="editData.jenis_kelamin" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                                <label for="siswa-edit-jk" class="block text-sm font-bold text-slate-700 mb-2">Jenis Kelamin <span class="text-rose-500">*</span></label>
+                                <select id="siswa-edit-jk" name="jenis_kelamin" x-model="editData.jenis_kelamin" required class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                                     <option value="L">Laki-laki</option>
                                     <option value="P">Perempuan</option>
                                 </select>
                             </div>
 
                             <div>
-                                <label for="siswa-edit-kota" class="block text-xs font-bold text-slate-700 mb-1">Kota / Domisili</label>
-                                <input id="siswa-edit-kota" type="text" name="kota" x-model="editData.kota" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                                <label for="siswa-edit-kota" class="block text-sm font-bold text-slate-700 mb-2">Kota / Domisili</label>
+                                <input id="siswa-edit-kota" type="text" name="kota" x-model="editData.kota" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                             </div>
 
                             <div>
-                                <label for="rombel-search-edit" class="block text-xs font-bold text-slate-700 mb-1">Kelas &amp; Rombel</label>
+                                <label for="rombel-search-edit" class="block text-sm font-bold text-slate-700 mb-2">Kelas &amp; Rombel</label>
                                 <div x-data="rombelPicker(true, editData)" @click.outside="open = false" class="relative">
                                     <input type="hidden" name="rombel_id" :value="selected || editData.rombel_id">
-                                    <input id="rombel-search-edit" type="search" x-model="query" @focus="open = true" @keydown.escape="open = false" autocomplete="off" placeholder="Cari kelas atau jurusan..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                                    <input id="rombel-search-edit" type="search" x-model="query" @focus="open = true" @keydown.escape="open = false" autocomplete="off" placeholder="Cari kelas atau jurusan..." class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                                     <div x-show="open" x-cloak class="absolute z-30 mt-1 w-full overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl">
                                         <div class="max-h-52 overflow-y-auto p-1">
                                             <template x-for="rombel in filtered" :key="rombel.id">
@@ -664,25 +640,25 @@
                             </div>
 
                             <div>
-                                <label for="siswa-edit-email" class="block text-xs font-bold text-slate-700 mb-1">Email Siswa <span class="text-rose-500">*</span></label>
-                                <input id="siswa-edit-email" type="email" name="email" x-model="editData.email" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                                <label for="siswa-edit-email" class="block text-sm font-bold text-slate-700 mb-2">Email Siswa <span class="text-rose-500">*</span></label>
+                                <input id="siswa-edit-email" type="email" name="email" x-model="editData.email" required class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                                 <p class="text-[10px] text-slate-400 mt-1">Email resmi login siswa.</p>
                             </div>
 
                             <div>
-                                <label for="siswa-edit-password" class="block text-xs font-bold text-slate-700 mb-1">Ganti Kata Sandi (Opsional)</label>
-                                <input id="siswa-edit-password" type="password" name="password" placeholder="Kosongkan jika tidak diubah" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                                <label for="siswa-edit-password" class="block text-sm font-bold text-slate-700 mb-2">Ganti Kata Sandi (Opsional)</label>
+                                <input id="siswa-edit-password" type="password" name="password" placeholder="Kosongkan jika tidak diubah" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                                 <p class="text-[10px] text-slate-400 mt-1">Minimal 6 karakter jika ingin mengganti.</p>
                             </div>
 
                             <div>
-                                <label for="siswa-edit-hp" class="block text-xs font-bold text-slate-700 mb-1">Nomor Handphone / WhatsApp</label>
-                                <input id="siswa-edit-hp" type="text" name="no_hp" x-model="editData.no_hp" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                                <label for="siswa-edit-hp" class="block text-sm font-bold text-slate-700 mb-2">Nomor Handphone / WhatsApp</label>
+                                <input id="siswa-edit-hp" type="text" name="no_hp" x-model="editData.no_hp" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                             </div>
 
                             <div>
-                                <label for="siswa-edit-status" class="block text-xs font-bold text-slate-700 mb-1">Status PKL <span class="text-rose-500">*</span></label>
-                                <select id="siswa-edit-status" name="status_pkl" x-model="editData.status_pkl" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                                <label for="siswa-edit-status" class="block text-sm font-bold text-slate-700 mb-2">Status PKL <span class="text-rose-500">*</span></label>
+                                <select id="siswa-edit-status" name="status_pkl" x-model="editData.status_pkl" required class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                                     <option value="Sudah Ditempatkan">Sudah Ditempatkan</option>
                                     <option value="Siap Terjun">Siap Terjun</option>
                                     <option value="Belum Terpetakan">Belum Terpetakan</option>
@@ -811,8 +787,8 @@
                         </p>
 
                         <div>
-                            <label for="siswa-bulk-rombel-target" class="block text-xs font-bold text-slate-700 mb-1">Pilih Rombongan Belajar</label>
-                            <select id="siswa-bulk-rombel-target" name="target_rombel_id" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <label for="siswa-bulk-rombel-target" class="block text-sm font-bold text-slate-700 mb-2">Pilih Rombongan Belajar</label>
+                            <select id="siswa-bulk-rombel-target" name="target_rombel_id" required class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500">
                                 @foreach($rombels as $r)
                                     <option value="{{ $r->id }}">{{ $r->nama_rombel }} - {{ $r->jurusan ? $r->jurusan->nama : '' }}</option>
                                 @endforeach

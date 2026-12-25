@@ -119,9 +119,6 @@ Route::prefix('admin')->name('admin.')->middleware('admin.only')->group(function
     Route::post('/jurnal/{id}/catatan', [WaliKelasMuridController::class, 'simpanCatatanJurnal'])->name('jurnal.catatan');
     Route::get('/absensi/{siswa_id?}', [WaliKelasMuridController::class, 'absensi'])->name('absensi.index');
     Route::get('/absensi/{siswa_id}/pdf', [WaliKelasMuridController::class, 'unduhAbsensiPdf'])->name('absensi.pdf');
-
-    // Dapodik Sync
-    Route::post('/dapodik/sync', fn() => redirect()->back()->with('success', 'Sinkronisasi data berhasil!'))->name('dapodik.sync');
 });
 
 Route::prefix('pembimbing')->name('pembimbing.')->middleware(['auth', 'role.only:pembimbing'])->group(function () {

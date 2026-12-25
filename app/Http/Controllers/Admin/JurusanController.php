@@ -314,9 +314,29 @@ class JurusanController extends Controller
         return redirect()->route('admin.jurusan.index')->with('success', 'Daftar DU/DI mitra ' . $jurusan->nama . ' berhasil disinkronisasi!');
     }
 
-    public function export(): StreamedResponse
+    public function export(Request $request): StreamedResponse
     {
-        $jurusans = Jurusan::with(['kaprog', 'rombels.siswas', 'industris', 'siswas.pengajuanPkl'])->get();
+        $query = Jurusan::with(['kaprog', 'rombels.siswas', 'industris', 'siswas.pengajuanPkl']);
+
+        if ($search = $request->input('search')) {
+            $query->where(function ($q) use ($search) {
+                $q->where('nama', 'like', "%{$search}%")
+                  ->orWhere('kode', 'like', "%{$search}%")
+                  ->orWhere('singkatan', 'like', "%{$search}%")
+                  ->orWhere('bidang', 'like', "%{$search}%")
+                  ->orWhereHas('kaprog', function ($sub) use ($search) {
+                      $sub->where('nama', 'like', "%{$search}%");
+                  });
+            });
+        }
+
+        if ($bidang = $request->input('bidang')) {
+            if ($bidang !== 'all') {
+                $query->where('bidang', $bidang);
+            }
+        }
+
+        $jurusans = $query->get();
 
         $columns = [
             ['label' => 'ID', 'width' => 6, 'type' => 'number', 'align' => 'center'],

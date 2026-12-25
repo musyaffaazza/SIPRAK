@@ -1,4 +1,11 @@
 import './bootstrap';
+import { initCustomSelects } from './custom-select';
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initCustomSelects);
+} else {
+    initCustomSelects();
+}
 
 const themeKey = 'siprak-theme';
 

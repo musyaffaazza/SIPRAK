@@ -339,9 +339,9 @@ class GuruController extends Controller
         $guru = Guru::findOrFail($id);
         $guru->status_akun = 'aktif';
         $guru->save();
-        LogAktivitas::catat('Otorisasi', 'Master Guru', 'Mengirimkan email aktivasi dan mengaktifkan akun guru ' . $guru->nama);
+        LogAktivitas::catat('Otorisasi', 'Master Guru', 'Mengaktifkan akun guru ' . $guru->nama);
 
-        return redirect()->back()->with('success', "Email aktivasi akun dan kredensial SIPRAK berhasil dikirimkan ke {$guru->nama} ({$guru->email})!");
+        return redirect()->back()->with('success', "Akun guru {$guru->nama} berhasil diaktifkan.");
     }
 
     public function bulkRole(Request $request)
@@ -372,8 +372,8 @@ class GuruController extends Controller
         $ids = $request->input('guru_ids', []);
         if (!empty($ids)) {
             Guru::whereIn('id', $ids)->update(['status_akun' => 'aktif']);
-            LogAktivitas::catat('Otorisasi', 'Master Guru', 'Mengaktifkan akun dan mengirimkan undangan massal ke ' . count($ids) . ' guru');
-            return redirect()->back()->with('success', "Akses akun dan email aktivasi berhasil dikirimkan ke " . count($ids) . " guru terpilih!");
+            LogAktivitas::catat('Otorisasi', 'Master Guru', 'Mengaktifkan akun secara massal untuk ' . count($ids) . ' guru');
+            return redirect()->back()->with('success', count($ids) . " akun guru terpilih berhasil diaktifkan.");
         }
         return redirect()->back()->with('info', "Pilih minimal 1 guru untuk mengirimkan akses akun.");
     }

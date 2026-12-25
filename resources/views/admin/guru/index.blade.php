@@ -5,14 +5,8 @@
 @section('content')
 <div x-data="guruApp()" class="space-y-6">
 
-    <!-- Breadcrumb & Header Section -->
+    <!-- Header Section -->
     <div>
-        <div class="text-[11px] font-semibold text-slate-400 mb-1.5 flex items-center gap-1.5">
-            <span>Pengaturan &amp; Master Data</span>
-            <span class="text-slate-300">&gt;</span>
-            <span class="text-slate-600">Data Tenaga Pendidik</span>
-        </div>
-
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
                 <h1 class="text-2xl font-extrabold text-[#0f2942] tracking-tight">
@@ -294,55 +288,28 @@
         </form>
     </div>
 
-    <!-- Collective Action Banner (Shown when items are selected) -->
+    <!-- Floating Batch Action Bar -->
     <div x-show="selectedIds.length > 0"
+         x-cloak
          x-transition:enter="transition ease-out duration-200"
-         x-transition:enter-start="opacity-0 -translate-y-2"
+         x-transition:enter-start="opacity-0 translate-y-4"
          x-transition:enter-end="opacity-100 translate-y-0"
          x-transition:leave="transition ease-in duration-150"
          x-transition:leave-start="opacity-100 translate-y-0"
-         x-transition:leave-end="opacity-0 -translate-y-2"
-         class="bg-[#eff6ff] border border-blue-200 text-slate-800 px-4 py-3 rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-3 shadow-xs">
-
-        <div class="flex items-center gap-3">
-            <span class="w-6 h-6 rounded-full bg-[#1d4ed8] text-white text-xs font-bold flex items-center justify-center shrink-0" x-text="selectedIds.length">
-                3
-            </span>
-            <div class="text-xs font-semibold text-slate-800">
-                <span>Guru dipilih untuk pembaruan kolektif</span>
-                <span class="text-slate-400 font-mono text-[11px] ml-1" x-text="selectedNipsText"></span>
-            </div>
+         x-transition:leave-end="opacity-0 translate-y-4"
+         class="fixed bottom-4 sm:bottom-8 left-3 right-3 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 bg-[#0f2942] text-white px-4 sm:px-5 py-3 rounded-2xl shadow-xl flex flex-wrap items-center justify-center gap-2 sm:gap-4 z-30 border border-slate-700 max-w-[calc(100vw-1.5rem)]">
+        <div class="text-xs font-semibold">
+            <span class="text-blue-300 font-bold" x-text="selectedIds.length"></span> guru dipilih
         </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-            <button type="button"
-                    @click="openBulkRoleModal()"
-                    class="flex items-center gap-1.5 px-3 py-1.5 bg-white border border-blue-200 text-blue-700 hover:bg-blue-50 rounded-xl text-xs font-bold transition">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-                </svg>
-                <span>Ubah Penugasan Role Masal</span>
-            </button>
-
-            <button type="button"
-                    @click="bulkInvite()"
-                    class="flex items-center gap-1.5 px-3 py-1.5 bg-white border border-blue-200 text-blue-700 hover:bg-blue-50 rounded-xl text-xs font-bold transition">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                </svg>
-                <span>Kirim Akses Akun</span>
-            </button>
-
-            <x-ui.export-button x-on:click="exportSelected()" size="xs" aria-label="Ekspor Excel data guru terpilih" />
-
-            <button type="button" @click="bulkDelete()" class="flex items-center gap-1.5 px-3 py-1.5 bg-rose-50 border border-rose-200 text-rose-700 hover:bg-rose-100 rounded-xl text-xs font-bold transition">Hapus Terpilih</button>
-
-            <button type="button" @click="clearSelection()" aria-label="Bersihkan pilihan guru" class="text-slate-400 hover:text-slate-600 p-2 rounded-lg hover:bg-slate-100">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-            </button>
-        </div>
+        <div class="h-4 w-px bg-slate-600"></div>
+        <button type="button"
+                @click="openBulkRoleModal()"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white/10 hover:bg-white/20 text-white rounded-xl text-xs font-semibold transition whitespace-nowrap">
+            <span>Ubah Role</span>
+        </button>
+        <x-ui.export-button x-on:click="exportSelected()" size="xs" aria-label="Ekspor Excel data guru terpilih" />
+        <button type="button" @click="bulkDelete()" class="text-xs font-semibold text-rose-300 hover:text-rose-100 transition whitespace-nowrap">Hapus Terpilih</button>
+        <button type="button" @click="clearSelection()" class="text-xs text-slate-400 hover:text-white transition">Batal</button>
     </div>
 
     <!-- Main Table Card -->
@@ -738,41 +705,41 @@
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
-                                <label for="guru-edit-nip" class="block text-xs font-bold text-slate-700 mb-1">NIP <span class="text-rose-500">*</span></label>
-                                <input id="guru-edit-nip" type="text" name="nip" x-model="editData.nip" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                                <label for="guru-edit-nip" class="block text-sm font-bold text-slate-700 mb-2">NIP <span class="text-rose-500">*</span></label>
+                                <input id="guru-edit-nip" type="text" name="nip" x-model="editData.nip" required class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                             </div>
 
                             <div>
-                                <label for="guru-edit-nuptk" class="block text-xs font-bold text-slate-700 mb-1">NUPTK</label>
-                                <input id="guru-edit-nuptk" type="text" name="nuptk" x-model="editData.nuptk" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                                <label for="guru-edit-nuptk" class="block text-sm font-bold text-slate-700 mb-2">NUPTK</label>
+                                <input id="guru-edit-nuptk" type="text" name="nuptk" x-model="editData.nuptk" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                             </div>
 
                             <div class="sm:col-span-2">
-                                <label for="guru-edit-nama" class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap &amp; Gelar <span class="text-rose-500">*</span></label>
-                                <input id="guru-edit-nama" type="text" name="nama" x-model="editData.nama" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                                <label for="guru-edit-nama" class="block text-sm font-bold text-slate-700 mb-2">Nama Lengkap &amp; Gelar <span class="text-rose-500">*</span></label>
+                                <input id="guru-edit-nama" type="text" name="nama" x-model="editData.nama" required class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                             </div>
 
                             <div>
-                                <label for="guru-edit-jk" class="block text-xs font-bold text-slate-700 mb-1">Jenis Kelamin <span class="text-rose-500">*</span></label>
-                                <select id="guru-edit-jk" name="jenis_kelamin" x-model="editData.jenis_kelamin" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                                <label for="guru-edit-jk" class="block text-sm font-bold text-slate-700 mb-2">Jenis Kelamin <span class="text-rose-500">*</span></label>
+                                <select id="guru-edit-jk" name="jenis_kelamin" x-model="editData.jenis_kelamin" required class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                                     <option value="Laki-laki">Laki-laki</option>
                                     <option value="Perempuan">Perempuan</option>
                                 </select>
                             </div>
 
                             <div>
-                                <label for="guru-edit-pendidikan" class="block text-xs font-bold text-slate-700 mb-1">Pendidikan Terakhir</label>
-                                <input id="guru-edit-pendidikan" type="text" name="pendidikan" x-model="editData.pendidikan" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                                <label for="guru-edit-pendidikan" class="block text-sm font-bold text-slate-700 mb-2">Pendidikan Terakhir</label>
+                                <input id="guru-edit-pendidikan" type="text" name="pendidikan" x-model="editData.pendidikan" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                             </div>
 
                             <div>
-                                 <label for="guru-edit-email" class="block text-xs font-bold text-slate-700 mb-1">Email Akun Login <span class="text-rose-500">*</span></label>
-                                 <input id="guru-edit-email" type="email" name="email" x-model="editData.email" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                                 <label for="guru-edit-email" class="block text-sm font-bold text-slate-700 mb-2">Email Akun Login <span class="text-rose-500">*</span></label>
+                                 <input id="guru-edit-email" type="email" name="email" x-model="editData.email" required class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                                  <p class="text-[10px] text-slate-400 mt-1">Email resmi login tenaga pendidik.</p>
                              </div>
 
                              <div>
-                                <label for="guru-edit-password" class="block text-xs font-bold text-slate-700 mb-1">Ganti Kata Sandi (Opsional)</label>
+                                <label for="guru-edit-password" class="block text-sm font-bold text-slate-700 mb-2">Ganti Kata Sandi (Opsional)</label>
                                 <div class="relative">
                                     <input id="guru-edit-password" :type="showEditPassword ? 'text' : 'password'" name="password" x-model="editPassword" placeholder="Kosongkan jika tidak diubah" class="w-full px-3.5 py-2.5 pr-10 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                                     <button type="button" @click="showEditPassword = !showEditPassword" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 transition" :aria-label="showEditPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'">
@@ -789,13 +756,13 @@
                             </div>
 
                             <div class="sm:col-span-2">
-                                <label for="guru-edit-hp" class="block text-xs font-bold text-slate-700 mb-1">Nomor Handphone / WhatsApp</label>
-                                <input id="guru-edit-hp" type="text" name="no_hp" x-model="editData.no_hp" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                                <label for="guru-edit-hp" class="block text-sm font-bold text-slate-700 mb-2">Nomor Handphone / WhatsApp</label>
+                                <input id="guru-edit-hp" type="text" name="no_hp" x-model="editData.no_hp" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                             </div>
 
                             <div class="sm:col-span-2">
-                                <label for="guru-edit-role" class="block text-xs font-bold text-slate-700 mb-1">Role Penugasan</label>
-                                <select id="guru-edit-role" name="roles_input" x-model="editData.role_selected" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer">
+                                <label for="guru-edit-role" class="block text-sm font-bold text-slate-700 mb-2">Role Penugasan</label>
+                                <select id="guru-edit-role" name="roles_input" x-model="editData.role_selected" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer">
                                     <option value="">-- Pilih Role Penugasan --</option>
                                     <option value="Pembimbing PKL">Pembimbing PKL</option>
                                     <option value="Kaprog">Kepala Program Keahlian (Kaprog)</option>
@@ -806,8 +773,8 @@
                             </div>
 
                             <div class="sm:col-span-2">
-                                <label for="guru-edit-jurusan" class="block text-xs font-bold text-slate-700 mb-1">Jurusan / Program Keahlian</label>
-                                <select id="guru-edit-jurusan" name="jurusan_id" x-model="editData.jurusan_id" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                                <label for="guru-edit-jurusan" class="block text-sm font-bold text-slate-700 mb-2">Jurusan / Program Keahlian</label>
+                                <select id="guru-edit-jurusan" name="jurusan_id" x-model="editData.jurusan_id" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                                     <option value="">-- Tanpa Jurusan Tertentu --</option>
                                     @foreach($jurusans as $j)
                                         <option value="{{ $j->id }}">{{ $j->singkatan ?: $j->kode }} - {{ $j->nama }} {{ $j->kaprog ? '(Kaprog: ' . $j->kaprog->nama . ')' : '' }}</option>
@@ -966,8 +933,8 @@
                         </p>
 
                         <div>
-                            <label for="guru-bulk-role-select" class="block text-xs font-bold text-slate-700 mb-1">Pilih Role</label>
-                            <select id="guru-bulk-role-select" name="bulk_role" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <label for="guru-bulk-role-select" class="block text-sm font-bold text-slate-700 mb-2">Pilih Role</label>
+                            <select id="guru-bulk-role-select" name="bulk_role" required class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500">
                                 <option value="Pembimbing PKL">Pembimbing PKL</option>
                                 <option value="Kaprog">Kepala Program (Kaprog)</option>
                                 <option value="Wali Kelas">Wali Kelas</option>

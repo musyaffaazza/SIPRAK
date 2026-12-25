@@ -45,25 +45,14 @@
     }
 }" class="space-y-6 pb-10">
 
-    <!-- Top Breadcrumb & Page Header -->
+    <!-- Page Header -->
     <div>
-        <nav class="flex items-center gap-1.5 text-xs font-semibold text-slate-400 mb-2">
-            <a href="{{ route('kaprog.murid-pkl.index') }}" class="text-slate-500 hover:text-sky-600 transition">Kaprog RPL</a>
-            <svg class="w-3.5 h-3.5 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
-            </svg>
-            <span class="text-slate-800 font-bold">Persetujuan Tempat PKL</span>
-        </nav>
-
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
             <div>
                 <div class="flex items-center gap-3 flex-wrap">
                     <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
                         Persetujuan Tempat PKL Siswa
                     </h1>
-                    <span class="px-3 py-1 bg-amber-50 text-amber-800 border border-amber-200 rounded-full text-xs font-bold">
-                        {{ $menungguCount }} Pengajuan Perlu Diperiksa
-                    </span>
                 </div>
                 <p class="text-xs sm:text-sm text-slate-500 mt-1 leading-relaxed max-w-3xl">
                     Periksa kesesuaian bidang magang dan berikan persetujuan untuk siswa kelas XII Rekayasa Perangkat Lunak.

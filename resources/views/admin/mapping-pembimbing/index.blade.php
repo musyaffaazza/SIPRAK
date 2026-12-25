@@ -5,14 +5,8 @@
 @section('content')
 <div x-data="mappingApp()" class="space-y-6">
 
-    <!-- Breadcrumb & Page Header -->
+    <!-- Page Header -->
     <div>
-        <div class="text-[11px] font-semibold text-slate-400 mb-1.5 flex items-center gap-1.5">
-            <span>Data PKL</span>
-            <span class="text-slate-300">/</span>
-            <span class="text-slate-600">Mapping Pembimbing</span>
-        </div>
-
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
             <div>
                 <h1 class="text-2xl font-extrabold text-[#0f2942] tracking-tight">
@@ -33,9 +27,9 @@
         <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs flex items-center justify-between">
             <div>
                 <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">TOTAL SISWA PKL</div>
-                <div class="text-3xl font-black text-slate-900 mt-1 leading-tight">{{ $totalSiswaPkl }}</div>
+                <div class="text-2xl font-black text-slate-900 mt-1 leading-tight">{{ $totalSiswaPkl }}</div>
             </div>
-            <div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 border border-blue-100/80">
+            <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 border border-blue-100/80">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
                 </svg>
@@ -46,9 +40,9 @@
         <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs flex items-center justify-between">
             <div>
                 <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">SUDAH MEMILIKI PEMBIMBING</div>
-                <div class="text-3xl font-black text-emerald-600 mt-1 leading-tight">{{ $sudahMemilikiPembimbing }}</div>
+                <div class="text-2xl font-black text-emerald-600 mt-1 leading-tight">{{ $sudahMemilikiPembimbing }}</div>
             </div>
-            <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 border border-emerald-100/80">
+            <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 border border-emerald-100/80">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
                 </svg>
@@ -59,9 +53,9 @@
         <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs flex items-center justify-between">
             <div>
                 <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">BELUM MEMILIKI PEMBIMBING</div>
-                <div class="text-3xl font-black text-[#d97706] mt-1 leading-tight">{{ $belumMemilikiPembimbing }}</div>
+                <div class="text-2xl font-black text-[#d97706] mt-1 leading-tight">{{ $belumMemilikiPembimbing }}</div>
             </div>
-            <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 border border-amber-100/80">
+            <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 border border-amber-100/80">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                 </svg>
@@ -328,9 +322,16 @@
                     </div>
                 </div>
 
-                <div class="hidden shrink-0 items-center gap-2 xl:flex">
+                <div class="hidden shrink-0 items-center gap-2.5 xl:flex">
                     <x-ui.export-button :href="route('admin.mapping-pembimbing.export', request()->query())" />
-                    <button type="button" @click="openCreateModal()" class="inline-flex h-12 items-center gap-2 rounded-xl bg-[#0f2942] px-4 text-xs font-bold text-white shadow-xs transition hover:bg-[#1a385c] active:scale-98"><span>Tambah Mapping</span></button>
+                    <button type="button"
+                            @click="openCreateModal()"
+                            class="h-12 min-w-[160px] shrink-0 inline-flex items-center justify-center gap-2 px-5 whitespace-nowrap bg-[#0f2942] hover:bg-[#1a385c] text-white rounded-xl text-xs font-bold shadow-xs transition active:scale-98">
+                        <svg class="w-4 h-4 text-white shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />
+                        </svg>
+                        <span>Tambah Mapping</span>
+                    </button>
                 </div>
 
                 <div class="relative shrink-0 xl:hidden" @click.outside="actionsOpen = false">
@@ -371,9 +372,6 @@
                 <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-100 text-slate-600 border border-slate-200">
                     {{ $pengajuans->total() }} Siswa Tampil
                 </span>
-            </div>
-            <div class="text-[11px] text-slate-400">
-                Menampilkan data penempatan yang telah disetujui Pokja Hubin
             </div>
         </div>
 
@@ -635,7 +633,7 @@
                                     this.openDropdown = false;
                                 }
                             }" class="relative">
-                                <label for="mapping-create-siswa" class="block text-xs font-bold text-slate-700 mb-1">Pilih Siswa PKL *</label>
+                                <label for="mapping-create-siswa" class="block text-sm font-bold text-slate-700 mb-2">Pilih Siswa PKL *</label>
                                 <input type="hidden" name="siswa_id" :value="selectedSiswaId" required>
                                 <div class="relative">
                                     <input
@@ -705,7 +703,7 @@
                                     this.openGuruDropdown = false;
                                 }
                             }" class="relative">
-                                <label for="mapping-create-guru" class="block text-xs font-bold text-slate-700 mb-1">Guru Pembimbing Sekolah *</label>
+                                <label for="mapping-create-guru" class="block text-sm font-bold text-slate-700 mb-2">Guru Pembimbing Sekolah *</label>
                                 <input type="hidden" name="pembimbing_guru_id" :value="selectedGuruId" required>
                                 <div class="relative">
                                     <input
@@ -752,7 +750,7 @@
 
                             <!-- Tanggal Mulai -->
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Mulai Penugasan *</label>
+                                <label class="block text-sm font-bold text-slate-700 mb-2">Tanggal Mulai Penugasan *</label>
                                 <input type="date" name="tanggal_mulai" required value="{{ date('Y-m-d') }}" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                             </div>
                         </div>
@@ -815,7 +813,7 @@
 
                             <!-- Guru Pembimbing -->
                             <div>
-                                <label for="mapping-quick-guru" class="block text-xs font-bold text-slate-700 mb-1">Pilih Guru Pembimbing *</label>
+                                <label for="mapping-quick-guru" class="block text-sm font-bold text-slate-700 mb-2">Pilih Guru Pembimbing *</label>
                                 <select id="mapping-quick-guru" name="pembimbing_guru_id" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 bg-white">
                                     <option value="">-- Pilih Guru Pembimbing --</option>
                                     @foreach($gurus as $g)
@@ -826,7 +824,7 @@
 
                             <!-- Tanggal Mulai -->
                             <div>
-                                <label for="mapping-quick-tanggal" class="block text-xs font-bold text-slate-700 mb-1">Tanggal Mulai Penugasan *</label>
+                                <label for="mapping-quick-tanggal" class="block text-sm font-bold text-slate-700 mb-2">Tanggal Mulai Penugasan *</label>
                                 <input id="mapping-quick-tanggal" type="date" name="tanggal_mulai" required value="{{ date('Y-m-d') }}" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                             </div>
                         </div>
@@ -884,7 +882,7 @@
 
                             <!-- Guru Pembimbing -->
                             <div>
-                                <label for="mapping-edit-guru" class="block text-xs font-bold text-slate-700 mb-1">Guru Pembimbing Baru *</label>
+                                <label for="mapping-edit-guru" class="block text-sm font-bold text-slate-700 mb-2">Guru Pembimbing Baru *</label>
                                 <select id="mapping-edit-guru" name="pembimbing_guru_id" x-model="editForm.pembimbing_guru_id" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 bg-white">
                                     @foreach($gurus as $g)
                                     <option value="{{ $g->id }}">{{ $g->nama }} (NIP: {{ $g->nip ?: '-' }})</option>
@@ -894,7 +892,7 @@
 
                             <!-- Tanggal Mulai -->
                             <div>
-                                <label for="mapping-edit-tanggal" class="block text-xs font-bold text-slate-700 mb-1">Tanggal Mulai Penugasan *</label>
+                                <label for="mapping-edit-tanggal" class="block text-sm font-bold text-slate-700 mb-2">Tanggal Mulai Penugasan *</label>
                                 <input id="mapping-edit-tanggal" type="date" name="tanggal_mulai" x-model="editForm.tanggal_mulai" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                             </div>
                         </div>
