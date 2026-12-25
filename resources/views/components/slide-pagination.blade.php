@@ -32,7 +32,7 @@
         @endif
 
         @if($current === 1)
-            <span class="w-8 h-8 flex items-center justify-center text-xs font-bold text-white bg-[#0f2942] rounded-lg">1</span>
+                 <span aria-current="page" class="w-8 h-8 flex items-center justify-center text-xs font-bold text-white bg-[#0f2942] rounded-lg">1</span>
         @else
             <a href="{{ $paginator->url(1) }}" class="w-8 h-8 flex items-center justify-center text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-100 rounded-lg transition">1</a>
         @endif

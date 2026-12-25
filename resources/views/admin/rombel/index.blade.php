@@ -67,7 +67,7 @@
 
     <!-- Filter & Action Controls Bar -->
     <div class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-2xs">
-        <form action="{{ route('admin.rombel.index') }}" method="GET" id="filterForm" class="space-y-3">
+        <form action="{{ route('admin.rombel.index') }}" method="GET" id="filterForm" class="admin-filter-form space-y-3">
             <div class="relative w-full">
                 <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -78,6 +78,7 @@
                        name="search"
                        value="{{ request('search') }}"
                        placeholder="Search"
+                       aria-label="Cari rombel"
                        class="w-full h-12 pl-10 pr-4 bg-slate-50/80 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">
             </div>
 
@@ -91,6 +92,8 @@
                         <input type="hidden" name="jurusan_id" id="input_jurusan_id" value="{{ request('jurusan_id', 'all') }}">
                         <button type="button" 
                                 @click="open = !open" 
+                                aria-haspopup="listbox"
+                                :aria-expanded="open ? 'true' : 'false'"
                                 class="w-full h-12 px-4 bg-slate-50/80 border {{ request('jurusan_id') && request('jurusan_id') != 'all' ? 'border-sky-300 bg-sky-50/90 text-sky-900 font-bold ring-1 ring-sky-300/50' : 'border-slate-200 text-slate-700 font-semibold' }} rounded-xl text-xs flex items-center justify-between gap-3 transition focus:outline-none shadow-2xs hover:bg-slate-100/70">
                             <span class="truncate text-left">{{ $jurusanLabel }}</span>
                             <svg class="w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200" :class="open ? 'rotate-180 text-sky-600' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -139,13 +142,7 @@
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2.5 self-start xl:self-auto shrink-0">
-                    <a href="{{ route('admin.rombel.export', request()->query()) }}"
-                       class="h-12 flex items-center gap-2 px-4 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-xl text-xs font-semibold shadow-2xs transition active:scale-98">
-                        <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                        </svg>
-                        <span>Ekspor Excel</span>
-                    </a>
+                    <x-ui.export-button :href="route('admin.rombel.export', request()->query())" />
                     <button type="button"
                             @click="openCreateModal()"
                             class="h-12 min-w-[160px] shrink-0 inline-flex items-center justify-center gap-2 px-5 whitespace-nowrap bg-[#0f2942] hover:bg-[#1a385c] text-white rounded-xl text-xs font-bold shadow-xs transition active:scale-98">
@@ -161,7 +158,7 @@
     <!-- Main Table Card -->
     <div class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
         <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
+            <table class="min-w-[880px] w-full text-left border-collapse">
                 <thead>
                     <tr class="border-b border-slate-200 bg-slate-50/50 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                         <th class="py-3.5 pl-5 pr-3 w-10">
@@ -242,7 +239,8 @@
                                     <button type="button"
                                             @click="openDetailModal({{ $r->toJson() }}, '{{ $r->jurusan ? $r->jurusan->nama : '' }}', '{{ $r->waliKelas ? $r->waliKelas->nama : '' }}', '{{ $r->waliKelas ? $r->waliKelas->nip : '' }}')"
                                             title="Lihat Detail Rombel"
-                                            class="p-1.5 text-slate-400 hover:text-blue-600 rounded-lg hover:bg-blue-50 transition">
+                                            aria-label="Lihat detail rombel {{ $r->nama_rombel ?: $r->nama_kode }}"
+                                            class="inline-flex h-10 w-10 items-center justify-center text-slate-400 hover:text-blue-600 rounded-lg hover:bg-blue-50 transition">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
@@ -253,7 +251,8 @@
                                     <button type="button"
                                             @click="openEditModal({{ $r->toJson() }})"
                                             title="Edit Rombel"
-                                            class="p-1.5 text-slate-400 hover:text-amber-600 rounded-lg hover:bg-amber-50 transition">
+                                            aria-label="Edit rombel {{ $r->nama_rombel ?: $r->nama_kode }}"
+                                            class="inline-flex h-10 w-10 items-center justify-center text-slate-400 hover:text-amber-600 rounded-lg hover:bg-amber-50 transition">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
                                         </svg>
@@ -263,7 +262,8 @@
                                     <button type="button"
                                             @click="confirmDelete('{{ $r->id }}', '{{ $r->nama_rombel ?: $r->nama_kode }}')"
                                             title="Hapus Rombel"
-                                            class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition">
+                                            aria-label="Hapus rombel {{ $r->nama_rombel ?: $r->nama_kode }}"
+                                            class="inline-flex h-10 w-10 items-center justify-center text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                                         </svg>
@@ -288,7 +288,9 @@
             </table>
         </div>
 
-
+        @if($rombels->hasPages())
+            <x-slide-pagination :paginator="$rombels" label="rombel" />
+        @endif
     </div>
 
 
@@ -300,17 +302,12 @@
          x-transition:leave="transition ease-in duration-150"
          x-transition:leave-start="opacity-100 translate-y-0"
          x-transition:leave-end="opacity-0 translate-y-4"
-         class="fixed bottom-8 left-1/2 -translate-x-1/2 bg-[#0f2942] text-white px-5 py-3 rounded-2xl shadow-xl flex items-center gap-4 z-30 border border-slate-700">
+         class="fixed bottom-4 sm:bottom-8 left-3 right-3 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 bg-[#0f2942] text-white px-4 sm:px-5 py-3 rounded-2xl shadow-xl flex flex-wrap items-center justify-center gap-2 sm:gap-4 z-30 border border-slate-700 max-w-[calc(100vw-1.5rem)]">
         <div class="text-xs font-semibold">
             <span class="text-blue-300 font-bold" x-text="selectedIds.length"></span> rombel dipilih
         </div>
         <div class="h-4 w-px bg-slate-600"></div>
-        <button type="button" @click="exportSelected()" class="text-xs font-semibold hover:text-blue-300 flex items-center gap-1.5 transition">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-            </svg>
-            <span>Ekspor Pilihan</span>
-        </button>
+        <x-ui.export-button x-on:click="exportSelected()" size="xs" aria-label="Ekspor Excel rombel terpilih" />
         <button type="button" @click="bulkDelete()" class="text-xs font-semibold text-rose-300 hover:text-rose-100 transition">Hapus Terpilih</button>
         <button type="button" @click="selectedIds = []" class="text-xs text-slate-400 hover:text-white transition">
             Batal
@@ -321,7 +318,7 @@
     <div x-show="isCreateModalOpen"
          x-cloak
          class="fixed inset-0 z-50 overflow-y-auto"
-         aria-labelledby="modal-title" role="dialog" aria-modal="true">
+         aria-labelledby="rombel-create-title" role="dialog" aria-modal="true">
         <!-- Backdrop -->
         <div class="fixed inset-0 bg-slate-900/60 transition-opacity" @click="isCreateModalOpen = false"></div>
 
@@ -337,11 +334,11 @@
                                 </svg>
                             </div>
                             <div>
-                                <h3 class="text-lg font-extrabold text-slate-900">Tambah Data Rombongan Belajar</h3>
+                                <h3 id="rombel-create-title" class="text-lg font-extrabold text-slate-900">Tambah Data Rombongan Belajar</h3>
                                 <p class="text-sm text-slate-500">Daftarkan kelas rombel baru ke dalam sistem pemetaan PKL</p>
                             </div>
                         </div>
-                        <button type="button" @click="isCreateModalOpen = false" class="text-slate-400 hover:text-slate-600 p-2 rounded-xl hover:bg-slate-100 transition">
+                        <button type="button" @click="isCreateModalOpen = false" aria-label="Tutup modal tambah rombel" class="text-slate-400 hover:text-slate-600 p-2 rounded-xl hover:bg-slate-100 transition">
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                             </svg>
@@ -351,8 +348,8 @@
                     <div class="p-7 space-y-5 max-h-[72vh] overflow-y-auto">
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
-                                <label class="block text-sm font-bold text-slate-700 mb-2">Kode Rombel <span class="text-rose-500">*</span></label>
-                                <input type="text"
+                                <label for="rombel-create-kode" class="block text-sm font-bold text-slate-700 mb-2">Kode Rombel <span class="text-rose-500">*</span></label>
+                                <input id="rombel-create-kode" type="text"
                                        name="kode_rombel"
                                        required
                                        placeholder="Contoh: RBL-XII-RPL4"
@@ -360,8 +357,8 @@
                             </div>
 
                             <div>
-                                <label class="block text-sm font-bold text-slate-700 mb-2">Nama Rombel <span class="text-rose-500">*</span></label>
-                                <input type="text"
+                                <label for="rombel-create-nama" class="block text-sm font-bold text-slate-700 mb-2">Nama Rombel <span class="text-rose-500">*</span></label>
+                                <input id="rombel-create-nama" type="text"
                                        name="nama_rombel"
                                        required
                                        placeholder="Contoh: XII RPL 4"
@@ -369,15 +366,15 @@
                             </div>
 
                             <div>
-                                <label class="block text-sm font-bold text-slate-700 mb-2">Tingkat Kelas <span class="text-rose-500">*</span></label>
-                                <select name="tingkat" required class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                                <label for="rombel-create-tingkat" class="block text-sm font-bold text-slate-700 mb-2">Tingkat Kelas <span class="text-rose-500">*</span></label>
+                                <select id="rombel-create-tingkat" name="tingkat" required class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                                     <option value="XII" selected>Tingkat XII (PKL)</option>
                                 </select>
                             </div>
 
                             <div>
-                                <label class="block text-sm font-bold text-slate-700 mb-2">Program Keahlian (Jurusan) <span class="text-rose-500">*</span></label>
-                                <select name="jurusan_id" required class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                                <label for="rombel-create-jurusan" class="block text-sm font-bold text-slate-700 mb-2">Program Keahlian (Jurusan) <span class="text-rose-500">*</span></label>
+                                <select id="rombel-create-jurusan" name="jurusan_id" required class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                                     @foreach($jurusans as $j)
                                         <option value="{{ $j->id }}">{{ $j->singkatan ?: $j->kode }} - {{ $j->nama }}</option>
                                     @endforeach
@@ -385,17 +382,16 @@
                             </div>
 
                             <div class="sm:col-span-2">
-                                <label class="block text-sm font-bold text-slate-700 mb-2">Ruang Kelas / Laboratorium</label>
-                                <input type="text"
+                                <label for="rombel-create-ruang" class="block text-sm font-bold text-slate-700 mb-2">Ruang Kelas / Laboratorium</label>
+                                <input id="rombel-create-ruang" type="text"
                                        name="ruang"
                                        placeholder="Contoh: Ruang LAB RPL 04 / Workshop B"
                                        class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                             </div>
 
                             <div class="sm:col-span-2">
-                                <div class="flex items-center justify-between mb-1">
+                                <div class="mb-1">
                                     <label class="block text-sm font-bold text-slate-700">Wali Kelas</label>
-                                    <span class="text-[11px] text-sky-600 font-medium">Sinkron otomatis ke Master Data Guru</span>
                                 </div>
                                 <div x-data="waliKelasPicker(false)" @click.outside="open = false" class="relative">
                                     <input type="hidden" name="wali_kelas_guru_id" :value="selected">
@@ -413,52 +409,31 @@
                                         </div>
                                     </div>
                                 </div>
-                                <p class="text-[11px] text-slate-400 mt-1">Guru yang dipilih akan secara otomatis ditetapkan sebagai Wali Kelas dan tersinkronisasi ke Master Data Guru.</p>
+
                             </div>
 
                             <div>
-                                <label class="block text-sm font-bold text-slate-700 mb-2">Kapasitas Siswa <span class="text-rose-500">*</span></label>
-                                <input type="number"
+                                <label for="rombel-create-kapasitas" class="block text-sm font-bold text-slate-700 mb-2">Kapasitas Siswa <span class="text-rose-500">*</span></label>
+                                <input id="rombel-create-kapasitas" type="number"
                                        name="jumlah_siswa"
                                        value="36"
                                        required min="1" max="50"
                                        class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                             </div>
 
-                            <div>
-                                <label class="block text-sm font-bold text-slate-700 mb-2">Jumlah Siswa Terdata</label>
-                                <input type="number"
-                                       name="siswa_terdata"
-                                       value="0"
-                                       min="0" max="50"
-                                       class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
-                            </div>
+
+                             <input type="hidden" name="status" value="aktif">
 
                             <div>
-                                <label class="block text-sm font-bold text-slate-700 mb-2">Status Aktif Rombel <span class="text-rose-500">*</span></label>
-                                <select name="status" required class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
-                                    <option value="aktif">Aktif</option>
-                                    <option value="nonaktif">Nonaktif</option>
-                                </select>
-                            </div>
-
-                            <div>
-                                <label class="block text-sm font-bold text-slate-700 mb-2">Tahun Ajaran <span class="text-rose-500">*</span></label>
-                                <input type="text"
+                                <label for="rombel-create-tahun" class="block text-sm font-bold text-slate-700 mb-2">Tahun Ajaran <span class="text-rose-500">*</span></label>
+                                <input id="rombel-create-tahun" type="text"
                                         name="tahun_ajaran"
                                         value="{{ $tahunAjaranAktif }}"
                                         required
                                        class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                             </div>
 
-                            <div>
-                                <label class="block text-sm font-bold text-slate-700 mb-2">Semester <span class="text-rose-500">*</span></label>
-                                <input type="text"
-                                        name="semester"
-                                        value="{{ $semesterAktif }}"
-                                        required
-                                       class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
-                            </div>
+
                         </div>
                     </div>
 
@@ -479,7 +454,7 @@
     <div x-show="isEditModalOpen"
          x-cloak
          class="fixed inset-0 z-50 overflow-y-auto"
-         aria-labelledby="modal-title" role="dialog" aria-modal="true">
+         aria-labelledby="rombel-edit-title" role="dialog" aria-modal="true">
         <!-- Backdrop -->
         <div class="fixed inset-0 bg-slate-900/60 transition-opacity" @click="isEditModalOpen = false"></div>
 
@@ -497,11 +472,11 @@
                                 </svg>
                             </div>
                             <div>
-                                <h3 class="text-base font-extrabold text-slate-900">Edit Rombongan Belajar</h3>
+                                <h3 id="rombel-edit-title" class="text-base font-extrabold text-slate-900">Edit Rombongan Belajar</h3>
                                 <p class="text-xs text-slate-400">Perbarui informasi rombel <span class="font-bold text-slate-700" x-text="editData.nama_rombel"></span></p>
                             </div>
                         </div>
-                        <button type="button" @click="isEditModalOpen = false" class="text-slate-400 hover:text-slate-600 p-2 rounded-xl hover:bg-slate-100 transition">
+                        <button type="button" @click="isEditModalOpen = false" aria-label="Tutup modal edit rombel" class="text-slate-400 hover:text-slate-600 p-2 rounded-xl hover:bg-slate-100 transition">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                             </svg>
@@ -511,8 +486,8 @@
                     <div class="p-6 space-y-4 max-h-[70vh] overflow-y-auto">
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Kode Rombel <span class="text-rose-500">*</span></label>
-                                <input type="text"
+                                <label for="rombel-edit-kode" class="block text-xs font-bold text-slate-700 mb-1">Kode Rombel <span class="text-rose-500">*</span></label>
+                                <input id="rombel-edit-kode" type="text"
                                        name="kode_rombel"
                                        x-model="editData.kode_rombel"
                                        required
@@ -520,8 +495,8 @@
                             </div>
 
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Nama Rombel <span class="text-rose-500">*</span></label>
-                                <input type="text"
+                                <label for="rombel-edit-nama" class="block text-xs font-bold text-slate-700 mb-1">Nama Rombel <span class="text-rose-500">*</span></label>
+                                <input id="rombel-edit-nama" type="text"
                                        name="nama_rombel"
                                        x-model="editData.nama_rombel"
                                        required
@@ -529,15 +504,15 @@
                             </div>
 
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Tingkat Kelas <span class="text-rose-500">*</span></label>
-                                <select name="tingkat" x-model="editData.tingkat" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                                <label for="rombel-edit-tingkat" class="block text-xs font-bold text-slate-700 mb-1">Tingkat Kelas <span class="text-rose-500">*</span></label>
+                                <select id="rombel-edit-tingkat" name="tingkat" x-model="editData.tingkat" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                                     <option value="XII">Tingkat XII (PKL)</option>
                                 </select>
                             </div>
 
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Program Keahlian (Jurusan) <span class="text-rose-500">*</span></label>
-                                <select name="jurusan_id" x-model="editData.jurusan_id" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                                <label for="rombel-edit-jurusan" class="block text-xs font-bold text-slate-700 mb-1">Program Keahlian (Jurusan) <span class="text-rose-500">*</span></label>
+                                <select id="rombel-edit-jurusan" name="jurusan_id" x-model="editData.jurusan_id" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                                     @foreach($jurusans as $j)
                                         <option value="{{ $j->id }}">{{ $j->singkatan ?: $j->kode }} - {{ $j->nama }}</option>
                                     @endforeach
@@ -545,17 +520,16 @@
                             </div>
 
                             <div class="sm:col-span-2">
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Ruang Kelas / Laboratorium</label>
-                                <input type="text"
+                                <label for="rombel-edit-ruang" class="block text-xs font-bold text-slate-700 mb-1">Ruang Kelas / Laboratorium</label>
+                                <input id="rombel-edit-ruang" type="text"
                                        name="ruang"
                                        x-model="editData.ruang"
                                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                             </div>
 
                             <div class="sm:col-span-2">
-                                <div class="flex items-center justify-between mb-1">
+                                <div class="mb-1">
                                     <label class="block text-xs font-bold text-slate-700">Wali Kelas</label>
-                                    <span class="text-[11px] text-sky-600 font-medium">Sinkron otomatis ke Master Data Guru</span>
                                 </div>
                                 <div x-data="waliKelasPicker(true)" @click.outside="open = false" class="relative">
                                     <input type="hidden" name="wali_kelas_guru_id" :value="selected">
@@ -577,48 +551,27 @@
                             </div>
 
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Kapasitas Siswa <span class="text-rose-500">*</span></label>
-                                <input type="number"
+                                <label for="rombel-edit-kapasitas" class="block text-xs font-bold text-slate-700 mb-1">Kapasitas Siswa <span class="text-rose-500">*</span></label>
+                                <input id="rombel-edit-kapasitas" type="number"
                                        name="jumlah_siswa"
                                        x-model="editData.jumlah_siswa"
                                        required min="1" max="50"
                                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                             </div>
 
-                            <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Siswa Terdata Saat Ini</label>
-                                <input type="number"
-                                       name="siswa_terdata"
-                                       x-model="editData.siswa_terdata"
-                                       min="0" max="50"
-                                       class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
-                            </div>
+
+                             <input type="hidden" name="status" :value="editData.status || 'aktif'">
 
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Status Aktif Rombel <span class="text-rose-500">*</span></label>
-                                <select name="status" x-model="editData.status" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
-                                    <option value="aktif">Aktif</option>
-                                    <option value="nonaktif">Nonaktif</option>
-                                </select>
-                            </div>
-
-                            <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Tahun Ajaran <span class="text-rose-500">*</span></label>
-                                <input type="text"
+                                <label for="rombel-edit-tahun" class="block text-xs font-bold text-slate-700 mb-1">Tahun Ajaran <span class="text-rose-500">*</span></label>
+                                <input id="rombel-edit-tahun" type="text"
                                        name="tahun_ajaran"
                                        x-model="editData.tahun_ajaran"
                                        required
                                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                             </div>
 
-                            <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Semester <span class="text-rose-500">*</span></label>
-                                <input type="text"
-                                       name="semester"
-                                       x-model="editData.semester"
-                                       required
-                                       class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
-                            </div>
+
                         </div>
                     </div>
 
@@ -639,7 +592,7 @@
     <div x-show="isDetailModalOpen"
          x-cloak
          class="fixed inset-0 z-50 overflow-y-auto"
-         aria-labelledby="modal-title" role="dialog" aria-modal="true">
+         aria-labelledby="rombel-detail-title" role="dialog" aria-modal="true">
         <!-- Backdrop -->
         <div class="fixed inset-0 bg-slate-900/60 transition-opacity" @click="isDetailModalOpen = false"></div>
 
@@ -653,11 +606,11 @@
                             </svg>
                         </div>
                         <div>
-                            <h3 class="text-base font-extrabold text-slate-900" x-text="detailData.nama_rombel || detailData.nama_kode"></h3>
+                            <h3 id="rombel-detail-title" class="text-base font-extrabold text-slate-900" x-text="detailData.nama_rombel || detailData.nama_kode"></h3>
                             <p class="text-xs text-slate-400 font-mono" x-text="detailData.kode_rombel || detailData.nama_kode"></p>
                         </div>
                     </div>
-                    <button type="button" @click="isDetailModalOpen = false" class="text-slate-400 hover:text-slate-600 p-2 rounded-xl hover:bg-slate-100 transition">
+                    <button type="button" @click="isDetailModalOpen = false" aria-label="Tutup detail rombel" class="text-slate-400 hover:text-slate-600 p-2 rounded-xl hover:bg-slate-100 transition">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                         </svg>
@@ -746,7 +699,7 @@
     <div x-show="isDeleteModalOpen"
          x-cloak
          class="fixed inset-0 z-50 overflow-y-auto"
-         aria-labelledby="modal-title" role="dialog" aria-modal="true">
+         aria-labelledby="rombel-delete-title" role="dialog" aria-modal="true">
         <!-- Backdrop -->
         <div class="fixed inset-0 bg-slate-900/60 transition-opacity" @click="isDeleteModalOpen = false"></div>
 
@@ -762,7 +715,7 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                             </svg>
                         </div>
-                        <h3 class="text-base font-extrabold text-slate-900">Hapus Rombongan Belajar?</h3>
+                        <h3 id="rombel-delete-title" class="text-base font-extrabold text-slate-900">Hapus Rombongan Belajar?</h3>
                         <p class="text-xs text-slate-500 mt-2">
                             Apakah Anda yakin ingin menghapus rombel <strong class="text-slate-800" x-text="deleteName"></strong>? Data yang dihapus tidak dapat dipulihkan.
                         </p>

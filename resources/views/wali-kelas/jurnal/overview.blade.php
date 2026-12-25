@@ -22,13 +22,7 @@
             <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-950">Jurnal Kegiatan Murid</h1>
             <p class="mt-1.5 text-sm text-slate-600">Pilih siswa kelas {{ $rombelAktifNama }} untuk memantau dan meninjau logbook harian PKL.</p>
         </div>
-        <a href="{{ route('wali-kelas.murid.export') }}"
-           class="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0f2942] px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-slate-800 transition shrink-0">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4"/>
-            </svg>
-            <span>Unduh Rekap</span>
-        </a>
+        <x-ui.export-button :href="route('wali-kelas.murid.export')" />
     </div>
 
     <!-- Summary KPI Cards -->

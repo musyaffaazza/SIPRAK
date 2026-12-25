@@ -6,7 +6,7 @@
 <div class="space-y-7">
     <div class="flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
         <div><h1 class="text-4xl font-extrabold tracking-tight text-slate-950">Rekap Absensi Siswa PKL</h1><p class="mt-2 text-lg text-slate-600">Daftar rekapitulasi kehadiran seluruh siswa binaan dan perwalian kelas {{ $rombelAktifNama }} semester berjalan.</p></div>
-        <a href="{{ route('wali-kelas.murid.export') }}" class="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0f2942] px-6 py-4 text-base font-bold text-white shadow-sm hover:bg-slate-800">↓ Unduh Rekap Seluruh Siswa</a>
+        <x-ui.export-button :href="route('wali-kelas.murid.export')" />
     </div>
 
     <div class="grid gap-5 lg:grid-cols-2">

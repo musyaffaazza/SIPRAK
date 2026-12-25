@@ -57,6 +57,6 @@
         />
     </div>
 
-    <div class="flex items-center justify-between rounded-2xl border border-slate-200 bg-white px-5 py-3.5 text-xs text-slate-600 shadow-2xs"><span>✓ Tervalidasi dengan e-Sign digital resmi <strong class="text-slate-900">SMK Negeri 1 Gunungputri</strong> sesuai pedoman vokasi Kemendikbudristek RI.</span><a href="{{ route('wali-kelas.murid.export') }}" class="rounded-lg bg-[#e5edff] px-3.5 py-2 font-bold text-slate-800">↓ Unduh Rekap Form 1A</a></div>
+    <div class="flex items-center justify-between rounded-2xl border border-slate-200 bg-white px-5 py-3.5 text-xs text-slate-600 shadow-2xs"><span>✓ Tervalidasi dengan e-Sign digital resmi <strong class="text-slate-900">SMK Negeri 1 Gunungputri</strong> sesuai pedoman vokasi Kemendikbudristek RI.</span><x-ui.export-button :href="route('wali-kelas.murid.export')" size="sm" /></div>
 </div>
 @endsection

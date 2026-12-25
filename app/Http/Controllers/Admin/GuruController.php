@@ -81,7 +81,7 @@ class GuruController extends Controller
         $waliKelasCount = 0;
         $kaprogCount = 0;
 
-        foreach (Guru::all() as $g) {
+        foreach ($gurus as $g) {
             $roles = $g->roles_list ?: [];
             $isP = false;
             $isW = false;

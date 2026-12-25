@@ -31,13 +31,7 @@
 
         <!-- Top Right Actions -->
         <div class="flex flex-wrap items-center gap-2.5 shrink-0">
-            <a href="{{ route('admin.log-aktivitas.export', request()->query()) }}"
-               class="flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-xl text-xs font-semibold shadow-2xs transition active:scale-98">
-                <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                </svg>
-                <span>Ekspor Log Audit</span>
-            </a>
+            <x-ui.export-button :href="route('admin.log-aktivitas.export', request()->query())" size="sm" />
 
             <button type="button"
                     onclick="window.location.reload()"
@@ -111,7 +105,7 @@
 
     <!-- Filter & Toolbar Bar -->
     <div class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-2xs">
-        <form method="GET" action="{{ route('admin.log-aktivitas.index') }}" id="logFilterForm" class="space-y-3">
+        <form method="GET" action="{{ route('admin.log-aktivitas.index') }}" id="logFilterForm" class="admin-filter-form space-y-3">
             <div class="relative w-full">
                 <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

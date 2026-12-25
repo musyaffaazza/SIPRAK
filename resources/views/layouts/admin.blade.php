@@ -31,16 +31,19 @@
 @php
     $headerUser = \Illuminate\Support\Facades\Auth::user() ?: \App\Models\User::where('username', 'admin')->first();
     $headerInitials = strtoupper(substr($headerUser?->username ?? 'AD', 0, 2));
+$headerName = $headerUser?->name ?: ($headerUser?->username ?: 'Admin Sistem');
 @endphp
 <body class="bg-[#f8fafc] text-slate-900 antialiased min-h-screen flex flex-col" x-data="{ sidebarOpen: false }" @keydown.escape.window="sidebarOpen = false">
+    <a href="#admin-main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-3 focus:text-sm focus:font-bold focus:text-slate-900">Lewati ke konten utama</a>
 
-    <header class="h-16 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between sticky top-0 z-40">
+    <header class="min-h-16 bg-white border-b border-slate-200 px-3 sm:px-6 py-2 flex items-center justify-between gap-2 sticky top-0 z-40">
         <div class="flex items-center gap-3">
-            <button type="button"
+<button type="button"
                     @click="sidebarOpen = !sidebarOpen"
                     aria-label="Buka menu navigasi"
+                    aria-controls="admin-sidebar"
                     :aria-expanded="sidebarOpen ? 'true' : 'false'"
-                    class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1d516b]">
+                    class="lg:hidden inline-flex h-11 w-11 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1d516b]">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
                 </svg>
@@ -60,8 +63,8 @@
             <span class="hidden sm:inline text-xs font-medium text-slate-500">SMK Negeri 1 Gunungputri</span>
         </div>
 
-         <div class="flex items-center gap-3 sm:gap-4">
-             <button type="button" onclick="toggleTheme()" class="theme-toggle h-10 w-10 rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50" aria-label="Ganti mode terang atau gelap" title="Ganti mode tampilan">
+         <div class="flex items-center gap-2 sm:gap-3">
+             <button type="button" onclick="toggleTheme()" class="theme-toggle inline-flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50" aria-label="Ganti mode terang atau gelap" title="Ganti mode tampilan">
                  <span class="text-lg" aria-hidden="true">☾</span>
              </button>
 
@@ -69,12 +72,13 @@
                 <button type="button"
                         @click="notifOpen = !notifOpen"
                         aria-label="Notifikasi admin"
+                        aria-haspopup="true"
                         :aria-expanded="notifOpen ? 'true' : 'false'"
-                        class="relative p-2 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1d516b]">
+                        class="relative inline-flex h-11 w-11 items-center justify-center rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1d516b]">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
                     </svg>
-                    <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-white"></span>
+                    
                 </button>
                 <div x-show="notifOpen" x-cloak @click.outside="notifOpen = false"
                      class="absolute right-0 mt-2 w-72 bg-white border border-slate-200 rounded-2xl shadow-lg p-3.5 z-40 text-xs">
@@ -86,12 +90,12 @@
                 </div>
             </div>
 
-            <a href="{{ route('admin.profile') }}" class="flex items-center gap-2.5 rounded-xl px-2 py-1.5 hover:bg-slate-50 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1d516b]" aria-label="Buka profil admin">
-                <div class="w-9 h-9 rounded-full bg-slate-100 border border-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0">
-                    AD
-                </div>
+            <a href="{{ route('admin.profile') }}" class="inline-flex min-h-11 items-center gap-2.5 rounded-xl px-2 py-1.5 hover:bg-slate-50 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1d516b]" aria-label="Buka profil {{ $headerName }}">
+                 <div class="w-9 h-9 rounded-full bg-slate-100 border border-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0">
+                     {{ $headerInitials }}
+                 </div>
                 <div class="hidden sm:block text-left">
-                    <div class="text-xs font-bold text-slate-900 leading-tight">Admin Sistem</div>
+                    <div class="text-xs font-bold text-slate-900 leading-tight">{{ $headerName }}</div>
                 </div>
             </a>
         </div>
@@ -100,13 +104,13 @@
     <div x-show="sidebarOpen" x-cloak @click="sidebarOpen = false" class="fixed inset-0 bg-slate-900/40 z-20 lg:hidden"></div>
 
     <div class="flex flex-1 min-h-0">
-        <aside class="fixed inset-y-0 left-0 top-16 z-30 w-60 bg-white border-r border-slate-200 flex flex-col justify-between transform transition-transform duration-200 lg:sticky lg:top-16 lg:h-[calc(100vh-4rem)] lg:translate-x-0 shrink-0"
-               :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'">
+    <aside id="admin-sidebar" class="fixed inset-y-0 left-0 top-16 z-30 w-60 bg-white border-r border-slate-200 flex flex-col justify-between transform transition-transform duration-200 lg:sticky lg:top-16 lg:h-[calc(100vh-4rem)] lg:translate-x-0 shrink-0"
+           :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'">
             <div class="p-4 overflow-y-auto">
                 <p class="px-3 pb-2.5 text-[10px] font-bold tracking-wider uppercase text-slate-400">MENU ADMIN</p>
                 <nav class="space-y-1" aria-label="Menu Admin">
                     <a href="{{ route('admin.jurusan.index') }}"
-                       class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[13px] transition {{ request()->routeIs('admin.jurusan.*') ? 'bg-[#eef5f8] text-[#1d516b] font-bold' : 'text-slate-600 font-medium hover:bg-slate-50 hover:text-slate-900' }}">
+                       class="flex min-h-11 items-center gap-3 rounded-xl px-3.5 py-2.5 text-[13px] transition {{ request()->routeIs('admin.jurusan.*') ? 'bg-[#eef5f8] text-[#1d516b] font-bold' : 'text-slate-600 font-medium hover:bg-slate-50 hover:text-slate-900' }}">
                         <svg class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.jurusan.*') ? 'text-[#1d516b]' : 'text-slate-500' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M12 14l9-5-9-5-9 5 9 5z"/>
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/>
@@ -115,7 +119,7 @@
                     </a>
 
                     <a href="{{ route('admin.rombel.index') }}"
-                       class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[13px] transition {{ request()->routeIs('admin.rombel.*') ? 'bg-[#eef5f8] text-[#1d516b] font-bold' : 'text-slate-600 font-medium hover:bg-slate-50 hover:text-slate-900' }}">
+                       class="flex min-h-11 items-center gap-3 rounded-xl px-3.5 py-2.5 text-[13px] transition {{ request()->routeIs('admin.rombel.*') ? 'bg-[#eef5f8] text-[#1d516b] font-bold' : 'text-slate-600 font-medium hover:bg-slate-50 hover:text-slate-900' }}">
                         <svg class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.rombel.*') ? 'text-[#1d516b]' : 'text-slate-500' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
                         </svg>
@@ -123,7 +127,7 @@
                     </a>
 
                     <a href="{{ route('admin.siswa.index') }}"
-                       class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[13px] transition {{ request()->routeIs('admin.siswa.*') ? 'bg-[#eef5f8] text-[#1d516b] font-bold' : 'text-slate-600 font-medium hover:bg-slate-50 hover:text-slate-900' }}">
+                       class="flex min-h-11 items-center gap-3 rounded-xl px-3.5 py-2.5 text-[13px] transition {{ request()->routeIs('admin.siswa.*') ? 'bg-[#eef5f8] text-[#1d516b] font-bold' : 'text-slate-600 font-medium hover:bg-slate-50 hover:text-slate-900' }}">
                         <svg class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.siswa.*') ? 'text-[#1d516b]' : 'text-slate-500' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
                         </svg>
@@ -131,7 +135,7 @@
                     </a>
 
                     <a href="{{ route('admin.guru.index') }}"
-                       class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[13px] transition {{ request()->routeIs('admin.guru.*') ? 'bg-[#eef5f8] text-[#1d516b] font-bold' : 'text-slate-600 font-medium hover:bg-slate-50 hover:text-slate-900' }}">
+                       class="flex min-h-11 items-center gap-3 rounded-xl px-3.5 py-2.5 text-[13px] transition {{ request()->routeIs('admin.guru.*') ? 'bg-[#eef5f8] text-[#1d516b] font-bold' : 'text-slate-600 font-medium hover:bg-slate-50 hover:text-slate-900' }}">
                         <svg class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.guru.*') ? 'text-[#1d516b]' : 'text-slate-500' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
                         </svg>
@@ -139,7 +143,7 @@
                     </a>
 
                     <a href="{{ route('admin.industri.index') }}"
-                       class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[13px] transition {{ request()->routeIs('admin.industri.*') ? 'bg-[#eef5f8] text-[#1d516b] font-bold' : 'text-slate-600 font-medium hover:bg-slate-50 hover:text-slate-900' }}">
+                       class="flex min-h-11 items-center gap-3 rounded-xl px-3.5 py-2.5 text-[13px] transition {{ request()->routeIs('admin.industri.*') ? 'bg-[#eef5f8] text-[#1d516b] font-bold' : 'text-slate-600 font-medium hover:bg-slate-50 hover:text-slate-900' }}">
                         <svg class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.industri.*') ? 'text-[#1d516b]' : 'text-slate-500' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
                         </svg>
@@ -147,7 +151,7 @@
                     </a>
 
                     <a href="{{ route('admin.mapping-pembimbing.index') }}"
-                       class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[13px] transition {{ request()->routeIs('admin.mapping-pembimbing.*') ? 'bg-[#eef5f8] text-[#1d516b] font-bold' : 'text-slate-600 font-medium hover:bg-slate-50 hover:text-slate-900' }}">
+                       class="flex min-h-11 items-center gap-3 rounded-xl px-3.5 py-2.5 text-[13px] transition {{ request()->routeIs('admin.mapping-pembimbing.*') ? 'bg-[#eef5f8] text-[#1d516b] font-bold' : 'text-slate-600 font-medium hover:bg-slate-50 hover:text-slate-900' }}">
                         <svg class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.mapping-pembimbing.*') ? 'text-[#1d516b]' : 'text-slate-500' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/>
                         </svg>
@@ -155,7 +159,7 @@
                     </a>
 
                     <a href="{{ route('admin.log-aktivitas.index') }}"
-                       class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[13px] transition {{ request()->routeIs('admin.log-aktivitas.*') ? 'bg-[#eef5f8] text-[#1d516b] font-bold' : 'text-slate-600 font-medium hover:bg-slate-50 hover:text-slate-900' }}">
+                       class="flex min-h-11 items-center gap-3 rounded-xl px-3.5 py-2.5 text-[13px] transition {{ request()->routeIs('admin.log-aktivitas.*') ? 'bg-[#eef5f8] text-[#1d516b] font-bold' : 'text-slate-600 font-medium hover:bg-slate-50 hover:text-slate-900' }}">
                         <svg class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.log-aktivitas.*') ? 'text-[#1d516b]' : 'text-slate-500' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
                         </svg>
@@ -168,7 +172,7 @@
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <button type="submit"
-                            class="w-full flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[13px] font-semibold text-rose-600 hover:bg-rose-50 transition">
+                            class="w-full flex min-h-11 items-center gap-3 rounded-xl px-3.5 py-2.5 text-[13px] font-semibold text-rose-600 hover:bg-rose-50 transition">
                         <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
                         </svg>
@@ -178,7 +182,7 @@
             </div>
         </aside>
 
-        <main class="flex-1 min-w-0 p-5 sm:p-6 md:p-8">
+        <main id="admin-main" class="flex-1 min-w-0 p-4 sm:p-6 md:p-8">
             <div class="w-full">
                 @if(session('success'))
                     <div class="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-800 flex items-center justify-between">
@@ -256,6 +260,72 @@
         })();
     </script>
 
+    <script>
+        (() => {
+            let activeDialog = null;
+            let opener = null;
+            const focusable = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+            const closeDialog = () => {
+                if (!activeDialog) return;
+                const close = activeDialog.querySelector('[data-dialog-close]');
+                close?.click();
+                opener?.focus();
+                activeDialog = null;
+                opener = null;
+            };
+            const sync = () => {
+                document.querySelectorAll('[role="dialog"] button').forEach((button) => {
+                    if (button.getAttribute('aria-label')?.toLowerCase().includes('tutup') || button.textContent.trim() === '×') button.dataset.dialogClose = 'true';
+                });
+                const dialogs = [...document.querySelectorAll('[role="dialog"][aria-modal="true"]')].filter((dialog) => {
+                    const style = getComputedStyle(dialog);
+                    return style.display !== 'none' && style.visibility !== 'hidden';
+                });
+                const next = dialogs.at(-1);
+                if (next === activeDialog) return;
+                if (next) {
+                    activeDialog = next;
+                    opener = document.activeElement;
+                    requestAnimationFrame(() => next.querySelector(focusable)?.focus());
+                } else {
+                    const previousOpener = opener;
+                    activeDialog = null;
+                    opener = null;
+                    previousOpener?.focus();
+                }
+            };
+            document.addEventListener('keydown', (event) => {
+                if (!activeDialog) return;
+                if (event.key === 'Escape') {
+                    event.preventDefault();
+                    closeDialog();
+                    return;
+                }
+                if (event.key !== 'Tab') return;
+                const items = [...activeDialog.querySelectorAll(focusable)];
+                if (!items.length) return;
+                const first = items[0];
+                const last = items.at(-1);
+                if (event.shiftKey && document.activeElement === first) {
+                    event.preventDefault();
+                    last.focus();
+                } else if (!event.shiftKey && document.activeElement === last) {
+                    event.preventDefault();
+                    first.focus();
+                }
+            });
+            new MutationObserver(sync).observe(document.body, { attributes: true, subtree: true, attributeFilter: ['style', 'class'] });
+            document.addEventListener('click', (event) => {
+                const button = event.target.closest('[data-dialog-close]');
+                if (button && activeDialog) {
+                    opener?.focus();
+                    activeDialog = null;
+                    opener = null;
+                }
+            });
+            sync();
+        })();
+    </script>
     @stack('scripts')
 </body>
 </html>

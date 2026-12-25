@@ -17,11 +17,7 @@
             </p>
         </div>
 
-        <a href="{{ route('pembimbing.murid.export') }}"
-           class="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0f2942] px-5 py-3 text-xs sm:text-sm font-bold text-white shadow-sm hover:bg-slate-800 transition shrink-0">
-            <span aria-hidden="true">↓</span>
-            <span>Unduh Rekap Seluruh Siswa</span>
-        </a>
+        <x-ui.export-button :href="route('pembimbing.murid.export')" />
     </div>
 
     <div class="grid gap-4 sm:grid-cols-2">

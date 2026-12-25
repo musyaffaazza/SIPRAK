@@ -112,7 +112,7 @@ class SiswaController extends Controller
             'no_hp' => 'nullable|string|max:25',
             'email' => 'required|email|max:100',
             'password' => 'nullable|string|min:6',
-            'status_pkl' => 'required|string|max:50',
+            'status_pkl' => 'nullable|string|max:50',
         ]);
 
         $rombel = Rombel::findOrFail($validated['rombel_id']);
@@ -156,7 +156,7 @@ class SiswaController extends Controller
             'no_hp' => $validated['no_hp'] ?: null,
             'email' => $validated['email'],
             'status_akun' => 'aktif',
-            'status_pkl' => $validated['status_pkl'],
+            'status_pkl' => $validated['status_pkl'] ?? 'Belum Terpetakan',
         ]);
 
         LogAktivitas::catat('Tambah Data', 'Master Siswa', 'Menambahkan data siswa baru ' . $siswa->nama . ' (NIS: ' . $siswa->nis . ')');
@@ -180,7 +180,7 @@ class SiswaController extends Controller
             'no_hp' => 'nullable|string|max:25',
             'email' => 'required|email|max:100',
             'password' => 'nullable|string|min:6',
-            'status_pkl' => 'required|string|max:50',
+            'status_pkl' => 'nullable|string|max:50',
         ]);
 
         $rombel = Rombel::findOrFail($validated['rombel_id']);
@@ -218,7 +218,7 @@ class SiswaController extends Controller
             'kota' => $validated['kota'] ?: $siswa->kota,
             'no_hp' => $validated['no_hp'] ?: $siswa->no_hp,
             'email' => $validated['email'],
-            'status_pkl' => $validated['status_pkl'],
+            'status_pkl' => $validated['status_pkl'] ?? 'Belum Terpetakan',
         ]);
 
         LogAktivitas::catat('Edit Data', 'Master Siswa', 'Memperbarui data siswa ' . $siswa->nama . ' (NIS: ' . $siswa->nis . ')');

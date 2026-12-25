@@ -23,25 +23,7 @@
                 </p>
             </div>
 
-            <!-- Top Right Action Button -->
-            <div class="flex flex-wrap items-center gap-2.5 shrink-0">
-                <a href="{{ route('admin.mapping-pembimbing.export', request()->query()) }}"
-                   class="flex items-center gap-2 px-3.5 py-2.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-xl text-xs font-semibold shadow-2xs transition active:scale-98">
-                    <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                    </svg>
-                    <span>Ekspor Data</span>
-                </a>
 
-                <button type="button"
-                        @click="openCreateModal()"
-                        class="flex items-center gap-2 px-4 py-2.5 bg-[#0f2942] hover:bg-[#1a385c] text-white rounded-xl text-xs font-bold shadow-xs transition active:scale-98">
-                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />
-                    </svg>
-                    <span>Tambah Mapping</span>
-                </button>
-            </div>
         </div>
     </div>
 
@@ -87,235 +69,295 @@
         </div>
     </div>
 
+    @php
+        $activeFilterCount = (request('jurusan_id') && request('jurusan_id') !== 'all' ? 1 : 0)
+            + (request('rombel_id') && request('rombel_id') !== 'all' ? 1 : 0)
+            + (request('guru_id') && request('guru_id') !== 'all' ? 1 : 0)
+            + (request('status_mapping') && request('status_mapping') !== 'all' ? 1 : 0);
+    @endphp
+
     <!-- Filters Bar -->
     <div class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-2xs">
-        <form action="{{ route('admin.mapping-pembimbing.index') }}" method="GET" id="filterForm" class="space-y-3">
-            <div class="relative w-full">
-                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-                    </svg>
-                </div>
-                <input type="text"
-                       name="search"
-                       value="{{ request('search') }}"
-                       placeholder="Search"
-                       class="w-full h-12 pl-10 pr-4 bg-slate-50/80 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">
-            </div>
-
-            <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
-                <div class="flex flex-wrap items-center gap-2.5">
-                    <!-- Jurusan Dropdown -->
-                    @php
-                        $selectedJurusan = $jurusans->firstWhere('id', request('jurusan_id'));
-                        $jurusanLabel = $selectedJurusan ? ($selectedJurusan->kode . ' (' . Str::limit($selectedJurusan->nama, 16) . ')') : 'Semua Jurusan';
-                    @endphp
-                    <div class="relative min-w-[180px] flex-1 sm:flex-none sm:w-52" x-data="{ open: false }">
-                        <input type="hidden" name="jurusan_id" id="input_jurusan_id" value="{{ request('jurusan_id', 'all') }}">
-                        <button type="button" 
-                                @click="open = !open" 
-                                class="w-full h-12 px-4 bg-slate-50/80 border {{ request('jurusan_id') && request('jurusan_id') != 'all' ? 'border-sky-300 bg-sky-50/90 text-sky-900 font-bold ring-1 ring-sky-300/50' : 'border-slate-200 text-slate-700 font-semibold' }} rounded-xl text-xs flex items-center justify-between gap-3 transition focus:outline-none shadow-2xs hover:bg-slate-100/70">
-                            <span class="truncate text-left">{{ $jurusanLabel }}</span>
-                            <svg class="w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200" :class="open ? 'rotate-180 text-sky-600' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                            </svg>
-                        </button>
-                        <div x-show="open" 
-                             @click.outside="open = false" 
-                             x-cloak
-                             x-transition:enter="transition ease-out duration-100"
-                             x-transition:enter-start="transform opacity-0 scale-95"
-                             x-transition:enter-end="transform opacity-100 scale-100"
-                             x-transition:leave="transition ease-in duration-75"
-                             x-transition:leave-start="transform opacity-100 scale-100"
-                             x-transition:leave-end="transform opacity-0 scale-95"
-                             class="absolute left-0 mt-2 w-full min-w-[260px] max-h-72 overflow-y-auto bg-white rounded-2xl border border-slate-200/90 shadow-2xl z-50 p-2 space-y-1">
-                            <div class="px-3 py-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Konsentrasi Keahlian</div>
-                            <button type="button" 
-                                    @click="document.getElementById('input_jurusan_id').value = 'all'; document.getElementById('filterForm').submit();"
-                                    class="w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-between gap-2 transition {{ request('jurusan_id', 'all') == 'all' ? 'bg-blue-50 text-blue-700 font-bold' : 'text-slate-700 hover:bg-slate-50' }}">
-                                <span>Semua Jurusan</span>
-                                @if(request('jurusan_id', 'all') == 'all')
-                                    <svg class="w-4 h-4 text-blue-600 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
-                                @endif
-                            </button>
-                            @foreach($jurusans as $j)
-                                <button type="button" 
-                                        @click="document.getElementById('input_jurusan_id').value = '{{ $j->id }}'; document.getElementById('filterForm').submit();"
-                                        class="w-full text-left px-3.5 py-2.5 rounded-xl text-xs flex items-center justify-between gap-2 transition {{ request('jurusan_id') == $j->id ? 'bg-blue-50 text-blue-700 font-bold' : 'text-slate-700 hover:bg-slate-50' }}">
-                                    <span class="truncate">{{ $j->kode }} - {{ $j->nama }}</span>
-                                    @if(request('jurusan_id') == $j->id)
-                                        <svg class="w-4 h-4 text-blue-600 shrink-0 ml-1.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
-                                    @endif
-                                </button>
-                            @endforeach
-                        </div>
-                    </div>
-
-                    <!-- Rombel Dropdown -->
-                    @php
-                        $selectedRombel = $rombels->firstWhere('id', request('rombel_id'));
-                        $rombelLabel = $selectedRombel ? ($selectedRombel->nama_rombel ?: $selectedRombel->nama_kode) : 'Semua Rombel';
-                    @endphp
-                    <div class="relative min-w-[170px] flex-1 sm:flex-none sm:w-48" x-data="{ open: false }">
-                        <input type="hidden" name="rombel_id" id="input_rombel_id" value="{{ request('rombel_id', 'all') }}">
-                        <button type="button" 
-                                @click="open = !open" 
-                                class="w-full h-12 px-4 bg-slate-50/80 border {{ request('rombel_id') && request('rombel_id') != 'all' ? 'border-sky-300 bg-sky-50/90 text-sky-900 font-bold ring-1 ring-sky-300/50' : 'border-slate-200 text-slate-700 font-semibold' }} rounded-xl text-xs flex items-center justify-between gap-3 transition focus:outline-none shadow-2xs hover:bg-slate-100/70">
-                            <span class="truncate text-left">{{ $rombelLabel }}</span>
-                            <svg class="w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200" :class="open ? 'rotate-180 text-sky-600' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                            </svg>
-                        </button>
-                        <div x-show="open" 
-                             @click.outside="open = false" 
-                             x-cloak
-                             x-transition:enter="transition ease-out duration-100"
-                             x-transition:enter-start="transform opacity-0 scale-95"
-                             x-transition:enter-end="transform opacity-100 scale-100"
-                             x-transition:leave="transition ease-in duration-75"
-                             x-transition:leave-start="transform opacity-100 scale-100"
-                             x-transition:leave-end="transform opacity-0 scale-95"
-                             class="absolute left-0 mt-2 w-full min-w-[240px] max-h-72 overflow-y-auto bg-white rounded-2xl border border-slate-200/90 shadow-2xl z-50 p-2 space-y-1">
-                            <div class="px-3 py-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Rombongan Belajar</div>
-                            <button type="button" 
-                                    @click="document.getElementById('input_rombel_id').value = 'all'; document.getElementById('filterForm').submit();"
-                                    class="w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-between gap-2 transition {{ request('rombel_id', 'all') == 'all' ? 'bg-blue-50 text-blue-700 font-bold' : 'text-slate-700 hover:bg-slate-50' }}">
-                                <span>Semua Rombel</span>
-                                @if(request('rombel_id', 'all') == 'all')
-                                    <svg class="w-4 h-4 text-blue-600 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
-                                @endif
-                            </button>
-                            @foreach($rombels as $r)
-                                <button type="button" 
-                                        @click="document.getElementById('input_rombel_id').value = '{{ $r->id }}'; document.getElementById('filterForm').submit();"
-                                        class="w-full text-left px-3.5 py-2.5 rounded-xl text-xs flex items-center justify-between gap-2 transition {{ request('rombel_id') == $r->id ? 'bg-blue-50 text-blue-700 font-bold' : 'text-slate-700 hover:bg-slate-50' }}">
-                                    <span class="truncate">{{ $r->nama_rombel ?: $r->nama_kode }}</span>
-                                    @if(request('rombel_id') == $r->id)
-                                        <svg class="w-4 h-4 text-blue-600 shrink-0 ml-1.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
-                                    @endif
-                                </button>
-                            @endforeach
-                        </div>
-                    </div>
-
-                    <!-- Pembimbing Dropdown -->
-                    @php
-                        $selectedGuru = $gurus->firstWhere('id', request('guru_id'));
-                        $guruLabel = $selectedGuru ? Str::limit($selectedGuru->nama, 18) : 'Semua Pembimbing';
-                    @endphp
-                    <div class="relative min-w-[190px] flex-1 sm:flex-none sm:w-56" x-data="{ open: false }">
-                        <input type="hidden" name="guru_id" id="input_guru_id" value="{{ request('guru_id', 'all') }}">
-                        <button type="button" 
-                                @click="open = !open" 
-                                class="w-full h-12 px-4 bg-slate-50/80 border {{ request('guru_id') && request('guru_id') != 'all' ? 'border-sky-300 bg-sky-50/90 text-sky-900 font-bold ring-1 ring-sky-300/50' : 'border-slate-200 text-slate-700 font-semibold' }} rounded-xl text-xs flex items-center justify-between gap-3 transition focus:outline-none shadow-2xs hover:bg-slate-100/70">
-                            <span class="truncate text-left">{{ $guruLabel }}</span>
-                            <svg class="w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200" :class="open ? 'rotate-180 text-sky-600' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                            </svg>
-                        </button>
-                        <div x-show="open" 
-                             @click.outside="open = false" 
-                             x-cloak
-                             x-transition:enter="transition ease-out duration-100"
-                             x-transition:enter-start="transform opacity-0 scale-95"
-                             x-transition:enter-end="transform opacity-100 scale-100"
-                             x-transition:leave="transition ease-in duration-75"
-                             x-transition:leave-start="transform opacity-100 scale-100"
-                             x-transition:leave-end="transform opacity-0 scale-95"
-                             class="absolute left-0 mt-2 w-full min-w-[280px] max-h-72 overflow-y-auto bg-white rounded-2xl border border-slate-200/90 shadow-2xl z-50 p-2 space-y-1">
-                            <div class="px-3 py-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Guru Pembimbing</div>
-                            <button type="button" 
-                                    @click="document.getElementById('input_guru_id').value = 'all'; document.getElementById('filterForm').submit();"
-                                    class="w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-between gap-2 transition {{ request('guru_id', 'all') == 'all' ? 'bg-blue-50 text-blue-700 font-bold' : 'text-slate-700 hover:bg-slate-50' }}">
-                                <span>Semua Pembimbing</span>
-                                @if(request('guru_id', 'all') == 'all')
-                                    <svg class="w-4 h-4 text-blue-600 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
-                                @endif
-                            </button>
-                            @foreach($gurus as $g)
-                                <button type="button" 
-                                        @click="document.getElementById('input_guru_id').value = '{{ $g->id }}'; document.getElementById('filterForm').submit();"
-                                        class="w-full text-left px-3.5 py-2.5 rounded-xl text-xs flex items-center justify-between gap-2 transition {{ request('guru_id') == $g->id ? 'bg-blue-50 text-blue-700 font-bold' : 'text-slate-700 hover:bg-slate-50' }}">
-                                    <span class="truncate">{{ $g->nama }}</span>
-                                    @if(request('guru_id') == $g->id)
-                                        <svg class="w-4 h-4 text-blue-600 shrink-0 ml-1.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
-                                    @endif
-                                </button>
-                            @endforeach
-                        </div>
-                    </div>
-
-                    <!-- Status Mapping Dropdown -->
-                    @php
-                        $mappingStatuses = [
-                            'sudah' => 'Sudah Dipetakan',
-                            'belum' => 'Belum Dipetakan'
-                        ];
-                        $statusLabel = request('status_mapping') && isset($mappingStatuses[request('status_mapping')]) ? $mappingStatuses[request('status_mapping')] : 'Semua Status';
-                    @endphp
-                    <div class="relative min-w-[170px] flex-1 sm:flex-none sm:w-48" x-data="{ open: false }">
-                        <input type="hidden" name="status_mapping" id="input_status_mapping" value="{{ request('status_mapping', 'all') }}">
-                        <button type="button" 
-                                @click="open = !open" 
-                                class="w-full h-12 px-4 bg-slate-50/80 border {{ request('status_mapping') && request('status_mapping') != 'all' ? 'border-sky-300 bg-sky-50/90 text-sky-900 font-bold ring-1 ring-sky-300/50' : 'border-slate-200 text-slate-700 font-semibold' }} rounded-xl text-xs flex items-center justify-between gap-3 transition focus:outline-none shadow-2xs hover:bg-slate-100/70">
-                            <span class="truncate text-left">{{ $statusLabel }}</span>
-                            <svg class="w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200" :class="open ? 'rotate-180 text-sky-600' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                            </svg>
-                        </button>
-                        <div x-show="open" 
-                             @click.outside="open = false" 
-                             x-cloak
-                             x-transition:enter="transition ease-out duration-100"
-                             x-transition:enter-start="transform opacity-0 scale-95"
-                             x-transition:enter-end="transform opacity-100 scale-100"
-                             x-transition:leave="transition ease-in duration-75"
-                             x-transition:leave-start="transform opacity-100 scale-100"
-                             x-transition:leave-end="transform opacity-0 scale-95"
-                             class="absolute left-0 mt-2 w-full min-w-[240px] max-h-72 overflow-y-auto bg-white rounded-2xl border border-slate-200/90 shadow-2xl z-50 p-2 space-y-1">
-                            <div class="px-3 py-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Status Pemetaan</div>
-                            <button type="button" 
-                                    @click="document.getElementById('input_status_mapping').value = 'all'; document.getElementById('filterForm').submit();"
-                                    class="w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-between gap-2 transition {{ request('status_mapping', 'all') == 'all' ? 'bg-blue-50 text-blue-700 font-bold' : 'text-slate-700 hover:bg-slate-50' }}">
-                                <span>Semua Status</span>
-                                @if(request('status_mapping', 'all') == 'all')
-                                    <svg class="w-4 h-4 text-blue-600 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
-                                @endif
-                            </button>
-                            @foreach($mappingStatuses as $val => $txt)
-                                <button type="button" 
-                                        @click="document.getElementById('input_status_mapping').value = '{{ $val }}'; document.getElementById('filterForm').submit();"
-                                        class="w-full text-left px-3.5 py-2.5 rounded-xl text-xs flex items-center justify-between gap-2 transition {{ request('status_mapping') == $val ? 'bg-blue-50 text-blue-700 font-bold' : 'text-slate-700 hover:bg-slate-50' }}">
-                                    <span class="inline-flex items-center gap-2 truncate">
-                                        <span class="w-2 h-2 rounded-full shrink-0 {{ $val === 'sudah' ? 'bg-emerald-500' : 'bg-rose-500' }}"></span>
-                                        <span class="truncate">{{ $txt }}</span>
-                                    </span>
-                                    @if(request('status_mapping') == $val)
-                                        <svg class="w-4 h-4 text-blue-600 shrink-0 ml-1.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
-                                    @endif
-                                </button>
-                            @endforeach
-                        </div>
-                    </div>
-
-                    <a href="{{ route('admin.mapping-pembimbing.index') }}"
-                       title="Reset Filter"
-                       class="h-12 w-12 shrink-0 rounded-xl border border-slate-200 text-slate-400 hover:text-slate-600 hover:bg-slate-50 transition flex items-center justify-center">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011 1h16a1 1 0 011 1v2.586a1 1 0 00-.293.707l-6.414 6.414a2 2 0 00-.293.707V17l-4 4v-6.586a2 2 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+        <form action="{{ route('admin.mapping-pembimbing.index') }}" method="GET" id="filterForm"
+              class="admin-filter-form admin-toolbar-form"
+              x-data="{ filterPanelOpen: false, actionsOpen: false }"
+              @keydown.escape.window="filterPanelOpen = false; actionsOpen = false">
+            <div class="app-toolbar-row">
+                <div class="relative min-w-0 flex-1">
+                    <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                         </svg>
-                    </a>
-                </div>
-
-                <div class="flex items-center gap-2 self-start xl:self-auto shrink-0">
+                    </div>
+                    <input type="text"
+                           name="search"
+                           value="{{ request('search') }}"
+                           placeholder="Search"
+                           aria-label="Cari mapping pembimbing"
+                           class="h-12 w-full rounded-xl border border-slate-200 bg-slate-50/80 pl-10 pr-12 text-xs text-slate-800 placeholder-slate-400 transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 sm:text-sm">
                     <button type="submit"
-                            class="flex items-center gap-1.5 h-12 px-4 bg-[#0f2942] hover:bg-[#1a385c] text-white text-xs font-bold rounded-xl shadow-xs transition active:scale-98">
-                        <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 0114 0z" />
+                            aria-label="Jalankan pencarian"
+                            title="Cari"
+                            class="absolute right-1.5 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg bg-slate-100 text-slate-500 transition hover:bg-slate-200 hover:text-[#0f2942]">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-6-6 6 6-6 6"/>
                         </svg>
-                        <span>Cari</span>
                     </button>
+                </div>
+
+                <div class="app-toolbar-filter-wrap" @click.outside="filterPanelOpen = false">
+                    <button type="button"
+                            @click="filterPanelOpen = !filterPanelOpen; actionsOpen = false"
+                            aria-controls="mappingFilterPanel"
+                            :aria-expanded="filterPanelOpen ? 'true' : 'false'"
+                            :aria-label="filterPanelOpen ? 'Tutup filter data' : 'Buka filter data'"
+                            :class="filterPanelOpen ? 'border-sky-300 bg-sky-50 text-sky-900 ring-1 ring-sky-300/50' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'"
+                            class="app-toolbar-filter-toggle inline-flex h-12 min-w-12 shrink-0 items-center justify-center gap-2 rounded-xl border px-3 text-xs font-bold transition sm:px-4">
+                        <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M7 12h10M10 18h4"/>
+                        </svg>
+                        <span class="hidden sm:inline">Filter</span>
+                        @if($activeFilterCount > 0)
+                            <span class="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#0f2942] px-1.5 text-[10px] font-extrabold text-white">{{ $activeFilterCount }}</span>
+                        @endif
+                    </button>
+
+                    <div id="mappingFilterPanel"
+                         x-cloak
+                         :class="{ 'is-open': filterPanelOpen }"
+                         class="app-toolbar-panel">
+                        <div class="app-toolbar-panel-body">
+                            <div class="app-toolbar-filter-grid app-toolbar-filter-grid--four">
+                                <div class="app-toolbar-filter-field">
+                                    <div class="mb-1.5 text-[11px] font-bold text-slate-500">Konsentrasi Keahlian</div>
+                                    @php
+                                        $selectedJurusan = $jurusans->firstWhere('id', request('jurusan_id'));
+                                        $jurusanLabel = $selectedJurusan ? ($selectedJurusan->kode . ' (' . Str::limit($selectedJurusan->nama, 16) . ')') : 'Semua Jurusan';
+                                    @endphp
+                                    <div class="relative w-full" x-data="{ open: false }">
+                                        <input type="hidden" name="jurusan_id" id="input_jurusan_id" value="{{ request('jurusan_id', 'all') }}">
+                                        <button type="button"
+                                                @click="open = !open"
+                                                aria-haspopup="listbox"
+                                                :aria-expanded="open ? 'true' : 'false'"
+                                                class="flex h-12 w-full items-center justify-between gap-3 rounded-xl border {{ request('jurusan_id') && request('jurusan_id') != 'all' ? 'border-sky-300 bg-sky-50/90 font-bold text-sky-900 ring-1 ring-sky-300/50' : 'border-slate-200 bg-slate-50/80 font-semibold text-slate-700' }} px-4 text-xs shadow-2xs transition hover:bg-slate-100/70 focus:outline-none">
+                                            <span class="truncate text-left">{{ $jurusanLabel }}</span>
+                                            <svg class="h-4 w-4 shrink-0 text-slate-400 transition-transform duration-200" :class="open ? 'rotate-180 text-sky-600' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                            </svg>
+                                        </button>
+                                        <div x-show="open"
+                                             @click.outside="open = false"
+                                             x-cloak
+                                             class="absolute left-0 z-50 mt-2 w-full min-w-[220px] max-h-72 overflow-y-auto space-y-1 rounded-2xl border border-slate-200/90 bg-white p-2 shadow-2xl">
+                                            <div class="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Konsentrasi Keahlian</div>
+                                            <button type="button"
+                                                    @click="document.getElementById('input_jurusan_id').value = 'all'; document.getElementById('filterForm').submit();"
+                                                    class="flex w-full items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-left text-xs font-semibold transition {{ request('jurusan_id', 'all') == 'all' ? 'bg-blue-50 font-bold text-blue-700' : 'text-slate-700 hover:bg-slate-50' }}">
+                                                <span>Semua Jurusan</span>
+                                                @if(request('jurusan_id', 'all') == 'all')
+                                                    <svg class="h-4 w-4 shrink-0 text-blue-600" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                                                @endif
+                                            </button>
+                                            @foreach($jurusans as $j)
+                                                <button type="button"
+                                                        @click="document.getElementById('input_jurusan_id').value = '{{ $j->id }}'; document.getElementById('filterForm').submit();"
+                                                        class="flex w-full items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-left text-xs transition {{ request('jurusan_id') == $j->id ? 'bg-blue-50 font-bold text-blue-700' : 'text-slate-700 hover:bg-slate-50' }}">
+                                                    <span class="truncate">{{ $j->kode }} - {{ $j->nama }}</span>
+                                                    @if(request('jurusan_id') == $j->id)
+                                                        <svg class="ml-1.5 h-4 w-4 shrink-0 text-blue-600" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                                                    @endif
+                                                </button>
+                                            @endforeach
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="app-toolbar-filter-field">
+                                    <div class="mb-1.5 text-[11px] font-bold text-slate-500">Rombongan Belajar</div>
+                                    @php
+                                        $selectedRombel = $rombels->firstWhere('id', request('rombel_id'));
+                                        $rombelLabel = $selectedRombel ? ($selectedRombel->nama_rombel ?: $selectedRombel->nama_kode) : 'Semua Rombel';
+                                    @endphp
+                                    <div class="relative w-full" x-data="{ open: false }">
+                                        <input type="hidden" name="rombel_id" id="input_rombel_id" value="{{ request('rombel_id', 'all') }}">
+                                        <button type="button"
+                                                @click="open = !open"
+                                                aria-haspopup="listbox"
+                                                :aria-expanded="open ? 'true' : 'false'"
+                                                class="flex h-12 w-full items-center justify-between gap-3 rounded-xl border {{ request('rombel_id') && request('rombel_id') != 'all' ? 'border-sky-300 bg-sky-50/90 font-bold text-sky-900 ring-1 ring-sky-300/50' : 'border-slate-200 bg-slate-50/80 font-semibold text-slate-700' }} px-4 text-xs shadow-2xs transition hover:bg-slate-100/70 focus:outline-none">
+                                            <span class="truncate text-left">{{ $rombelLabel }}</span>
+                                            <svg class="h-4 w-4 shrink-0 text-slate-400 transition-transform duration-200" :class="open ? 'rotate-180 text-sky-600' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                            </svg>
+                                        </button>
+                                        <div x-show="open"
+                                             @click.outside="open = false"
+                                             x-cloak
+                                             class="absolute left-0 z-50 mt-2 w-full min-w-[220px] max-h-72 overflow-y-auto space-y-1 rounded-2xl border border-slate-200/90 bg-white p-2 shadow-2xl">
+                                            <div class="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Rombongan Belajar</div>
+                                            <button type="button"
+                                                    @click="document.getElementById('input_rombel_id').value = 'all'; document.getElementById('filterForm').submit();"
+                                                    class="flex w-full items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-left text-xs font-semibold transition {{ request('rombel_id', 'all') == 'all' ? 'bg-blue-50 font-bold text-blue-700' : 'text-slate-700 hover:bg-slate-50' }}">
+                                                <span>Semua Rombel</span>
+                                                @if(request('rombel_id', 'all') == 'all')
+                                                    <svg class="h-4 w-4 shrink-0 text-blue-600" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                                                @endif
+                                            </button>
+                                            @foreach($rombels as $r)
+                                                <button type="button"
+                                                        @click="document.getElementById('input_rombel_id').value = '{{ $r->id }}'; document.getElementById('filterForm').submit();"
+                                                        class="flex w-full items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-left text-xs transition {{ request('rombel_id') == $r->id ? 'bg-blue-50 font-bold text-blue-700' : 'text-slate-700 hover:bg-slate-50' }}">
+                                                    <span class="truncate">{{ $r->nama_rombel ?: $r->nama_kode }}</span>
+                                                    @if(request('rombel_id') == $r->id)
+                                                        <svg class="ml-1.5 h-4 w-4 shrink-0 text-blue-600" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                                                    @endif
+                                                </button>
+                                            @endforeach
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="app-toolbar-filter-field">
+                                    <div class="mb-1.5 text-[11px] font-bold text-slate-500">Guru Pembimbing</div>
+                                    @php
+                                        $selectedGuru = $gurus->firstWhere('id', request('guru_id'));
+                                        $guruLabel = $selectedGuru ? Str::limit($selectedGuru->nama, 18) : 'Semua Pembimbing';
+                                    @endphp
+                                    <div class="relative w-full" x-data="{ open: false }">
+                                        <input type="hidden" name="guru_id" id="input_guru_id" value="{{ request('guru_id', 'all') }}">
+                                        <button type="button"
+                                                @click="open = !open"
+                                                aria-haspopup="listbox"
+                                                :aria-expanded="open ? 'true' : 'false'"
+                                                class="flex h-12 w-full items-center justify-between gap-3 rounded-xl border {{ request('guru_id') && request('guru_id') != 'all' ? 'border-sky-300 bg-sky-50/90 font-bold text-sky-900 ring-1 ring-sky-300/50' : 'border-slate-200 bg-slate-50/80 font-semibold text-slate-700' }} px-4 text-xs shadow-2xs transition hover:bg-slate-100/70 focus:outline-none">
+                                            <span class="truncate text-left">{{ $guruLabel }}</span>
+                                            <svg class="h-4 w-4 shrink-0 text-slate-400 transition-transform duration-200" :class="open ? 'rotate-180 text-sky-600' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                            </svg>
+                                        </button>
+                                        <div x-show="open"
+                                             @click.outside="open = false"
+                                             x-cloak
+                                             class="absolute left-0 z-50 mt-2 w-full min-w-[220px] max-h-72 overflow-y-auto space-y-1 rounded-2xl border border-slate-200/90 bg-white p-2 shadow-2xl">
+                                            <div class="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Guru Pembimbing</div>
+                                            <button type="button"
+                                                    @click="document.getElementById('input_guru_id').value = 'all'; document.getElementById('filterForm').submit();"
+                                                    class="flex w-full items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-left text-xs font-semibold transition {{ request('guru_id', 'all') == 'all' ? 'bg-blue-50 font-bold text-blue-700' : 'text-slate-700 hover:bg-slate-50' }}">
+                                                <span>Semua Pembimbing</span>
+                                                @if(request('guru_id', 'all') == 'all')
+                                                    <svg class="h-4 w-4 shrink-0 text-blue-600" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                                                @endif
+                                            </button>
+                                            @foreach($gurus as $g)
+                                                <button type="button"
+                                                        @click="document.getElementById('input_guru_id').value = '{{ $g->id }}'; document.getElementById('filterForm').submit();"
+                                                        class="flex w-full items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-left text-xs transition {{ request('guru_id') == $g->id ? 'bg-blue-50 font-bold text-blue-700' : 'text-slate-700 hover:bg-slate-50' }}">
+                                                    <span class="truncate">{{ $g->nama }}</span>
+                                                    @if(request('guru_id') == $g->id)
+                                                        <svg class="ml-1.5 h-4 w-4 shrink-0 text-blue-600" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                                                    @endif
+                                                </button>
+                                            @endforeach
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="app-toolbar-filter-field">
+                                    <div class="mb-1.5 text-[11px] font-bold text-slate-500">Status Pemetaan</div>
+                                    @php
+                                        $mappingStatuses = [
+                                            'sudah' => 'Sudah Dipetakan',
+                                            'belum' => 'Belum Dipetakan'
+                                        ];
+                                        $statusLabel = request('status_mapping') && isset($mappingStatuses[request('status_mapping')]) ? $mappingStatuses[request('status_mapping')] : 'Semua Status';
+                                    @endphp
+                                    <div class="relative w-full" x-data="{ open: false }">
+                                        <input type="hidden" name="status_mapping" id="input_status_mapping" value="{{ request('status_mapping', 'all') }}">
+                                        <button type="button"
+                                                @click="open = !open"
+                                                aria-haspopup="listbox"
+                                                :aria-expanded="open ? 'true' : 'false'"
+                                                class="flex h-12 w-full items-center justify-between gap-3 rounded-xl border {{ request('status_mapping') && request('status_mapping') != 'all' ? 'border-sky-300 bg-sky-50/90 font-bold text-sky-900 ring-1 ring-sky-300/50' : 'border-slate-200 bg-slate-50/80 font-semibold text-slate-700' }} px-4 text-xs shadow-2xs transition hover:bg-slate-100/70 focus:outline-none">
+                                            <span class="truncate text-left">{{ $statusLabel }}</span>
+                                            <svg class="h-4 w-4 shrink-0 text-slate-400 transition-transform duration-200" :class="open ? 'rotate-180 text-sky-600' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                            </svg>
+                                        </button>
+                                        <div x-show="open"
+                                             @click.outside="open = false"
+                                             x-cloak
+                                             class="absolute left-0 z-50 mt-2 w-full min-w-[220px] max-h-72 overflow-y-auto space-y-1 rounded-2xl border border-slate-200/90 bg-white p-2 shadow-2xl">
+                                            <div class="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Status Pemetaan</div>
+                                            <button type="button"
+                                                    @click="document.getElementById('input_status_mapping').value = 'all'; document.getElementById('filterForm').submit();"
+                                                    class="flex w-full items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-left text-xs font-semibold transition {{ request('status_mapping', 'all') == 'all' ? 'bg-blue-50 font-bold text-blue-700' : 'text-slate-700 hover:bg-slate-50' }}">
+                                                <span>Semua Status</span>
+                                                @if(request('status_mapping', 'all') == 'all')
+                                                    <svg class="h-4 w-4 shrink-0 text-blue-600" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                                                @endif
+                                            </button>
+                                            @foreach($mappingStatuses as $val => $txt)
+                                                <button type="button"
+                                                        @click="document.getElementById('input_status_mapping').value = '{{ $val }}'; document.getElementById('filterForm').submit();"
+                                                        class="flex w-full items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-left text-xs transition {{ request('status_mapping') == $val ? 'bg-blue-50 font-bold text-blue-700' : 'text-slate-700 hover:bg-slate-50' }}">
+                                                    <span class="inline-flex items-center gap-2 truncate">
+                                                        <span class="h-2 w-2 shrink-0 rounded-full {{ $val === 'sudah' ? 'bg-emerald-500' : 'bg-rose-500' }}"></span>
+                                                        <span class="truncate">{{ $txt }}</span>
+                                                    </span>
+                                                    @if(request('status_mapping') == $val)
+                                                        <svg class="ml-1.5 h-4 w-4 shrink-0 text-blue-600" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                                                    @endif
+                                                </button>
+                                            @endforeach
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <a href="{{ route('admin.mapping-pembimbing.index') }}"
+                               class="app-toolbar-reset"
+                               aria-label="Reset filter"
+                               title="Reset filter">
+                                <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011 1h16a1 1 0 011 1v2.586a1 1 0 00-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                                </svg>
+                                <span>Reset Filter</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="hidden shrink-0 items-center gap-2 xl:flex">
+                    <x-ui.export-button :href="route('admin.mapping-pembimbing.export', request()->query())" />
+                    <button type="button" @click="openCreateModal()" class="inline-flex h-12 items-center gap-2 rounded-xl bg-[#0f2942] px-4 text-xs font-bold text-white shadow-xs transition hover:bg-[#1a385c] active:scale-98"><span>Tambah Mapping</span></button>
+                </div>
+
+                <div class="relative shrink-0 xl:hidden" @click.outside="actionsOpen = false">
+                    <button type="button"
+                            @click="actionsOpen = !actionsOpen; filterPanelOpen = false"
+                            aria-controls="mappingActionsMenu"
+                            :aria-expanded="actionsOpen ? 'true' : 'false'"
+                            aria-label="Menu aksi"
+                            :class="actionsOpen ? 'border-sky-300 bg-sky-50 text-sky-900' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'"
+                            class="inline-flex h-12 min-w-12 shrink-0 items-center justify-center gap-2 rounded-xl border px-3 text-xs font-bold transition sm:px-4">
+                        <svg class="h-4 w-4 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M12 6a2 2 0 110-4 2 2 0 010 4zm0 8a2 2 0 110-4 2 2 0 010 4zm0 8a2 2 0 110-4 2 2 0 010 4z"/>
+                        </svg>
+                        <span class="hidden sm:inline">Aksi</span>
+                    </button>
+                    <div id="mappingActionsMenu"
+                         x-show="actionsOpen"
+                         x-cloak
+                         class="absolute right-0 z-50 mt-2 w-60 space-y-1 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl">
+                        <x-ui.export-button :href="route('admin.mapping-pembimbing.export', request()->query())" size="sm" align="start" class="w-full" />
+                        <button type="button" @click="actionsOpen = false; openCreateModal()" class="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-bold text-[#0f2942] transition hover:bg-slate-50">
+                            <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                            </svg>
+                            <span>Tambah Mapping</span>
+                        </button>
+                    </div>
                 </div>
             </div>
         </form>
@@ -370,7 +412,7 @@
                         ];
                         $avatarClass = $avatarBgs[$index % count($avatarBgs)];
 
-                        $kodePengajuan = $p->kode_pengajuan ?: ('#PKL-' . date('Y') . '-' . str_pad($p->id, 4, '0', STR_PAD_LEFT));
+                        $kodePengajuan = $p->kode_pengajuan;
                     @endphp
                     <tr class="hover:bg-slate-50/60 transition">
                         <!-- NO -->
@@ -382,15 +424,15 @@
                         <td class="py-3.5 px-4">
                             <div class="flex items-center gap-3">
                                 <div class="w-8 h-8 rounded-full {{ $avatarClass }} font-bold text-xs flex items-center justify-center shrink-0">
-                                    {{ $siswa ? $siswa->initials : 'SW' }}
+                                    {{ $siswa?->initials ?? '-' }}
                                 </div>
                                 <div>
                                     <div class="font-bold text-slate-900 leading-tight">
-                                        {{ $siswa ? $siswa->nama : 'Nama Siswa' }}
+                                        {{ $siswa?->nama ?? '-' }}
                                     </div>
                                     @if($isMapped)
                                     <div class="text-[10px] text-slate-400 mt-0.5 font-mono">
-                                        Pengajuan: {{ $kodePengajuan }}
+                                        Pengajuan: {{ $kodePengajuan ?: '-' }}
                                     </div>
                                     @else
                                     <div class="text-[10px] text-amber-600 font-semibold mt-0.5">
@@ -419,7 +461,7 @@
 
                         <!-- JURUSAN -->
                         <td class="py-3.5 px-4 font-semibold text-slate-700">
-                            {{ $siswa && $siswa->jurusan ? $siswa->jurusan->kode : 'PPLG' }}
+                            {{ $siswa?->jurusan?->kode ?? '-' }}
                         </td>
 
                         <!-- INDUSTRI -->
@@ -461,7 +503,7 @@
                             @elseif($p->tanggal_mulai)
                                 {{ $p->tanggal_mulai->format('d F Y') }}
                             @else
-                                {{ $p->penugasan && $p->penugasan->tanggal_mulai ? $p->penugasan->tanggal_mulai->format('d F Y') : ($p->tanggal_mulai ? \Carbon\Carbon::parse($p->tanggal_mulai)->format('d F Y') : '-') }}
+                                -
                             @endif
                         </td>
 
@@ -472,7 +514,8 @@
                                 <!-- View Detail -->
                                 <button type="button"
                                         @click="openDetailModal({{ json_encode($p->load(['siswa.rombel', 'siswa.jurusan', 'industri', 'penugasan.pembimbing'])) }})"
-                                        class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition"
+                                        aria-label="Lihat detail penugasan {{ $siswa?->nama }}"
+                                        class="inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition"
                                         title="Detail Penugasan">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -483,7 +526,8 @@
                                 <!-- Edit -->
                                 <button type="button"
                                         @click="openEditModal({{ json_encode($p->load(['siswa.rombel', 'siswa.jurusan', 'industri', 'penugasan.pembimbing'])) }})"
-                                        class="p-1.5 rounded-lg text-slate-400 hover:text-blue-600 hover:bg-blue-50 transition"
+                                        aria-label="Edit pembimbing {{ $siswa?->nama }}"
+                                        class="inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-400 hover:text-blue-600 hover:bg-blue-50 transition"
                                         title="Edit Pembimbing">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
@@ -495,7 +539,8 @@
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit"
-                                            class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition"
+                                            aria-label="Hapus penugasan {{ $siswa?->nama }}"
+                                            class="inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition"
                                             title="Hapus Penugasan">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -507,9 +552,9 @@
                             <!-- Tugaskan Button -->
                             <button type="button"
                                     @click="openQuickAssignModal({{ json_encode($p->load(['siswa.rombel', 'siswa.jurusan', 'industri'])) }})"
-                                    class="px-3 py-1.5 bg-[#0f2942] hover:bg-[#1a385c] text-white rounded-lg text-xs font-bold shadow-2xs transition active:scale-98">
-                                Tugaskan
-                            </button>
+                                        class="px-3 py-2 bg-[#0f2942] hover:bg-[#1a385c] text-white rounded-lg text-xs font-bold shadow-2xs transition active:scale-98">
+                                    Tugaskan
+                                </button>
                             @endif
                         </td>
                     </tr>
@@ -524,30 +569,9 @@
             </table>
         </div>
 
-
-    </div>
-
-    <!-- Bottom Preview Card (Empty State Simulation Preview) -->
-    <div class="bg-white rounded-2xl border border-slate-200/80 p-8 text-center shadow-2xs">
-        <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-            </svg>
-        </div>
-        <h4 class="font-bold text-slate-800 text-sm">Pratinjau Kondisi: Belum Ada Mapping Pembimbing</h4>
-        <p class="text-xs text-slate-400 mt-1 max-w-md mx-auto">
-            Belum ada siswa yang mendapatkan guru pembimbing. Tambahkan mapping untuk mulai mengatur pembimbing PKL.
-        </p>
-        <div class="mt-4">
-            <button type="button"
-                    @click="openCreateModal()"
-                    class="inline-flex items-center gap-1.5 px-4 py-2 bg-[#0f2942] hover:bg-[#1a385c] text-white rounded-xl text-xs font-bold shadow-xs transition active:scale-98">
-                <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />
-                </svg>
-                <span>Tambah Mapping</span>
-            </button>
-        </div>
+        @if($pengajuans->hasPages())
+            <x-slide-pagination :paginator="$pengajuans" label="pembimbing" />
+        @endif
     </div>
 
     <!-- ==================== MODALS ==================== -->
@@ -556,7 +580,7 @@
     <div x-show="createModalOpen"
          x-cloak
          class="fixed inset-0 z-50 overflow-y-auto"
-         role="dialog" aria-modal="true">
+         role="dialog" aria-modal="true" aria-labelledby="mapping-create-title">
         <div class="fixed inset-0 bg-slate-900/60 transition-opacity" @click="createModalOpen = false"></div>
 
         <div class="flex min-h-screen items-center justify-center p-4 text-center sm:p-6">
@@ -573,11 +597,11 @@
                                     </svg>
                                 </div>
                                 <div>
-                                    <h3 class="font-extrabold text-slate-900 text-base">Tambah Mapping Pembimbing</h3>
+                                    <h3 id="mapping-create-title" class="font-extrabold text-slate-900 text-base">Tambah Mapping Pembimbing</h3>
                                     <p class="text-xs text-slate-400">Petakan siswa PKL dengan guru pembimbing sekolah</p>
                                 </div>
                             </div>
-                            <button type="button" @click="createModalOpen = false" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
+                            <button type="button" @click="createModalOpen = false" aria-label="Tutup modal tambah mapping" class="text-slate-400 hover:text-slate-600 text-xl font-bold p-2 rounded-xl hover:bg-slate-100 transition">&times;</button>
                         </div>
 
                         <!-- Fields -->
@@ -611,10 +635,11 @@
                                     this.openDropdown = false;
                                 }
                             }" class="relative">
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Pilih Siswa PKL *</label>
+                                <label for="mapping-create-siswa" class="block text-xs font-bold text-slate-700 mb-1">Pilih Siswa PKL *</label>
                                 <input type="hidden" name="siswa_id" :value="selectedSiswaId" required>
                                 <div class="relative">
                                     <input
+                                        id="mapping-create-siswa"
                                         type="text"
                                         x-model="searchSiswa"
                                         @input="openDropdown = true; if(!searchSiswa) clearSelection();"
@@ -626,7 +651,7 @@
                                         class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 bg-white pr-8"
                                         :class="selectedSiswaId ? 'text-slate-800 font-semibold' : 'text-slate-400'"
                                     >
-                                    <button type="button" x-show="selectedSiswaId" @click="clearSelection()" class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-red-500 text-base leading-none">&times;</button>
+                                    <button type="button" x-show="selectedSiswaId" @click="clearSelection()" aria-label="Hapus pilihan siswa" class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-red-500 text-base leading-none p-2">&times;</button>
                                 </div>
                                 <!-- Dropdown Results -->
                                 <div
@@ -635,13 +660,14 @@
                                     class="absolute z-50 mt-1 w-full bg-white border border-slate-200 rounded-xl shadow-lg max-h-52 overflow-y-auto"
                                 >
                                     <template x-for="s in filtered" :key="s.id">
-                                        <div
+                                        <button
+                                            type="button"
                                             @click="selectSiswa(s)"
-                                            class="px-3 py-2 cursor-pointer hover:bg-blue-50 border-b border-slate-50 last:border-0"
+                                            class="w-full px-3 py-2 text-left cursor-pointer hover:bg-blue-50 border-b border-slate-50 last:border-0"
                                         >
                                             <div class="text-xs font-bold text-slate-800" x-text="s.nama"></div>
                                             <div class="text-[10px] text-slate-500 mt-0.5" x-text="'NIS: ' + s.nis + (s.rombel ? ' • ' + s.rombel : '') + (s.industri ? ' • ' + s.industri : '')"></div>
-                                        </div>
+                                        </button>
                                     </template>
                                 </div>
                                 <!-- No result hint -->
@@ -679,10 +705,11 @@
                                     this.openGuruDropdown = false;
                                 }
                             }" class="relative">
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Guru Pembimbing Sekolah *</label>
+                                <label for="mapping-create-guru" class="block text-xs font-bold text-slate-700 mb-1">Guru Pembimbing Sekolah *</label>
                                 <input type="hidden" name="pembimbing_guru_id" :value="selectedGuruId" required>
                                 <div class="relative">
                                     <input
+                                        id="mapping-create-guru"
                                         type="text"
                                         x-model="searchGuru"
                                         @input="openGuruDropdown = true; if(!searchGuru) clearGuru();"
@@ -694,7 +721,7 @@
                                         class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 bg-white pr-8"
                                         :class="selectedGuruId ? 'text-slate-800 font-semibold' : 'text-slate-400'"
                                     >
-                                    <button type="button" x-show="selectedGuruId" @click="clearGuru()" class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-red-500 text-base leading-none">&times;</button>
+                                    <button type="button" x-show="selectedGuruId" @click="clearGuru()" aria-label="Hapus pilihan guru" class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-red-500 text-base leading-none p-2">&times;</button>
                                 </div>
                                 <!-- Dropdown Results -->
                                 <div
@@ -703,13 +730,14 @@
                                     class="absolute z-50 mt-1 w-full bg-white border border-slate-200 rounded-xl shadow-lg max-h-52 overflow-y-auto"
                                 >
                                     <template x-for="g in filteredGuru" :key="g.id">
-                                        <div
+                                        <button
+                                            type="button"
                                             @click="selectGuru(g)"
-                                            class="px-3 py-2 cursor-pointer hover:bg-blue-50 border-b border-slate-50 last:border-0"
+                                            class="w-full px-3 py-2 text-left cursor-pointer hover:bg-blue-50 border-b border-slate-50 last:border-0"
                                         >
                                             <div class="text-xs font-bold text-slate-800" x-text="g.nama"></div>
                                             <div class="text-[10px] text-slate-500 mt-0.5" x-text="'NIP: ' + g.nip"></div>
-                                        </div>
+                                        </button>
                                     </template>
                                 </div>
                                 <!-- No result hint -->
@@ -748,7 +776,7 @@
     <div x-show="quickAssignModalOpen"
          x-cloak
          class="fixed inset-0 z-50 overflow-y-auto"
-         role="dialog" aria-modal="true">
+         role="dialog" aria-modal="true" aria-labelledby="mapping-quick-title">
         <div class="fixed inset-0 bg-slate-900/60 transition-opacity" @click="quickAssignModalOpen = false"></div>
 
         <div class="flex min-h-screen items-center justify-center p-4 text-center sm:p-6">
@@ -765,11 +793,11 @@
                                     </svg>
                                 </div>
                                 <div>
-                                    <h3 class="font-extrabold text-slate-900 text-base">Tugaskan Pembimbing PKL</h3>
-                                    <p class="text-xs text-slate-400" x-text="activePengajuan?.siswa?.nama"></p>
+                                    <h3 id="mapping-quick-title" class="font-extrabold text-slate-900 text-base">Tugaskan Pembimbing PKL</h3>
+                                    <p class="text-xs text-slate-400" x-text="activePengajuan?.siswa?.nama || '-'"></p>
                                 </div>
                             </div>
-                            <button type="button" @click="quickAssignModalOpen = false" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
+                            <button type="button" @click="quickAssignModalOpen = false" aria-label="Tutup modal tugaskan pembimbing" class="text-slate-400 hover:text-slate-600 text-xl font-bold p-2 rounded-xl hover:bg-slate-100 transition">&times;</button>
                         </div>
 
                         <div class="space-y-4 mt-4">
@@ -787,8 +815,8 @@
 
                             <!-- Guru Pembimbing -->
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Pilih Guru Pembimbing *</label>
-                                <select name="pembimbing_guru_id" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 bg-white">
+                                <label for="mapping-quick-guru" class="block text-xs font-bold text-slate-700 mb-1">Pilih Guru Pembimbing *</label>
+                                <select id="mapping-quick-guru" name="pembimbing_guru_id" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 bg-white">
                                     <option value="">-- Pilih Guru Pembimbing --</option>
                                     @foreach($gurus as $g)
                                     <option value="{{ $g->id }}">{{ $g->nama }} (NIP: {{ $g->nip ?: '-' }})</option>
@@ -798,8 +826,8 @@
 
                             <!-- Tanggal Mulai -->
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Mulai Penugasan *</label>
-                                <input type="date" name="tanggal_mulai" required value="{{ date('Y-m-d') }}" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                                <label for="mapping-quick-tanggal" class="block text-xs font-bold text-slate-700 mb-1">Tanggal Mulai Penugasan *</label>
+                                <input id="mapping-quick-tanggal" type="date" name="tanggal_mulai" required value="{{ date('Y-m-d') }}" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                             </div>
                         </div>
                     </div>
@@ -821,7 +849,7 @@
     <div x-show="editModalOpen"
          x-cloak
          class="fixed inset-0 z-50 overflow-y-auto"
-         role="dialog" aria-modal="true">
+         role="dialog" aria-modal="true" aria-labelledby="mapping-edit-title">
         <div class="fixed inset-0 bg-slate-900/60 transition-opacity" @click="editModalOpen = false"></div>
 
         <div class="flex min-h-screen items-center justify-center p-4 text-center sm:p-6">
@@ -838,11 +866,11 @@
                                     </svg>
                                 </div>
                                 <div>
-                                    <h3 class="font-extrabold text-slate-900 text-base">Edit Penugasan Pembimbing</h3>
-                                    <p class="text-xs text-slate-400" x-text="editForm.siswa_nama"></p>
+                                    <h3 id="mapping-edit-title" class="font-extrabold text-slate-900 text-base">Edit Penugasan Pembimbing</h3>
+                                    <p class="text-xs text-slate-400" x-text="editForm.siswa_nama || '-'"></p>
                                 </div>
                             </div>
-                            <button type="button" @click="editModalOpen = false" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
+                            <button type="button" @click="editModalOpen = false" aria-label="Tutup modal edit penugasan" class="text-slate-400 hover:text-slate-600 text-xl font-bold p-2 rounded-xl hover:bg-slate-100 transition">&times;</button>
                         </div>
 
                         <div class="space-y-4 mt-4">
@@ -856,8 +884,8 @@
 
                             <!-- Guru Pembimbing -->
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Guru Pembimbing Baru *</label>
-                                <select name="pembimbing_guru_id" x-model="editForm.pembimbing_guru_id" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 bg-white">
+                                <label for="mapping-edit-guru" class="block text-xs font-bold text-slate-700 mb-1">Guru Pembimbing Baru *</label>
+                                <select id="mapping-edit-guru" name="pembimbing_guru_id" x-model="editForm.pembimbing_guru_id" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 bg-white">
                                     @foreach($gurus as $g)
                                     <option value="{{ $g->id }}">{{ $g->nama }} (NIP: {{ $g->nip ?: '-' }})</option>
                                     @endforeach
@@ -866,8 +894,8 @@
 
                             <!-- Tanggal Mulai -->
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Mulai Penugasan *</label>
-                                <input type="date" name="tanggal_mulai" x-model="editForm.tanggal_mulai" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                                <label for="mapping-edit-tanggal" class="block text-xs font-bold text-slate-700 mb-1">Tanggal Mulai Penugasan *</label>
+                                <input id="mapping-edit-tanggal" type="date" name="tanggal_mulai" x-model="editForm.tanggal_mulai" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                             </div>
                         </div>
                     </div>
@@ -889,7 +917,7 @@
     <div x-show="detailModalOpen"
          x-cloak
          class="fixed inset-0 z-50 overflow-y-auto"
-         role="dialog" aria-modal="true">
+         role="dialog" aria-modal="true" aria-labelledby="mapping-detail-title">
         <div class="fixed inset-0 bg-slate-900/60 transition-opacity" @click="detailModalOpen = false"></div>
 
         <div class="flex min-h-screen items-center justify-center p-4 text-center sm:p-6">
@@ -898,10 +926,10 @@
                     <div class="flex items-start justify-between border-b border-slate-100 pb-4">
                         <div class="flex items-start gap-3">
                             <div class="w-12 h-12 rounded-full bg-blue-50 text-blue-600 font-extrabold text-sm flex items-center justify-center shrink-0"
-                                 x-text="activePengajuan?.siswa?.nama ? activePengajuan.siswa.nama.substring(0, 2).toUpperCase() : 'SW'">
+                                 x-text="activePengajuan?.siswa?.nama ? activePengajuan.siswa.nama.substring(0, 2).toUpperCase() : '-'">
                             </div>
                             <div>
-                                <h3 class="font-extrabold text-slate-900 text-lg" x-text="activePengajuan?.siswa?.nama"></h3>
+                                <h3 id="mapping-detail-title" class="font-extrabold text-slate-900 text-lg" x-text="activePengajuan?.siswa?.nama"></h3>
                                 <div class="text-xs text-slate-500 mt-0.5" x-text="'NIS: ' + (activePengajuan?.siswa?.nis || '-') + ' • NISN: ' + (activePengajuan?.siswa?.nisn || '-')"></div>
                             </div>
                         </div>
@@ -909,13 +937,13 @@
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-5">
-                        <!-- Box 1: Akademik Siswa -->
+                            <!-- Box 1: Akademik Siswa -->
                         <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
                             <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
                                 KELAS &amp; PROGRAM KEAHLIAN
                             </div>
                             <div class="text-xs font-bold text-slate-900" x-text="activePengajuan?.siswa?.rombel?.nama_rombel || activePengajuan?.siswa?.rombel?.nama_kode || '-'"></div>
-                            <div class="text-[11px] text-slate-500 mt-1" x-text="activePengajuan?.siswa?.jurusan?.nama || 'Pengembangan Perangkat Lunak & Gim'"></div>
+                            <div class="text-[11px] text-slate-500 mt-1" x-text="activePengajuan?.siswa?.jurusan?.nama || '-'"></div>
                         </div>
 
                         <!-- Box 2: Industri Penempatan -->
@@ -924,7 +952,7 @@
                                 INDUSTRI MITRA DU/DI
                             </div>
                             <div class="text-xs font-bold text-slate-900" x-text="activePengajuan?.industri?.nama || '-'"></div>
-                            <div class="text-[11px] text-slate-500 mt-1" x-text="activePengajuan?.industri?.alamat || 'Kawasan Industri'"></div>
+                            <div class="text-[11px] text-slate-500 mt-1" x-text="activePengajuan?.industri?.alamat || '-'"></div>
                         </div>
 
                         <!-- Box 3: Guru Pembimbing -->
@@ -933,7 +961,7 @@
                                 GURU PEMBIMBING SEKOLAH
                             </div>
                             <div class="text-xs font-bold text-slate-900" x-text="activePengajuan?.penugasan?.pembimbing?.nama || 'Belum Dipetakan'"></div>
-                            <div class="text-[11px] text-slate-500 mt-0.5" x-text="activePengajuan?.penugasan?.pembimbing?.nip ? 'NIP. ' + activePengajuan.penugasan.pembimbing.nip : 'Belum ada NIP'"></div>
+                            <div class="text-[11px] text-slate-500 mt-0.5" x-text="activePengajuan?.penugasan?.pembimbing?.nip ? 'NIP. ' + activePengajuan.penugasan.pembimbing.nip : '-'"></div>
                             <div class="text-[11px] text-emerald-600 font-semibold mt-1" x-show="activePengajuan?.penugasan?.tanggal_mulai" x-text="'Mulai Penugasan: ' + new Date(activePengajuan.penugasan.tanggal_mulai).toLocaleDateString('id-ID', {day: 'numeric', month: 'long', year: 'numeric'})"></div>
                         </div>
                     </div>
@@ -988,8 +1016,8 @@ function mappingApp() {
 
             this.editForm = {
                 penugasan_id: pengajuan.penugasan?.id || null,
-                siswa_nama: pengajuan.siswa?.nama || 'Siswa',
-                industri_nama: pengajuan.industri?.nama || 'Industri',
+                siswa_nama: pengajuan.siswa?.nama || '',
+                industri_nama: pengajuan.industri?.nama || '',
                 pembimbing_guru_id: pengajuan.penugasan?.pembimbing_guru_id || '',
                 tanggal_mulai: dateFormatted,
             };

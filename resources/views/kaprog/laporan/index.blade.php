@@ -35,8 +35,8 @@
                 </p>
             </div>
 
-            <!-- Action Buttons: Pratinjau Cetak & Export Laporan Dropdown -->
-            <div class="flex items-center gap-2.5 shrink-0" x-data="{ exportOpen: false }">
+            <!-- Action Buttons: Pratinjau Cetak & Ekspor Excel -->
+            <div class="flex flex-wrap items-center gap-2.5 shrink-0">
                 <button type="button"
                         onclick="window.print()"
                         class="inline-flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold rounded-xl transition shadow-2xs">
@@ -46,44 +46,7 @@
                     <span>Pratinjau Cetak</span>
                 </button>
 
-                <div class="relative">
-                    <button type="button"
-                            @click="exportOpen = !exportOpen"
-                            class="inline-flex items-center gap-2 px-4 py-2.5 bg-[#0f2942] hover:bg-[#153f66] text-white text-xs font-bold rounded-xl transition shadow-xs">
-                        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
-                        </svg>
-                        <span>Export Laporan</span>
-                        <svg class="w-3.5 h-3.5 text-white/80 transition-transform duration-200" :class="exportOpen ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-                        </svg>
-                    </button>
-
-                    <!-- Export Dropdown -->
-                    <div x-show="exportOpen"
-                         @click.outside="exportOpen = false"
-                         x-cloak
-                         x-transition
-                         class="absolute right-0 mt-2 w-56 bg-white rounded-2xl border border-slate-200 shadow-xl z-50 py-1.5 divide-y divide-slate-100">
-                        <div class="py-1">
-                            <a href="{{ route('kaprog.laporan.export') }}"
-                               class="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">
-                                <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3M3 17V7a2 2 0 012-2h6l2 2h7a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
-                                </svg>
-                                <span>Unduh Spreadsheet (.CSV)</span>
-                            </a>
-                            <button type="button"
-                                    onclick="window.print()"
-                                    class="w-full text-left flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">
-                                <svg class="w-4 h-4 text-rose-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
-                                </svg>
-                                <span>Simpan sebagai PDF / Cetak</span>
-                            </button>
-                        </div>
-                    </div>
-                </div>
+                <x-ui.export-button :href="route('kaprog.laporan.export')" size="sm" />
             </div>
         </div>
     </div>

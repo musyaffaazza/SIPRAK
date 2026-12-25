@@ -4,7 +4,7 @@
 
 @section('content')
 <div x-data="jurusanApp()" class="space-y-6">
-    <div class="text-[11px] font-semibold text-slate-400 flex items-center gap-1.5">
+    <div class="text-[11px] font-semibold text-slate-500 flex items-center gap-1.5">
         <span>Data Master</span>
         <span class="text-slate-300">&gt;</span>
         <span class="text-slate-600">Master Data Jurusan</span>
@@ -23,26 +23,7 @@
             </p>
         </div>
 
-        <!-- Top Right Actions -->
-        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
 
-            <a href="{{ route('admin.jurusan.export') }}" 
-               class="flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-xl text-xs font-semibold shadow-2xs transition active:scale-98">
-                <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                </svg>
-                <span>Ekspor Jurusan</span>
-            </a>
-
-            <button type="button" 
-                    @click="openCreateModal()"
-                    class="flex items-center gap-2 px-4 py-2.5 bg-[#0f2942] hover:bg-[#1a385c] text-white rounded-xl text-xs font-bold shadow-xs transition active:scale-98">
-                <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />
-                </svg>
-                <span>Tambah Jurusan</span>
-            </button>
-        </div>
     </div>
     <!-- 4 KPI Summary Cards -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -50,7 +31,7 @@
         <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs flex flex-col justify-between">
             <div class="flex items-start justify-between">
                 <div>
-                    <div class="text-[10px] font-bold text-slate-400 tracking-wider uppercase">
+                    <div class="text-[11px] font-bold text-slate-500 tracking-wider uppercase">
                         TOTAL PROGRAM KEAHLIAN
                     </div>
                     <div class="text-xl font-extrabold text-slate-900 mt-1">
@@ -70,7 +51,7 @@
         <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs flex flex-col justify-between">
             <div class="flex items-start justify-between">
                 <div>
-                    <div class="text-[10px] font-bold text-slate-400 tracking-wider uppercase">
+                    <div class="text-[11px] font-bold text-slate-500 tracking-wider uppercase">
                         SISWA MAGANG AKTIF
                     </div>
                     <div class="text-xl font-extrabold text-slate-900 mt-1">
@@ -90,7 +71,7 @@
         <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs flex flex-col justify-between">
             <div class="flex items-start justify-between">
                 <div>
-                    <div class="text-[10px] font-bold text-slate-400 tracking-wider uppercase">
+                    <div class="text-[11px] font-bold text-slate-500 tracking-wider uppercase">
                         TOTAL KEMITRAAN DU/DI
                     </div>
                     <div class="text-xl font-extrabold text-slate-900 mt-1">
@@ -110,7 +91,7 @@
         <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs flex flex-col justify-between">
             <div class="flex items-start justify-between">
                 <div>
-                    <div class="text-[10px] font-bold text-slate-400 tracking-wider uppercase">
+                    <div class="text-[11px] font-bold text-slate-500 tracking-wider uppercase">
                         KETERSERAPAN INDUSTRI
                     </div>
                     <div class="text-xl font-extrabold text-slate-900 mt-1">
@@ -128,9 +109,9 @@
     </div>
 
     <!-- Search & Filter Bar -->
-    <form action="{{ route('admin.jurusan.index') }}" method="GET" id="jurusanFilterForm" class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-2xs space-y-3">
+    <form action="{{ route('admin.jurusan.index') }}" method="GET" id="jurusanFilterForm" class="admin-filter-form bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-2xs space-y-3">
         <div class="relative w-full">
-            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                 </svg>
@@ -140,6 +121,7 @@
                    value="{{ request('search') }}"
                    x-model="searchQuery"
                    placeholder="Search"
+                   aria-label="Cari jurusan"
                    class="w-full h-12 pl-10 pr-4 bg-slate-50/80 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">
         </div>
 
@@ -149,9 +131,11 @@
                     <input type="hidden" name="bidang" id="input_bidang" value="{{ request('bidang', 'all') }}">
                     <button type="button" 
                             @click="openDropdown = !openDropdown" 
+                            aria-haspopup="listbox"
+                            :aria-expanded="openDropdown ? 'true' : 'false'"
                             class="w-full h-12 px-4 bg-slate-50/80 border {{ request('bidang') && request('bidang') != 'all' ? 'border-sky-300 bg-sky-50/90 text-sky-900 font-bold ring-1 ring-sky-300/50' : 'border-slate-200 text-slate-700 font-semibold' }} rounded-xl text-xs flex items-center justify-between gap-3 transition focus:outline-none shadow-2xs hover:bg-slate-100/70 cursor-pointer">
                         <span class="truncate text-left">{{ request('bidang') && request('bidang') != 'all' ? request('bidang') : 'Semua Bidang Keahlian' }}</span>
-                        <svg class="w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200" :class="openDropdown ? 'rotate-180 text-sky-600' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg class="w-4 h-4 text-slate-500 shrink-0 transition-transform duration-200" :class="openDropdown ? 'rotate-180 text-sky-600' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                         </svg>
                     </button>
@@ -165,7 +149,7 @@
                          x-transition:leave-start="transform opacity-100 scale-100"
                          x-transition:leave-end="transform opacity-0 scale-95"
                          class="absolute left-0 mt-2 w-full min-w-[280px] max-h-72 overflow-y-auto bg-white rounded-2xl border border-slate-200/90 shadow-2xl z-50 p-2 space-y-1">
-                        <div class="px-3 py-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Bidang Keahlian</div>
+                        <div class="px-3 py-1.5 text-[11px] font-bold text-slate-500 uppercase tracking-wider">Bidang Keahlian</div>
                         <button type="button" 
                                 @click="document.getElementById('input_bidang').value = 'all'; document.getElementById('jurusanFilterForm').submit();"
                                 class="w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-between gap-2 transition {{ request('bidang', 'all') == 'all' ? 'bg-blue-50 text-blue-700 font-bold' : 'text-slate-700 hover:bg-slate-50' }}">
@@ -186,11 +170,15 @@
                         @endforeach
                     </div>
                 </div>
-                <a href="{{ route('admin.jurusan.index') }}" title="Reset Filter" class="h-12 w-12 shrink-0 rounded-xl border border-slate-200 text-slate-400 hover:text-slate-600 hover:bg-slate-50 transition flex items-center justify-center">
+                <a href="{{ route('admin.jurusan.index') }}" title="Reset Filter" class="h-12 w-12 shrink-0 rounded-xl border border-slate-200 text-slate-500 hover:text-slate-600 hover:bg-slate-50 transition flex items-center justify-center">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011 1h16a1 1 0 011 1v2.586a1 1 0 00-.293.707l-6.414 6.414a2 2 0 00-.293.707V17l-4 4v-6.586a2 2 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
                     </svg>
                 </a>
+            </div>
+            <div class="flex flex-wrap items-center justify-end gap-2.5 shrink-0">
+                <x-ui.export-button :href="route('admin.jurusan.export')" size="sm" />
+                <button type="button" @click="openCreateModal()" class="flex items-center gap-2 px-4 py-2.5 bg-[#0f2942] hover:bg-[#1a385c] text-white rounded-xl text-xs font-bold shadow-xs transition active:scale-98"><span>Tambah Jurusan</span></button>
             </div>
         </div>
     </form>
@@ -319,7 +307,7 @@
                             <h3 class="font-bold text-slate-900 text-sm leading-snug">
                                 {{ $jurusan->nama }}
                             </h3>
-                            <div class="text-[11px] font-medium text-slate-400 mt-0.5">
+                            <div class="text-[11px] font-medium text-slate-500 mt-0.5">
                                 {{ $jurusan->bidang ?? 'Bidang Kejuruan' }}
                             </div>
                         </div>
@@ -331,11 +319,11 @@
                 <div class="space-y-3.5 pt-1">
                     <!-- Item 1: Kaprog -->
                     <div class="flex items-start gap-2.5">
-                        <svg class="w-4 h-4 text-slate-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg class="w-4 h-4 text-slate-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2" />
                         </svg>
                         <div>
-                            <div class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">
+                            <div class="text-[9px] font-bold text-slate-500 uppercase tracking-wider">
                                 KEPALA PROGRAM (KAPROG)
                             </div>
                             <div class="text-xs font-bold text-slate-900 mt-0.5 truncate max-w-[28rem]">
@@ -346,18 +334,18 @@
 
                     <!-- Item 2: Rombel & Kapasitas -->
                     <div class="flex items-start gap-2.5">
-                        <svg class="w-4 h-4 text-slate-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg class="w-4 h-4 text-slate-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
                         </svg>
                         <div>
-                            <div class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">
+                            <div class="text-[9px] font-bold text-slate-500 uppercase tracking-wider">
                                 ROMBEL &amp; KAPASITAS
                             </div>
                             <div class="text-xs font-bold text-slate-900 mt-0.5">
                                 @if($totalRombel > 0)
                                     {{ $totalRombel }} Rombel ({{ $kapasitasSiswa }} Siswa Tingkat XII)
                                 @else
-                                    <span class="text-slate-400 font-semibold italic">Belum Ada Rombel (0 Siswa)</span>
+                                    <span class="text-slate-500 font-semibold italic">Belum Ada Rombel (0 Siswa)</span>
                                 @endif
                             </div>
                         </div>
@@ -365,11 +353,11 @@
                     
                     <!-- Item 3: Mitra Utama DU/DI -->
                     <div class="flex items-start gap-2.5">
-                        <svg class="w-4 h-4 text-slate-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg class="w-4 h-4 text-slate-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                         </svg>
                         <div class="flex-1">
-                            <div class="text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-1">
+                            <div class="text-[9px] font-bold text-slate-500 uppercase tracking-wider mb-1">
                                 MITRA UTAMA DU/DI
                             </div>
                             <div class="flex flex-wrap gap-1.5">
@@ -378,7 +366,7 @@
                                     {{ $mitra }}
                                 </span>
                                 @empty
-                                <span class="text-[11px] text-slate-400 italic">Belum ada mitra utama</span>
+                                <span class="text-[11px] text-slate-500 italic">Belum ada mitra utama</span>
                                 @endforelse
                             </div>
                         </div>
@@ -395,7 +383,7 @@
                         </div>
                         <div class="flex items-center justify-between text-[11px] mt-1.5">
                             <span class="font-semibold text-emerald-600">{{ $kuotaTotal > 0 ? $statusSerap : 'Belum Ada Mitra' }}</span>
-                            <span class="text-slate-400">Sisa: {{ $sisaKuota }} slot</span>
+                            <span class="text-slate-500">Sisa: {{ $sisaKuota }} slot</span>
                         </div>
                     </div>
                 </div>
@@ -423,136 +411,127 @@
             </div>
         </div>
         @empty
-            <div class="xl:col-span-3 md:col-span-2 bg-white rounded-2xl border border-dashed border-slate-300 p-12 text-center text-slate-400">
+            <div class="xl:col-span-3 md:col-span-2 bg-white rounded-2xl border border-dashed border-slate-300 p-12 text-center text-slate-500">
                 <div class="font-bold text-slate-700 text-sm">Tidak ada jurusan yang sesuai</div>
                 <div class="text-xs mt-1">Ubah kata kunci atau filter untuk melihat data lainnya.</div>
             </div>
         @endforelse
     </div>
 
-
+    @if($jurusans->hasPages())
+        <x-slide-pagination :paginator="$jurusans" label="jurusan" wrapper-class="px-5 py-4 bg-white border border-slate-200/80 rounded-2xl shadow-2xs" />
+    @endif
     <!-- ==================== MODALS ==================== -->
 
     <!-- Modal 1: Tambah Jurusan -->
     <div x-show="createModalOpen" 
          x-cloak
          class="fixed inset-0 z-50 overflow-y-auto" 
-         role="dialog" aria-modal="true">
+         role="dialog" aria-modal="true" aria-labelledby="jurusan-create-title">
         <!-- Backdrop: Dark overlay without blur to avoid any browser blur leakage -->
         <div class="fixed inset-0 bg-slate-900/60 transition-opacity" @click="createModalOpen = false"></div>
 
         <div class="flex min-h-screen items-center justify-center p-4 text-center sm:p-6">
-            <div class="relative z-10 w-full max-w-xl transform overflow-hidden rounded-2xl bg-white text-left shadow-2xl transition-all">
+            <div class="relative z-10 w-full max-w-3xl transform overflow-hidden rounded-3xl bg-white text-left shadow-2xl transition-all border border-slate-100">
                 <form action="{{ route('admin.jurusan.store') }}" method="POST" x-data="colorPicker('blue')" @submit="saveLastUsed()">
                     @csrf
-                    <div class="p-6">
-                        <div class="flex items-center justify-between border-b border-slate-100 pb-4">
-                            <div class="flex items-center gap-2.5">
-                                <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-                                    </svg>
-                                </div>
-                                <div>
-                                    <h3 class="font-extrabold text-slate-900 text-base">Tambah Program Keahlian Baru</h3>
-                                    <p class="text-xs text-slate-400">Masukkan identitas konsentrasi keahlian dan Kaprog</p>
-                                </div>
+                    <div class="p-7 bg-slate-50/70 border-b border-slate-100 flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                                </svg>
                             </div>
-                            <button type="button" @click="createModalOpen = false" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
+                            <div>
+                                <h3 id="jurusan-create-title" class="text-lg font-extrabold text-slate-900">Tambah Program Keahlian Baru</h3>
+                                <p class="text-sm text-slate-500">Masukkan identitas konsentrasi keahlian dan Kaprog</p>
+                            </div>
                         </div>
+                        <button type="button" @click="createModalOpen = false" aria-label="Tutup modal tambah jurusan" class="text-slate-500 hover:text-slate-600 p-2 rounded-xl hover:bg-slate-100 transition">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
 
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                    <div class="p-7 space-y-5 max-h-[72vh] overflow-y-auto">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Kode Jurusan *</label>
-                                <input type="text" name="kode" required placeholder="Contoh: SIJA" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                                <label for="jurusan-create-kode" class="block text-sm font-bold text-slate-700 mb-2">Kode Jurusan <span class="text-rose-500">*</span></label>
+                                <input id="jurusan-create-kode" type="text" name="kode" required placeholder="Contoh: SIJA" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                             </div>
 
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Singkatan</label>
-                                <input type="text" name="singkatan" placeholder="Contoh: SIJA" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                                <label for="jurusan-create-singkatan" class="block text-sm font-bold text-slate-700 mb-2">Singkatan</label>
+                                <input id="jurusan-create-singkatan" type="text" name="singkatan" placeholder="Contoh: SIJA" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                             </div>
 
-                            <div class="md:col-span-2">
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Nama Konsentrasi Keahlian *</label>
-                                <input type="text" name="nama" required placeholder="Contoh: Sistem Informatika Jaringan dan Aplikasi" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                            <div class="sm:col-span-2">
+                                <label for="jurusan-create-nama" class="block text-sm font-bold text-slate-700 mb-2">Nama Konsentrasi Keahlian <span class="text-rose-500">*</span></label>
+                                <input id="jurusan-create-nama" type="text" name="nama" required placeholder="Contoh: Sistem Informatika Jaringan dan Aplikasi" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                             </div>
 
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Bidang Keahlian *</label>
-                                <input type="text" name="bidang" required placeholder="Contoh: Teknologi Informasi & Komunikasi" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                                <label for="jurusan-create-bidang" class="block text-sm font-bold text-slate-700 mb-2">Bidang Keahlian <span class="text-rose-500">*</span></label>
+                                <input id="jurusan-create-bidang" type="text" name="bidang" required placeholder="Contoh: Teknologi Informasi & Komunikasi" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                             </div>
 
                             <div x-data="kaprogPicker(false)" @click.outside="open = false" class="relative">
-                                <label for="kaprog-search-create" class="block text-xs font-bold text-slate-700 mb-1">Kepala Program Keahlian (Kaprog)</label>
+                                <label for="kaprog-search-create" class="block text-sm font-bold text-slate-700 mb-2">Kepala Program Keahlian (Kaprog)</label>
                                 <input type="hidden" name="kaprog_guru_id" :value="selected">
-                                <input id="kaprog-search-create" type="search" x-model="query" @focus="open = true" @keydown.escape="open = false" autocomplete="off" placeholder="Cari nama atau NIP guru..." class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                                <input id="kaprog-search-create" type="search" x-model="query" @focus="open = true" @keydown.escape="open = false" autocomplete="off" placeholder="Cari nama atau NIP guru..." class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                                 <div x-show="open" x-cloak class="absolute z-30 mt-1 w-full overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl">
-                                    <button type="button" @click="choose('', '')" class="w-full px-3 py-2.5 text-left text-xs text-slate-500 hover:bg-slate-50">Tidak ada Kaprog</button>
-                                    <div class="max-h-52 overflow-y-auto p-1">
+                                    <button type="button" @click="choose('', '')" class="w-full px-4 py-3 text-left text-sm text-slate-500 hover:bg-slate-50">Tidak ada Kaprog</button>
+                                    <div class="max-h-56 overflow-y-auto p-1">
                                         <template x-for="guru in filtered" :key="guru.id">
-                                            <button type="button" @click="choose(guru.id, guru.nama)" class="flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-left text-xs hover:bg-sky-50">
+                                            <button type="button" @click="choose(guru.id, guru.nama)" class="flex w-full items-center justify-between gap-3 rounded-lg px-3 py-3 text-left text-sm hover:bg-sky-50">
                                                 <span class="font-semibold text-slate-800" x-text="guru.nama"></span>
-                                                <span class="shrink-0 text-[10px] text-slate-400" x-text="guru.nip || 'NIP tidak tersedia'"></span>
+                                                <span class="shrink-0 text-xs text-slate-500" x-text="guru.nip || 'NIP tidak tersedia'"></span>
                                             </button>
                                         </template>
-                                        <div x-show="filtered.length === 0" class="px-3 py-3 text-xs text-slate-500">Guru tidak ditemukan.</div>
+                                        <div x-show="filtered.length === 0" class="px-3 py-3 text-sm text-slate-500">Guru tidak ditemukan.</div>
                                     </div>
                                 </div>
                             </div>
 
-                            <div class="md:col-span-2 rounded-xl border border-sky-100 bg-sky-50/70 p-3">
-                                <div class="text-xs font-bold text-sky-800">Kuota DU/DI dihitung otomatis</div>
-                                <p class="mt-1 text-[11px] leading-relaxed text-sky-700">Kapasitas berasal dari total kuota mitra yang ditautkan setelah jurusan dibuat. Jumlah terisi berasal dari pengajuan PKL siswa yang sudah disetujui.</p>
-                                <input type="hidden" name="kuota_industri" value="0">
-                                <input type="hidden" name="kuota_terisi" value="0">
-                            </div>
 
-
-                            <div class="md:col-span-2">
-                                <label for="badge-color-hex" class="block text-xs font-bold text-slate-700 mb-2">Warna Badge</label>
+                            <div class="sm:col-span-2">
+                                <label for="badge-color-hex" class="block text-sm font-bold text-slate-700 mb-2">Warna Badge</label>
                                 <input type="hidden" name="badge_color" :value="hex">
-                                <div class="w-full rounded-xl border border-slate-200 bg-white p-2.5 shadow-sm">
+                                <div class="w-full rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
                                     <div class="block">
                                         <div class="min-w-0">
-                                            <div class="relative block h-36 cursor-crosshair overflow-hidden rounded-md" :style="`background-color: hsl(${hue}, 100%, 50%); background-image: linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, transparent)`" @click="pick($event)" role="slider" aria-label="Pilih saturasi dan kecerahan warna" tabindex="0" @keydown.enter.prevent="pickKeyboard()" @keydown.space.prevent="pickKeyboard()">
+                                            <div class="relative block h-36 cursor-crosshair overflow-hidden rounded-md" :style="`background-color: hsl(${hue}, 100%, 50%); background-image: linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, transparent)`" @click="pick($event)" role="slider" aria-label="Pilih saturasi dan kecerahan warna" :aria-valuetext="Math.round(sat) + '% saturasi, ' + Math.round(value) + '% kecerahan'" tabindex="0" @keydown.enter.prevent="pickKeyboard()" @keydown.space.prevent="pickKeyboard()" @keydown.arrow-left.prevent="sat = Math.max(0, sat - 5); syncFromHsv()" @keydown.arrow-right.prevent="sat = Math.min(100, sat + 5); syncFromHsv()" @keydown.arrow-up.prevent="value = Math.min(100, value + 5); syncFromHsv()" @keydown.arrow-down.prevent="value = Math.max(0, value - 5); syncFromHsv()">
                                                 <span class="absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow ring-1 ring-slate-900/40" :style="`left: ${sat}%; top: ${100 - value}%;`"></span>
                                             </div>
 <input type="range" min="0" max="360" x-model.number="hue" @input="syncFromHsv()" class="mt-2 h-3 w-full cursor-pointer appearance-none rounded-full" :style="`background: linear-gradient(to right, hsl(0 100% 50%), hsl(60 100% 50%), hsl(120 100% 50%), hsl(180 100% 50%), hsl(240 100% 50%), hsl(300 100% 50%), hsl(360 100% 50%));`" aria-label="Pilih rona warna">
                                         </div>
                                     </div>
                                     <div class="mt-3 flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
-                                        <span class="font-mono text-[10px] font-bold uppercase text-slate-400">HEX</span>
+                                        <span class="font-mono text-[11px] font-bold uppercase text-slate-500">HEX</span>
                                         <input id="badge-color-hex" type="text" x-model="hex" @input="normalizeHex()" maxlength="7" pattern="#[0-9A-Fa-f]{6}" class="min-w-0 flex-1 border-0 bg-transparent p-0 font-mono text-xs font-bold uppercase text-slate-700 outline-none focus:ring-0" aria-label="Kode warna hex">
                                         <button type="button" @click="copyColor()" class="flex h-8 w-8 items-center justify-center rounded-md bg-white text-slate-500 shadow-sm transition hover:text-slate-900" aria-label="Salin kode warna"><svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 8V6a2 2 0 012-2h8a2 2 0 012 2v8a2 2 0 01-2 2h-2M6 8h8a2 2 0 012 2v8a2 2 0 01-2 2H6a2 2 0 01-2-2v-8a2 2 0 012-2z"/></svg></button>
                                     </div>
-                                    <div class="mt-3 text-[10px] font-semibold text-slate-500">Last Used</div>
+                                    <div class="mt-3 text-[11px] font-semibold text-slate-500">Last Used</div>
                                     <div class="mt-1 flex items-center gap-2" aria-label="Warna terakhir digunakan">
-                                        <template x-if="lastUsed.length === 0"><span class="text-[10px] text-slate-400">Belum ada warna tersimpan</span></template>
+                                        <template x-if="lastUsed.length === 0"><span class="text-[11px] text-slate-500">Belum ada warna tersimpan</span></template>
                                         <template x-for="color in lastUsed" :key="color">
                                             <button type="button" @click="setHex(color)" class="h-7 w-7 rounded-md border border-slate-200 transition hover:scale-110" :style="`background-color: ${color}`" :aria-label="`Gunakan warna ${color}`"></button>
                                         </template>
                                     </div>
                                 </div>
-                                <p class="mt-1.5 text-[11px] text-slate-500">Klik pratinjau untuk memilih warna, atau masukkan kode HEX.</p>
+                                <p class="mt-2 text-[11px] text-slate-500">Klik pratinjau untuk memilih warna, atau masukkan kode HEX.</p>
                             </div>
 
-                            <div class="md:col-span-2">
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Mitra Utama DU/DI (Pisahkan dengan koma)</label>
-                                <input type="text" name="mitra_utama" placeholder="Contoh: PT Telkom Akses, Tokopedia, PT Astra Honda Motor" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
-                            </div>
 
-                            <div class="md:col-span-2">
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Capaian Kurikulum PKL</label>
-                                <textarea name="capaian_kurikulum" rows="2" placeholder="Kompetensi inti yang wajib dicapai siswa selama PKL..." class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"></textarea>
-                            </div>
                         </div>
                     </div>
 
-                    <div class="bg-slate-50 px-6 py-4 flex items-center justify-end gap-2 border-t border-slate-100">
-                        <button type="button" @click="createModalOpen = false" class="px-4 py-2 bg-white border border-slate-200 text-slate-700 text-xs font-semibold rounded-xl hover:bg-slate-100">
+                    <div class="p-7 bg-slate-50/70 border-t border-slate-100 flex items-center justify-end gap-3">
+                        <button type="button" @click="createModalOpen = false" class="px-5 py-3 bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 rounded-xl text-sm font-semibold transition">
                             Batal
                         </button>
-                        <button type="submit" class="px-4 py-2 bg-[#0f2942] hover:bg-[#1a385c] text-white text-xs font-bold rounded-xl shadow-xs">
+                        <button type="submit" class="px-6 py-3 bg-[#0f2942] hover:bg-[#1a385c] text-white rounded-xl text-sm font-bold shadow-xs transition">
                             Simpan Jurusan
                         </button>
                     </div>
@@ -565,7 +544,7 @@
     <div x-show="detailModalOpen" 
          x-cloak
          class="fixed inset-0 z-50 overflow-y-auto" 
-         role="dialog" aria-modal="true">
+         role="dialog" aria-modal="true" aria-labelledby="jurusan-detail-title">
         <!-- Backdrop: Dark overlay without blur to guarantee crystal clear modal rendering -->
         <div class="fixed inset-0 bg-slate-900/60 transition-opacity" @click="detailModalOpen = false"></div>
 
@@ -578,20 +557,20 @@
                                  x-text="activeJurusan?.kode">
                             </div>
                             <div>
-                                <h3 class="font-extrabold text-slate-900 text-lg" x-text="activeJurusan?.nama"></h3>
+                                <h3 id="jurusan-detail-title" class="font-extrabold text-slate-900 text-lg" x-text="activeJurusan?.nama"></h3>
                                 <div class="text-xs text-slate-500 mt-0.5" x-text="activeJurusan?.bidang"></div>
                             </div>
                         </div>
                         <div class="flex items-center gap-2">
                             <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200"
                                   x-text="activeJurusan?.kode"></span>
-                            <button type="button" @click="detailModalOpen = false" class="text-slate-400 hover:text-slate-600 text-xl font-bold ml-2">&times;</button>
+                            <button type="button" @click="detailModalOpen = false" aria-label="Tutup detail jurusan" class="text-slate-500 hover:text-slate-600 text-xl font-bold ml-2 p-2 rounded-xl hover:bg-slate-100 transition">&times;</button>
                         </div>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-5">
                         <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
-                            <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
+                            <div class="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
                                 KEPALA PROGRAM KEAHLIAN
                             </div>
                             <div class="text-xs font-bold text-slate-900" x-text="activeJurusan?.kaprog ? activeJurusan.kaprog.nama : 'Belum Ditentukan'"></div>
@@ -600,7 +579,7 @@
                         </div>
 
                         <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
-                            <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
+                            <div class="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
                                 KUOTA &amp; KETERSEDIAAN
                             </div>
                             <div class="text-xs font-bold text-slate-900">
@@ -612,7 +591,7 @@
                         </div>
 
                         <div class="sm:col-span-2 bg-slate-50 p-4 rounded-xl border border-slate-100">
-                            <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">
+                            <div class="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">
                                 DAFTAR ROMBONGAN BELAJAR (ROMBEL) TINGKAT XII
                             </div>
                             <div class="flex flex-wrap gap-2">
@@ -622,15 +601,15 @@
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                                         </svg>
                                         <span x-text="rombel.nama_kode"></span>
-                                        <span class="text-[10px] text-slate-400" x-text="'(' + rombel.tahun_ajaran + ')'"></span>
+                                        <span class="text-[11px] text-slate-500" x-text="'(' + rombel.tahun_ajaran + ')'"></span>
                                     </span>
                                 </template>
-                                <span x-show="!(activeJurusan?.rombels || []).some(rombel => rombel.tingkat === 'XII' && (rombel.status || 'aktif') === 'aktif')" class="text-xs text-slate-400 italic">Belum ada rombel terdaftar.</span>
+                                <span x-show="!(activeJurusan?.rombels || []).some(rombel => rombel.tingkat === 'XII' && (rombel.status || 'aktif') === 'aktif')" class="text-xs text-slate-500 italic">Belum ada rombel terdaftar.</span>
                             </div>
                         </div>
 
                         <div class="sm:col-span-2 bg-slate-50 p-4 rounded-xl border border-slate-100">
-                            <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
+                            <div class="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
                                 CAPAIAN PEMBELAJARAN KURIKULUM MERDEKA (PKL)
                             </div>
                             <p class="text-xs text-slate-700 leading-relaxed" x-text="activeJurusan?.capaian_kurikulum || 'Belum diisi capaian kurikulum PKL.'"></p>
@@ -640,7 +619,7 @@
 
                 <div class="bg-slate-50 px-6 py-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100">
                     <!-- Hapus Jurusan -->
-                    <form :action="'/admin/jurusan/' + activeJurusan?.id" method="POST" onsubmit="return window.confirmDeleteAction(this, 'Apakah Anda yakin ingin menghapus jurusan ini secara permanen?')">
+                    <form :action="'/admin/jurusan/' + activeJurusan?.id" method="POST" onsubmit="return window.confirmDeleteAction(this, 'Hapus jurusan ini secara permanen? Semua rombel, siswa, akun siswa, pengajuan PKL, jurnal, absensi, dan penilaian yang terkait juga akan dihapus. Tindakan ini tidak dapat dibatalkan.')">
                         @csrf
                         @method('DELETE')
                         <button type="submit" class="flex items-center gap-1.5 px-3.5 py-2 bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-bold rounded-xl transition shadow-2xs">
@@ -667,7 +646,7 @@
     <div x-show="editModalOpen" 
          x-cloak
          class="fixed inset-0 z-50 overflow-y-auto" 
-         role="dialog" aria-modal="true">
+         role="dialog" aria-modal="true" aria-labelledby="jurusan-edit-title">
          <div class="fixed inset-0 bg-slate-900/60 transition-opacity" @click="closeEditModal()"></div>
 
         <div class="flex min-h-screen items-center justify-center p-4 text-center sm:p-6">
@@ -684,32 +663,32 @@
                                     </svg>
                                 </div>
                                 <div>
-                                    <h3 class="font-extrabold text-slate-900 text-base">Edit Program Keahlian</h3>
-                                    <p class="text-xs text-slate-400">Perbarui informasi jurusan dan kaprog</p>
+                                    <h3 id="jurusan-edit-title" class="font-extrabold text-slate-900 text-base">Edit Program Keahlian</h3>
+                                    <p class="text-xs text-slate-500">Perbarui informasi jurusan dan kaprog</p>
                                 </div>
                             </div>
-                             <button type="button" @click="closeEditModal()" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
+                             <button type="button" @click="closeEditModal()" aria-label="Tutup modal edit jurusan" class="text-slate-500 hover:text-slate-600 text-xl font-bold p-2 rounded-xl hover:bg-slate-100 transition">&times;</button>
                         </div>
 
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Kode Jurusan *</label>
-                                <input type="text" name="kode" x-model="editForm.kode" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                                <label for="jurusan-edit-kode" class="block text-xs font-bold text-slate-700 mb-1">Kode Jurusan *</label>
+                                <input id="jurusan-edit-kode" type="text" name="kode" x-model="editForm.kode" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                             </div>
 
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Singkatan</label>
-                                <input type="text" name="singkatan" x-model="editForm.singkatan" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                                <label for="jurusan-edit-singkatan" class="block text-xs font-bold text-slate-700 mb-1">Singkatan</label>
+                                <input id="jurusan-edit-singkatan" type="text" name="singkatan" x-model="editForm.singkatan" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                             </div>
 
                             <div class="md:col-span-2">
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Nama Konsentrasi Keahlian *</label>
-                                <input type="text" name="nama" x-model="editForm.nama" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                                <label for="jurusan-edit-nama" class="block text-xs font-bold text-slate-700 mb-1">Nama Konsentrasi Keahlian *</label>
+                                <input id="jurusan-edit-nama" type="text" name="nama" x-model="editForm.nama" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                             </div>
 
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Bidang Keahlian *</label>
-                                <input type="text" name="bidang" x-model="editForm.bidang" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                                <label for="jurusan-edit-bidang" class="block text-xs font-bold text-slate-700 mb-1">Bidang Keahlian *</label>
+                                <input id="jurusan-edit-bidang" type="text" name="bidang" x-model="editForm.bidang" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                             </div>
 
                             <div x-data="kaprogPicker(true)" @click.outside="open = false" class="relative">
@@ -722,19 +701,12 @@
                                         <template x-for="guru in filtered" :key="guru.id">
                                             <button type="button" @click="choose(guru.id, guru.nama)" class="flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-left text-xs hover:bg-sky-50">
                                                 <span class="font-semibold text-slate-800" x-text="guru.nama"></span>
-                                                <span class="shrink-0 text-[10px] text-slate-400" x-text="guru.nip || 'NIP tidak tersedia'"></span>
+                                                <span class="shrink-0 text-[11px] text-slate-500" x-text="guru.nip || 'NIP tidak tersedia'"></span>
                                             </button>
                                         </template>
                                         <div x-show="filtered.length === 0" class="px-3 py-3 text-xs text-slate-500">Guru tidak ditemukan.</div>
                                     </div>
                                 </div>
-                            </div>
-
-                            <div class="md:col-span-2 rounded-xl border border-sky-100 bg-sky-50/70 p-3">
-                                <div class="text-xs font-bold text-sky-800">Kuota DU/DI dihitung otomatis</div>
-                                <p class="mt-1 text-[11px] leading-relaxed text-sky-700">Atur mitra melalui tombol <span class="font-semibold">Daftar DU/DI</span>. Kapasitas mengikuti total kuota mitra, sedangkan keterisian mengikuti pengajuan PKL yang disetujui.</p>
-                                <input type="hidden" name="kuota_industri" x-model="editForm.kuota_industri">
-                                <input type="hidden" name="kuota_terisi" x-model="editForm.kuota_terisi">
                             </div>
 
 
@@ -743,18 +715,14 @@
                                 <input type="hidden" name="badge_color" :value="hex">
                                 <div class="w-full rounded-xl border border-slate-200 bg-white p-2.5 shadow-sm">
                                     <div class="flex gap-3">
-                                        <div class="min-w-0 flex-1"><div class="relative block h-36 cursor-crosshair overflow-hidden rounded-md" :style="`background-color: hsl(${hue}, 100%, 50%); background-image: linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, transparent)`" @click="pick($event)" role="slider" aria-label="Pilih saturasi dan kecerahan warna edit" tabindex="0" @keydown.enter.prevent="pickKeyboard()" @keydown.space.prevent="pickKeyboard()"><span class="absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow ring-1 ring-slate-900/40" :style="`left: ${sat}%; top: ${100 - value}%;`"></span></div><input type="range" min="0" max="360" x-model.number="hue" @input="syncFromHsv()" class="mt-2 h-3 w-full cursor-pointer appearance-none rounded-full" :style="`background: linear-gradient(to right, hsl(0 100% 50%), hsl(60 100% 50%), hsl(120 100% 50%), hsl(180 100% 50%), hsl(240 100% 50%), hsl(300 100% 50%), hsl(360 100% 50%));`" aria-label="Pilih rona warna"></div>
+                                        <div class="min-w-0 flex-1"><div class="relative block h-36 cursor-crosshair overflow-hidden rounded-md" :style="`background-color: hsl(${hue}, 100%, 50%); background-image: linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, transparent)`" @click="pick($event)" role="slider" aria-label="Pilih saturasi dan kecerahan warna edit" :aria-valuetext="Math.round(sat) + '% saturasi, ' + Math.round(value) + '% kecerahan'" tabindex="0" @keydown.enter.prevent="pickKeyboard()" @keydown.space.prevent="pickKeyboard()" @keydown.arrow-left.prevent="sat = Math.max(0, sat - 5); syncFromHsv()" @keydown.arrow-right.prevent="sat = Math.min(100, sat + 5); syncFromHsv()" @keydown.arrow-up.prevent="value = Math.min(100, value + 5); syncFromHsv()" @keydown.arrow-down.prevent="value = Math.max(0, value - 5); syncFromHsv()"><span class="absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow ring-1 ring-slate-900/40" :style="`left: ${sat}%; top: ${100 - value}%;`"></span></div><input type="range" min="0" max="360" x-model.number="hue" @input="syncFromHsv()" class="mt-2 h-3 w-full cursor-pointer appearance-none rounded-full" :style="`background: linear-gradient(to right, hsl(0 100% 50%), hsl(60 100% 50%), hsl(120 100% 50%), hsl(180 100% 50%), hsl(240 100% 50%), hsl(300 100% 50%), hsl(360 100% 50%));`" aria-label="Pilih rona warna"></div>
                                     </div>
-                                    <div class="mt-3 flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2"><span class="font-mono text-[10px] font-bold text-slate-400">HEX</span><input id="edit-badge-color-hex" type="text" x-model="hex" @input="syncColor()" maxlength="7" pattern="#[0-9A-Fa-f]{6}" class="min-w-0 flex-1 border-0 bg-transparent p-0 font-mono text-xs font-bold uppercase text-slate-700 outline-none focus:ring-0"><button type="button" @click="copyColor()" class="flex h-8 w-8 items-center justify-center rounded-md bg-white text-slate-500 shadow-sm" aria-label="Salin kode warna edit"><svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 8V6a2 2 0 012-2h8a2 2 0 012 2v8a2 2 0 01-2 2h-2M6 8h8a2 2 0 012 2v8a2 2 0 01-2 2H6a2 2 0 01-2-2v-8a2 2 0 012-2z"/></svg></button></div>
-                                    <div class="mt-3 text-[10px] font-semibold text-slate-500">Last Used</div><div class="mt-1 flex items-center gap-2" aria-label="Warna terakhir digunakan"><template x-if="lastUsed.length === 0"><span class="text-[10px] text-slate-400">Belum ada warna tersimpan</span></template><template x-for="color in lastUsed" :key="color"><button type="button" @click="setHex(color)" class="h-7 w-7 rounded-md border border-slate-200 transition hover:scale-110" :style="`background-color: ${color}`" :aria-label="`Gunakan warna ${color}`"></button></template></div>
+                                    <div class="mt-3 flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2"><span class="font-mono text-[11px] font-bold text-slate-500">HEX</span><input id="edit-badge-color-hex" type="text" x-model="hex" @input="syncColor()" maxlength="7" pattern="#[0-9A-Fa-f]{6}" class="min-w-0 flex-1 border-0 bg-transparent p-0 font-mono text-xs font-bold uppercase text-slate-700 outline-none focus:ring-0"><button type="button" @click="copyColor()" class="flex h-8 w-8 items-center justify-center rounded-md bg-white text-slate-500 shadow-sm" aria-label="Salin kode warna edit"><svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 8V6a2 2 0 012-2h8a2 2 0 012 2v8a2 2 0 01-2 2h-2M6 8h8a2 2 0 012 2v8a2 2 0 01-2 2H6a2 2 0 01-2-2v-8a2 2 0 012-2z"/></svg></button></div>
+                                    <div class="mt-3 text-[11px] font-semibold text-slate-500">Last Used</div><div class="mt-1 flex items-center gap-2" aria-label="Warna terakhir digunakan"><template x-if="lastUsed.length === 0"><span class="text-[11px] text-slate-500">Belum ada warna tersimpan</span></template><template x-for="color in lastUsed" :key="color"><button type="button" @click="setHex(color)" class="h-7 w-7 rounded-md border border-slate-200 transition hover:scale-110" :style="`background-color: ${color}`" :aria-label="`Gunakan warna ${color}`"></button></template></div>
                                 </div>
                             </div>
 
 
-                            <div class="md:col-span-2">
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Capaian Kurikulum PKL</label>
-                                <textarea name="capaian_kurikulum" x-model="editForm.capaian_kurikulum" rows="2" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"></textarea>
-                            </div>
                         </div>
                     </div>
 
@@ -775,7 +743,7 @@
     <div x-show="kurikulumModalOpen" 
          x-cloak
          class="fixed inset-0 z-50 overflow-y-auto" 
-         role="dialog" aria-modal="true">
+         role="dialog" aria-modal="true" aria-labelledby="jurusan-kurikulum-title">
         <div class="fixed inset-0 bg-slate-900/60 transition-opacity" @click="kurikulumModalOpen = false"></div>
 
         <div class="flex min-h-screen items-center justify-center p-4 text-center sm:p-6">
@@ -791,11 +759,11 @@
                                     </svg>
                                 </div>
                                 <div>
-                                    <h3 class="font-extrabold text-slate-900 text-base">Kelola Kurikulum PKL</h3>
-                                    <p class="text-xs text-slate-400" x-text="activeKurikulumJurusan?.nama"></p>
+                                    <h3 id="jurusan-kurikulum-title" class="font-extrabold text-slate-900 text-base">Kelola Kurikulum PKL</h3>
+                                    <p class="text-xs text-slate-500" x-text="activeKurikulumJurusan?.nama"></p>
                                 </div>
                             </div>
-                            <button type="button" @click="kurikulumModalOpen = false" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
+                            <button type="button" @click="kurikulumModalOpen = false" aria-label="Tutup modal kurikulum" class="text-slate-500 hover:text-slate-600 text-xl font-bold p-2 rounded-xl hover:bg-slate-100 transition">&times;</button>
                         </div>
 
                         <div class="mt-4 space-y-4">
@@ -804,10 +772,10 @@
                             </div>
 
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1.5">
+                                <label for="jurusan-kurikulum-text" class="block text-xs font-bold text-slate-700 mb-1.5">
                                     Capaian Pembelajaran (CP) &amp; Kompetensi Wajib PKL
                                 </label>
-                                <textarea name="capaian_kurikulum" 
+                                <textarea id="jurusan-kurikulum-text" name="capaian_kurikulum" 
                                           rows="5" 
                                           x-model="kurikulumText"
                                           required
@@ -833,7 +801,7 @@
     <div x-show="dudiModalOpen" 
          x-cloak
          class="fixed inset-0 z-50 overflow-y-auto" 
-         role="dialog" aria-modal="true">
+         role="dialog" aria-modal="true" aria-labelledby="jurusan-dudi-title">
         <div class="fixed inset-0 bg-slate-900/60 transition-opacity" @click="dudiModalOpen = false"></div>
 
         <div class="flex min-h-screen items-center justify-center p-4 text-center sm:p-6">
@@ -849,11 +817,11 @@
                                     </svg>
                                 </div>
                                 <div>
-                                    <h3 class="font-extrabold text-slate-900 text-base">Daftar Kemitraan DU/DI</h3>
-                                    <p class="text-xs text-slate-400" x-text="activeDudiJurusan?.nama"></p>
+                                    <h3 id="jurusan-dudi-title" class="font-extrabold text-slate-900 text-base">Daftar Kemitraan DU/DI</h3>
+                                    <p class="text-xs text-slate-500" x-text="activeDudiJurusan?.nama"></p>
                                 </div>
                             </div>
-                            <button type="button" @click="dudiModalOpen = false" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
+                            <button type="button" @click="dudiModalOpen = false" aria-label="Tutup modal daftar DU/DI" class="text-slate-500 hover:text-slate-600 text-xl font-bold p-2 rounded-xl hover:bg-slate-100 transition">&times;</button>
                         </div>
 
                         <div class="mt-4">
@@ -872,10 +840,10 @@
                                                class="rounded text-blue-600 focus:ring-blue-500 h-4 w-4">
                                         <div>
                                             <div class="text-xs font-bold text-slate-800">{{ $ind->nama }}</div>
-                                            <div class="text-[10px] text-slate-400">{{ Str::limit($ind->alamat, 45) }}</div>
+                                            <div class="text-[11px] text-slate-500">{{ Str::limit($ind->alamat, 45) }}</div>
                                         </div>
                                     </div>
-                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
+                                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
                                         Kuota: {{ $ind->kuota }} Siswa
                                     </span>
                                 </label>
@@ -900,7 +868,7 @@
     <div x-show="matrixModalOpen" 
          x-cloak
          class="fixed inset-0 z-50 overflow-y-auto" 
-         role="dialog" aria-modal="true">
+         role="dialog" aria-modal="true" aria-labelledby="jurusan-matrix-title">
         <div class="fixed inset-0 bg-slate-900/60 transition-opacity" @click="matrixModalOpen = false"></div>
 
         <div class="flex min-h-screen items-center justify-center p-4 text-center sm:p-6">
@@ -914,16 +882,16 @@
                                 </svg>
                             </div>
                             <div>
-                                <h3 class="font-extrabold text-slate-900 text-base">Matriks Afiliasi Kemitraan DU/DI</h3>
-                                <p class="text-xs text-slate-400">Pemetaan konsentrasi keahlian dengan perusahaan mitra industri resmi</p>
+                                <h3 id="jurusan-matrix-title" class="font-extrabold text-slate-900 text-base">Matriks Afiliasi Kemitraan DU/DI</h3>
+                                <p class="text-xs text-slate-500">Pemetaan konsentrasi keahlian dengan perusahaan mitra industri resmi</p>
                             </div>
                         </div>
-                        <button type="button" @click="matrixModalOpen = false" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
+                        <button type="button" @click="matrixModalOpen = false" aria-label="Tutup matriks kemitraan" class="text-slate-500 hover:text-slate-600 text-xl font-bold p-2 rounded-xl hover:bg-slate-100 transition">&times;</button>
                     </div>
 
                     <div class="mt-4 overflow-x-auto">
                         <table class="w-full text-left text-xs border border-slate-200 rounded-xl overflow-hidden">
-                            <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold uppercase text-[10px]">
+                            <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold uppercase text-[11px]">
                                 <tr>
                                     <th class="p-3 border-r border-slate-200">Perusahaan Mitra DU/DI</th>
                                     @foreach($jurusans as $j)
@@ -1210,7 +1178,7 @@ function jurusanApp() {
         editModalOpen: false,
         kurikulumModalOpen: false,
         dudiModalOpen: false,
-        matrixModalOpen: false,
+
 
         activeJurusan: null,
         activeKurikulumJurusan: null,
@@ -1250,7 +1218,7 @@ function jurusanApp() {
             return isLightBadgeHex(this.cardBadgeColor(jurusanId, '#3B82F6')) ? '#CBD5E1' : 'transparent';
         },
 
-        resetFilters() {},
+
         openCreateModal() {
             this.createModalOpen = true;
         },
@@ -1309,9 +1277,6 @@ function jurusanApp() {
             this.dudiModalOpen = true;
         },
 
-        openMatrixModal() {
-            this.matrixModalOpen = true;
-        }
     };
 }
 </script>

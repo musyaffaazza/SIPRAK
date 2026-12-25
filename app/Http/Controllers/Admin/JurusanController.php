@@ -93,7 +93,6 @@ class JurusanController extends Controller
         });
         // KPI stats
         $totalPrograms = Jurusan::count();
-        $allMajors = Jurusan::with('rombels')->get();
 
         $totalSiswaMagang = Siswa::whereHas('rombel', function ($q) {
             $q->where('tingkat', 'XII')->where('status', 'aktif');

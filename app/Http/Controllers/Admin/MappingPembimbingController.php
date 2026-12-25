@@ -93,11 +93,6 @@ class MappingPembimbingController extends Controller
         $rombels = Rombel::orderBy('nama_rombel')->get();
         $gurus = Guru::where('status_akun', 'aktif')->orderBy('nama')->get();
         
-        // Students for Create Modal
-        $siswasBelumMapping = Siswa::whereHas('pengajuanPkl', function ($q) {
-            $q->where('status', 'disetujui')->whereDoesntHave('penugasan');
-        })->with(['rombel', 'jurusan', 'pengajuanPkl.industri'])->get();
-
         // Semua siswa aktif untuk search modal (tidak dibatasi hanya yang punya PKL)
         $semuaSiswaPkl = Siswa::with(['rombel', 'jurusan', 'pengajuanPkl.industri', 'penugasanPembimbing'])->orderBy('nama')->get();
 
@@ -110,7 +105,6 @@ class MappingPembimbingController extends Controller
             'jurusans',
             'rombels',
             'gurus',
-            'siswasBelumMapping',
             'semuaSiswaPkl',
             'statusMapping'
         ));

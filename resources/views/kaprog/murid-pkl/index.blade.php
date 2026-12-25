@@ -39,13 +39,7 @@
 
             <!-- Action Buttons -->
             <div class="flex items-center gap-2.5 shrink-0">
-                <a href="{{ route('kaprog.murid-pkl.export') }}"
-                   class="inline-flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold rounded-xl transition shadow-2xs">
-                    <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
-                    </svg>
-                    <span>Export Excel / Rekap Lengkap</span>
-                </a>
+                <x-ui.export-button :href="route('kaprog.murid-pkl.export')" size="sm" />
 
                 <button type="button"
                         @click="openModalTambah = true"

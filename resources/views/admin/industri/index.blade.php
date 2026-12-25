@@ -26,26 +26,7 @@
             </div>
 
             <!-- Top Right Action Buttons -->
-            <div class="flex flex-wrap items-center gap-2.5 shrink-0">
-                <!-- Ekspor CSV -->
-                <a href="{{ route('admin.industri.export', request()->query()) }}" 
-                   class="flex items-center gap-2 px-3.5 py-2.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-xl text-xs font-semibold shadow-2xs transition active:scale-98">
-                    <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                    </svg>
-                    <span>Ekspor CSV / MoU</span>
-                </a>
 
-                <!-- + Tambah Mitra Industri -->
-                <button type="button" 
-                        @click="openCreateModal()"
-                        class="flex items-center gap-2 px-4 py-2.5 bg-[#0f2942] hover:bg-[#1a385c] text-white rounded-xl text-xs font-bold shadow-xs transition active:scale-98">
-                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />
-                    </svg>
-                    <span>Tambah Mitra Industri</span>
-                </button>
-            </div>
         </div>
     </div>
 
@@ -135,192 +116,293 @@
 
     </div>
 
+    @php
+        $activeFilterCount = (request('jurusan_id') && request('jurusan_id') !== 'all' ? 1 : 0)
+            + (request('wilayah') && request('wilayah') !== 'all' ? 1 : 0)
+            + (request('sort') && request('sort') !== 'nama_asc' ? 1 : 0);
+    @endphp
+
     <!-- Filters & Action Bar -->
     <div class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-2xs">
-        <form action="{{ route('admin.industri.index') }}" method="GET" id="filterForm" class="space-y-3">
+        <form action="{{ route('admin.industri.index') }}" method="GET" id="filterForm"
+              class="admin-filter-form admin-toolbar-form"
+              x-data="{ filterPanelOpen: false, actionsOpen: false }"
+              @keydown.escape.window="filterPanelOpen = false; actionsOpen = false">
             <input type="hidden" name="tab" value="{{ $tab }}">
             <input type="hidden" name="view_mode" :value="viewMode">
 
-            <div class="relative w-full">
-                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-                    </svg>
-                </div>
-                <input type="text"
-                       name="search"
-                       value="{{ request('search') }}"
-                       placeholder="Search"
-                       class="w-full h-12 pl-10 pr-4 bg-slate-50/80 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">
-            </div>
-
-            <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
-                <div class="flex flex-wrap items-center gap-2.5">
-                    <!-- Jurusan Dropdown -->
-                    @php
-                        $selectedJurusan = $jurusans->firstWhere('id', request('jurusan_id'));
-                        $jurusanLabel = $selectedJurusan ? ($selectedJurusan->kode . ' - ' . Str::limit($selectedJurusan->nama, 18)) : 'Semua Konsentrasi';
-                    @endphp
-                    <div class="relative min-w-[200px] flex-1 sm:flex-none sm:w-56" x-data="{ open: false }">
-                        <input type="hidden" name="jurusan_id" id="input_jurusan_id" value="{{ request('jurusan_id', 'all') }}">
-                        <button type="button" 
-                                @click="open = !open" 
-                                class="w-full h-12 px-4 bg-slate-50/80 border {{ request('jurusan_id') && request('jurusan_id') != 'all' ? 'border-sky-300 bg-sky-50/90 text-sky-900 font-bold ring-1 ring-sky-300/50' : 'border-slate-200 text-slate-700 font-semibold' }} rounded-xl text-xs flex items-center justify-between gap-3 transition focus:outline-none shadow-2xs hover:bg-slate-100/70">
-                            <span class="truncate text-left">{{ $jurusanLabel }}</span>
-                            <svg class="w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200" :class="open ? 'rotate-180 text-sky-600' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                            </svg>
-                        </button>
-                        <div x-show="open" 
-                             @click.outside="open = false" 
-                             x-cloak
-                             x-transition:enter="transition ease-out duration-100"
-                             x-transition:enter-start="transform opacity-0 scale-95"
-                             x-transition:enter-end="transform opacity-100 scale-100"
-                             x-transition:leave="transition ease-in duration-75"
-                             x-transition:leave-start="transform opacity-100 scale-100"
-                             x-transition:leave-end="transform opacity-0 scale-95"
-                             class="absolute left-0 mt-2 w-full min-w-[280px] max-h-72 overflow-y-auto bg-white rounded-2xl border border-slate-200/90 shadow-2xl z-50 p-2 space-y-1">
-                            <div class="px-3 py-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Konsentrasi Keahlian</div>
-                            <button type="button" 
-                                    @click="document.getElementById('input_jurusan_id').value = 'all'; document.getElementById('filterForm').submit();"
-                                    class="w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-between gap-2 transition {{ request('jurusan_id', 'all') == 'all' ? 'bg-blue-50 text-blue-700 font-bold' : 'text-slate-700 hover:bg-slate-50' }}">
-                                <span>Semua Konsentrasi</span>
-                                @if(request('jurusan_id', 'all') == 'all')
-                                    <svg class="w-4 h-4 text-blue-600 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
-                                @endif
-                            </button>
-                            @foreach($jurusans as $j)
-                                <button type="button" 
-                                        @click="document.getElementById('input_jurusan_id').value = '{{ $j->id }}'; document.getElementById('filterForm').submit();"
-                                        class="w-full text-left px-3.5 py-2.5 rounded-xl text-xs flex items-center justify-between gap-2 transition {{ request('jurusan_id') == $j->id ? 'bg-blue-50 text-blue-700 font-bold' : 'text-slate-700 hover:bg-slate-50' }}">
-                                    <span class="truncate">{{ $j->kode }} - {{ $j->nama }}</span>
-                                    @if(request('jurusan_id') == $j->id)
-                                        <svg class="w-4 h-4 text-blue-600 shrink-0 ml-1.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
-                                    @endif
-                                </button>
-                            @endforeach
-                        </div>
-                    </div>
-
-                    <!-- Wilayah Dropdown -->
-                    @php
-                        $wilayahLabel = request('wilayah') && request('wilayah') != 'all' ? ('Wilayah ' . request('wilayah')) : 'Semua Wilayah';
-                    @endphp
-                    <div class="relative min-w-[180px] flex-1 sm:flex-none sm:w-52" x-data="{ open: false }">
-                        <input type="hidden" name="wilayah" id="input_wilayah" value="{{ request('wilayah', 'all') }}">
-                        <button type="button" 
-                                @click="open = !open" 
-                                class="w-full h-12 px-4 bg-slate-50/80 border {{ request('wilayah') && request('wilayah') != 'all' ? 'border-sky-300 bg-sky-50/90 text-sky-900 font-bold ring-1 ring-sky-300/50' : 'border-slate-200 text-slate-700 font-semibold' }} rounded-xl text-xs flex items-center justify-between gap-3 transition focus:outline-none shadow-2xs hover:bg-slate-100/70">
-                            <span class="truncate text-left">{{ $wilayahLabel }}</span>
-                            <svg class="w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200" :class="open ? 'rotate-180 text-sky-600' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                            </svg>
-                        </button>
-                        <div x-show="open" 
-                             @click.outside="open = false" 
-                             x-cloak
-                             x-transition:enter="transition ease-out duration-100"
-                             x-transition:enter-start="transform opacity-0 scale-95"
-                             x-transition:enter-end="transform opacity-100 scale-100"
-                             x-transition:leave="transition ease-in duration-75"
-                             x-transition:leave-start="transform opacity-100 scale-100"
-                             x-transition:leave-end="transform opacity-0 scale-95"
-                             class="absolute left-0 mt-2 w-full min-w-[240px] max-h-72 overflow-y-auto bg-white rounded-2xl border border-slate-200/90 shadow-2xl z-50 p-2 space-y-1">
-                            <div class="px-3 py-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Wilayah / Kota</div>
-                            <button type="button" 
-                                    @click="document.getElementById('input_wilayah').value = 'all'; document.getElementById('filterForm').submit();"
-                                    class="w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-between gap-2 transition {{ request('wilayah', 'all') == 'all' ? 'bg-blue-50 text-blue-700 font-bold' : 'text-slate-700 hover:bg-slate-50' }}">
-                                <span>Semua Wilayah</span>
-                                @if(request('wilayah', 'all') == 'all')
-                                    <svg class="w-4 h-4 text-blue-600 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
-                                @endif
-                            </button>
-                            @foreach($wilayahList as $w)
-                                <button type="button" 
-                                        @click="document.getElementById('input_wilayah').value = '{{ $w }}'; document.getElementById('filterForm').submit();"
-                                        class="w-full text-left px-3.5 py-2.5 rounded-xl text-xs flex items-center justify-between gap-2 transition {{ request('wilayah') == $w ? 'bg-blue-50 text-blue-700 font-bold' : 'text-slate-700 hover:bg-slate-50' }}">
-                                    <span class="truncate">Wilayah {{ $w }}</span>
-                                    @if(request('wilayah') == $w)
-                                        <svg class="w-4 h-4 text-blue-600 shrink-0 ml-1.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
-                                    @endif
-                                </button>
-                            @endforeach
-                        </div>
-                    </div>
-
-                    <!-- Sort Dropdown -->
-                    @php
-                        $sortOptions = [
-                            'nama_asc' => 'Nama Mitra (A - Z)',
-                            'nama_desc' => 'Nama Mitra (Z - A)',
-                            'kuota_desc' => 'Kuota Terbanyak',
-                            'kuota_tersedia' => 'Sisa Kursi Terbanyak',
-                        ];
-                        $sortLabel = $sortOptions[request('sort', 'nama_asc')] ?? 'Urutkan';
-                    @endphp
-                    <div class="relative min-w-[180px] flex-1 sm:flex-none sm:w-52" x-data="{ open: false }">
-                        <input type="hidden" name="sort" id="input_sort" value="{{ request('sort', 'nama_asc') }}">
-                        <button type="button" 
-                                @click="open = !open" 
-                                class="w-full h-12 px-4 bg-slate-50/80 border {{ request('sort') && request('sort') != 'nama_asc' ? 'border-sky-300 bg-sky-50/90 text-sky-900 font-bold ring-1 ring-sky-300/50' : 'border-slate-200 text-slate-700 font-semibold' }} rounded-xl text-xs flex items-center justify-between gap-3 transition focus:outline-none shadow-2xs hover:bg-slate-100/70">
-                            <span class="truncate text-left">{{ $sortLabel }}</span>
-                            <svg class="w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200" :class="open ? 'rotate-180 text-sky-600' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                            </svg>
-                        </button>
-                        <div x-show="open" 
-                             @click.outside="open = false" 
-                             x-cloak
-                             x-transition:enter="transition ease-out duration-100"
-                             x-transition:enter-start="transform opacity-0 scale-95"
-                             x-transition:enter-end="transform opacity-100 scale-100"
-                             x-transition:leave="transition ease-in duration-75"
-                             x-transition:leave-start="transform opacity-100 scale-100"
-                             x-transition:leave-end="transform opacity-0 scale-95"
-                             class="absolute left-0 mt-2 w-full min-w-[240px] max-h-72 overflow-y-auto bg-white rounded-2xl border border-slate-200/90 shadow-2xl z-50 p-2 space-y-1">
-                            <div class="px-3 py-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Urutan Data</div>
-                            @foreach($sortOptions as $sKey => $sTitle)
-                                <button type="button" 
-                                        @click="document.getElementById('input_sort').value = '{{ $sKey }}'; document.getElementById('filterForm').submit();"
-                                        class="w-full text-left px-3.5 py-2.5 rounded-xl text-xs flex items-center justify-between gap-2 transition {{ request('sort', 'nama_asc') == $sKey ? 'bg-blue-50 text-blue-700 font-bold' : 'text-slate-700 hover:bg-slate-50' }}">
-                                    <span class="truncate">{{ $sTitle }}</span>
-                                    @if(request('sort', 'nama_asc') == $sKey)
-                                        <svg class="w-4 h-4 text-blue-600 shrink-0 ml-1.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
-                                    @endif
-                                </button>
-                            @endforeach
-                        </div>
-                    </div>
-
-                    <a href="{{ route('admin.industri.index', ['tab' => $tab]) }}"
-                       title="Reset Filter"
-                       class="h-12 w-12 shrink-0 rounded-xl border border-slate-200 text-slate-400 hover:text-slate-600 hover:bg-slate-50 transition flex items-center justify-center">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011 1h16a1 1 0 011 1v2.586a1 1 0 00-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+            <div class="app-toolbar-row">
+                <div class="relative min-w-0 flex-1">
+                    <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                         </svg>
-                    </a>
+                    </div>
+                    <input type="text"
+                           name="search"
+                           value="{{ request('search') }}"
+                           placeholder="Search"
+                           aria-label="Cari mitra industri"
+                           class="h-12 w-full rounded-xl border border-slate-200 bg-slate-50/80 pl-10 pr-12 text-xs text-slate-800 placeholder-slate-400 transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 sm:text-sm">
+                    <button type="submit"
+                            aria-label="Jalankan pencarian"
+                            title="Cari"
+                            class="absolute right-1.5 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg bg-slate-100 text-slate-500 transition hover:bg-slate-200 hover:text-[#0f2942]">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-6-6 6 6-6 6"/>
+                        </svg>
+                    </button>
                 </div>
 
-                <div class="flex items-center gap-2 self-start xl:self-auto shrink-0">
-                    <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
-                        <button type="button"
-                                @click="setViewMode('grid')"
-                                :class="viewMode === 'grid' ? 'bg-white text-[#0f2942] shadow-xs' : 'text-slate-400 hover:text-slate-700'"
-                                class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                <div class="app-toolbar-filter-wrap" @click.outside="filterPanelOpen = false">
+                    <button type="button"
+                            @click="filterPanelOpen = !filterPanelOpen; actionsOpen = false"
+                            aria-controls="industriFilterPanel"
+                            :aria-expanded="filterPanelOpen ? 'true' : 'false'"
+                            :aria-label="filterPanelOpen ? 'Tutup filter data' : 'Buka filter data'"
+                            :class="filterPanelOpen ? 'border-sky-300 bg-sky-50 text-sky-900 ring-1 ring-sky-300/50' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'"
+                            class="app-toolbar-filter-toggle inline-flex h-12 min-w-12 shrink-0 items-center justify-center gap-2 rounded-xl border px-3 text-xs font-bold transition sm:px-4">
+                        <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M7 12h10M10 18h4"/>
+                        </svg>
+                        <span class="hidden sm:inline">Filter</span>
+                        @if($activeFilterCount > 0)
+                            <span class="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#0f2942] px-1.5 text-[10px] font-extrabold text-white">{{ $activeFilterCount }}</span>
+                        @endif
+                    </button>
+
+                    <div id="industriFilterPanel"
+                         x-cloak
+                         :class="{ 'is-open': filterPanelOpen }"
+                         class="app-toolbar-panel">
+                        <div class="app-toolbar-panel-body">
+                            <div class="app-toolbar-filter-grid">
+                                <div class="app-toolbar-filter-field">
+                                    <div class="mb-1.5 text-[11px] font-bold text-slate-500">Konsentrasi Keahlian</div>
+                                    @php
+                                        $selectedJurusan = $jurusans->firstWhere('id', request('jurusan_id'));
+                                        $jurusanLabel = $selectedJurusan ? ($selectedJurusan->kode . ' - ' . Str::limit($selectedJurusan->nama, 18)) : 'Semua Konsentrasi';
+                                    @endphp
+                                    <div class="relative w-full" x-data="{ open: false }">
+                                        <input type="hidden" name="jurusan_id" id="input_jurusan_id" value="{{ request('jurusan_id', 'all') }}">
+                                        <button type="button"
+                                                @click="open = !open"
+                                                aria-haspopup="listbox"
+                                                :aria-expanded="open ? 'true' : 'false'"
+                                                class="flex h-12 w-full items-center justify-between gap-3 rounded-xl border {{ request('jurusan_id') && request('jurusan_id') != 'all' ? 'border-sky-300 bg-sky-50/90 font-bold text-sky-900 ring-1 ring-sky-300/50' : 'border-slate-200 bg-slate-50/80 font-semibold text-slate-700' }} px-4 text-xs shadow-2xs transition hover:bg-slate-100/70 focus:outline-none">
+                                            <span class="truncate text-left">{{ $jurusanLabel }}</span>
+                                            <svg class="h-4 w-4 shrink-0 text-slate-400 transition-transform duration-200" :class="open ? 'rotate-180 text-sky-600' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                            </svg>
+                                        </button>
+                                        <div x-show="open"
+                                             @click.outside="open = false"
+                                             x-cloak
+                                             class="absolute left-0 z-50 mt-2 w-full min-w-[220px] max-h-72 overflow-y-auto space-y-1 rounded-2xl border border-slate-200/90 bg-white p-2 shadow-2xl">
+                                            <div class="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Konsentrasi Keahlian</div>
+                                            <button type="button"
+                                                    @click="document.getElementById('input_jurusan_id').value = 'all'; document.getElementById('filterForm').submit();"
+                                                    class="flex w-full items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-left text-xs font-semibold transition {{ request('jurusan_id', 'all') == 'all' ? 'bg-blue-50 font-bold text-blue-700' : 'text-slate-700 hover:bg-slate-50' }}">
+                                                <span>Semua Konsentrasi</span>
+                                                @if(request('jurusan_id', 'all') == 'all')
+                                                    <svg class="h-4 w-4 shrink-0 text-blue-600" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                                                @endif
+                                            </button>
+                                            @foreach($jurusans as $j)
+                                                <button type="button"
+                                                        @click="document.getElementById('input_jurusan_id').value = '{{ $j->id }}'; document.getElementById('filterForm').submit();"
+                                                        class="flex w-full items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-left text-xs transition {{ request('jurusan_id') == $j->id ? 'bg-blue-50 font-bold text-blue-700' : 'text-slate-700 hover:bg-slate-50' }}">
+                                                    <span class="truncate">{{ $j->kode }} - {{ $j->nama }}</span>
+                                                    @if(request('jurusan_id') == $j->id)
+                                                        <svg class="ml-1.5 h-4 w-4 shrink-0 text-blue-600" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                                                    @endif
+                                                </button>
+                                            @endforeach
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="app-toolbar-filter-field">
+                                    <div class="mb-1.5 text-[11px] font-bold text-slate-500">Wilayah</div>
+                                    @php
+                                        $wilayahLabel = request('wilayah') && request('wilayah') != 'all' ? ('Wilayah ' . request('wilayah')) : 'Semua Wilayah';
+                                    @endphp
+                                    <div class="relative w-full" x-data="{ open: false }">
+                                        <input type="hidden" name="wilayah" id="input_wilayah" value="{{ request('wilayah', 'all') }}">
+                                        <button type="button"
+                                                @click="open = !open"
+                                                aria-haspopup="listbox"
+                                                :aria-expanded="open ? 'true' : 'false'"
+                                                class="flex h-12 w-full items-center justify-between gap-3 rounded-xl border {{ request('wilayah') && request('wilayah') != 'all' ? 'border-sky-300 bg-sky-50/90 font-bold text-sky-900 ring-1 ring-sky-300/50' : 'border-slate-200 bg-slate-50/80 font-semibold text-slate-700' }} px-4 text-xs shadow-2xs transition hover:bg-slate-100/70 focus:outline-none">
+                                            <span class="truncate text-left">{{ $wilayahLabel }}</span>
+                                            <svg class="h-4 w-4 shrink-0 text-slate-400 transition-transform duration-200" :class="open ? 'rotate-180 text-sky-600' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                            </svg>
+                                        </button>
+                                        <div x-show="open"
+                                             @click.outside="open = false"
+                                             x-cloak
+                                             class="absolute left-0 z-50 mt-2 w-full min-w-[220px] max-h-72 overflow-y-auto space-y-1 rounded-2xl border border-slate-200/90 bg-white p-2 shadow-2xl">
+                                            <div class="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Wilayah / Kota</div>
+                                            <button type="button"
+                                                    @click="document.getElementById('input_wilayah').value = 'all'; document.getElementById('filterForm').submit();"
+                                                    class="flex w-full items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-left text-xs font-semibold transition {{ request('wilayah', 'all') == 'all' ? 'bg-blue-50 font-bold text-blue-700' : 'text-slate-700 hover:bg-slate-50' }}">
+                                                <span>Semua Wilayah</span>
+                                                @if(request('wilayah', 'all') == 'all')
+                                                    <svg class="h-4 w-4 shrink-0 text-blue-600" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                                                @endif
+                                            </button>
+                                            @foreach($wilayahList as $w)
+                                                <button type="button"
+                                                        @click="document.getElementById('input_wilayah').value = '{{ $w }}'; document.getElementById('filterForm').submit();"
+                                                        class="flex w-full items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-left text-xs transition {{ request('wilayah') == $w ? 'bg-blue-50 font-bold text-blue-700' : 'text-slate-700 hover:bg-slate-50' }}">
+                                                    <span class="truncate">Wilayah {{ $w }}</span>
+                                                    @if(request('wilayah') == $w)
+                                                        <svg class="ml-1.5 h-4 w-4 shrink-0 text-blue-600" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                                                    @endif
+                                                </button>
+                                            @endforeach
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="app-toolbar-filter-field">
+                                    <div class="mb-1.5 text-[11px] font-bold text-slate-500">Urutkan</div>
+                                    @php
+                                        $sortOptions = [
+                                            'nama_asc' => 'Nama Mitra (A - Z)',
+                                            'nama_desc' => 'Nama Mitra (Z - A)',
+                                            'kuota_desc' => 'Kuota Terbanyak',
+                                            'kuota_tersedia' => 'Sisa Kursi Terbanyak',
+                                        ];
+                                        $sortLabel = $sortOptions[request('sort', 'nama_asc')] ?? 'Urutkan';
+                                    @endphp
+                                    <div class="relative w-full" x-data="{ open: false }">
+                                        <input type="hidden" name="sort" id="input_sort" value="{{ request('sort', 'nama_asc') }}">
+                                        <button type="button"
+                                                @click="open = !open"
+                                                aria-haspopup="listbox"
+                                                :aria-expanded="open ? 'true' : 'false'"
+                                                class="flex h-12 w-full items-center justify-between gap-3 rounded-xl border {{ request('sort') && request('sort') != 'nama_asc' ? 'border-sky-300 bg-sky-50/90 font-bold text-sky-900 ring-1 ring-sky-300/50' : 'border-slate-200 bg-slate-50/80 font-semibold text-slate-700' }} px-4 text-xs shadow-2xs transition hover:bg-slate-100/70 focus:outline-none">
+                                            <span class="truncate text-left">{{ $sortLabel }}</span>
+                                            <svg class="h-4 w-4 shrink-0 text-slate-400 transition-transform duration-200" :class="open ? 'rotate-180 text-sky-600' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                            </svg>
+                                        </button>
+                                        <div x-show="open"
+                                             @click.outside="open = false"
+                                             x-cloak
+                                             class="absolute left-0 z-50 mt-2 w-full min-w-[220px] max-h-72 overflow-y-auto space-y-1 rounded-2xl border border-slate-200/90 bg-white p-2 shadow-2xl">
+                                            <div class="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Urutan Data</div>
+                                            @foreach($sortOptions as $sKey => $sTitle)
+                                                <button type="button"
+                                                        @click="document.getElementById('input_sort').value = '{{ $sKey }}'; document.getElementById('filterForm').submit();"
+                                                        class="flex w-full items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-left text-xs transition {{ request('sort', 'nama_asc') == $sKey ? 'bg-blue-50 font-bold text-blue-700' : 'text-slate-700 hover:bg-slate-50' }}">
+                                                    <span class="truncate">{{ $sTitle }}</span>
+                                                    @if(request('sort', 'nama_asc') == $sKey)
+                                                        <svg class="ml-1.5 h-4 w-4 shrink-0 text-blue-600" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                                                    @endif
+                                                </button>
+                                            @endforeach
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <a href="{{ route('admin.industri.index', ['tab' => $tab]) }}"
+                               class="app-toolbar-reset"
+                               aria-label="Reset filter"
+                               title="Reset filter">
+                                <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011 1h16a1 1 0 011 1v2.586a1 1 0 00-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                                </svg>
+                                <span>Reset Filter</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="hidden h-12 shrink-0 items-center rounded-xl border border-slate-200 bg-slate-100 p-1 md:flex">
+                    <button type="button"
+                            @click="setViewMode('grid')"
+                            :aria-pressed="viewMode === 'grid' ? 'true' : 'false'"
+                            aria-label="Tampilan grid"
+                            title="Tampilan grid"
+                            :class="viewMode === 'grid' ? 'bg-white text-[#0f2942] shadow-xs' : 'text-slate-400 hover:text-slate-700'"
+                            class="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg px-2.5 text-xs font-bold transition xl:px-3">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                        </svg>
+                        <span class="hidden xl:inline">Grid</span>
+                    </button>
+                    <button type="button"
+                            @click="setViewMode('table')"
+                            :aria-pressed="viewMode === 'table' ? 'true' : 'false'"
+                            aria-label="Tampilan tabel"
+                            title="Tampilan tabel"
+                            :class="viewMode === 'table' ? 'bg-white text-[#0f2942] shadow-xs' : 'text-slate-400 hover:text-slate-700'"
+                            class="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg px-2.5 text-xs font-bold transition xl:px-3">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+                        </svg>
+                        <span class="hidden xl:inline">Tabel</span>
+                    </button>
+                </div>
+
+                <div class="hidden shrink-0 items-center gap-2 xl:flex">
+                    <x-ui.export-button :href="route('admin.industri.export', request()->query())" />
+                    <button type="button" @click="openCreateModal()" class="inline-flex h-12 items-center gap-2 rounded-xl bg-[#0f2942] px-4 text-xs font-bold text-white shadow-xs transition hover:bg-[#1a385c] active:scale-98"><span>Tambah Mitra Industri</span></button>
+                </div>
+
+                <div class="relative shrink-0 xl:hidden" @click.outside="actionsOpen = false">
+                    <button type="button"
+                            @click="actionsOpen = !actionsOpen; filterPanelOpen = false"
+                            aria-controls="industriActionsMenu"
+                            :aria-expanded="actionsOpen ? 'true' : 'false'"
+                            aria-label="Menu aksi"
+                            :class="actionsOpen ? 'border-sky-300 bg-sky-50 text-sky-900' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'"
+                            class="inline-flex h-12 min-w-12 shrink-0 items-center justify-center gap-2 rounded-xl border px-3 text-xs font-bold transition sm:px-4">
+                        <svg class="h-4 w-4 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M12 6a2 2 0 110-4 2 2 0 010 4zm0 8a2 2 0 110-4 2 2 0 010 4zm0 8a2 2 0 110-4 2 2 0 010 4z"/>
+                        </svg>
+                        <span class="hidden sm:inline">Aksi</span>
+                    </button>
+                    <div id="industriActionsMenu"
+                         x-show="actionsOpen"
+                         x-cloak
+                         class="absolute right-0 z-50 mt-2 w-64 space-y-1 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl">
+                        <div class="md:hidden">
+                            <div class="px-3 pb-1.5 pt-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">Tampilan</div>
+                            <div class="grid grid-cols-2 gap-1.5 px-1.5 pb-2">
+                                <button type="button"
+                                        @click="setViewMode('grid'); actionsOpen = false"
+                                        :aria-pressed="viewMode === 'grid' ? 'true' : 'false'"
+                                        :class="viewMode === 'grid' ? 'border-sky-300 bg-sky-50 text-sky-900' : 'border-slate-200 text-slate-600 hover:bg-slate-50'"
+                                        class="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border text-xs font-bold transition">
+                                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                                    </svg>
+                                    <span>Grid</span>
+                                </button>
+                                <button type="button"
+                                        @click="setViewMode('table'); actionsOpen = false"
+                                        :aria-pressed="viewMode === 'table' ? 'true' : 'false'"
+                                        :class="viewMode === 'table' ? 'border-sky-300 bg-sky-50 text-sky-900' : 'border-slate-200 text-slate-600 hover:bg-slate-50'"
+                                        class="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border text-xs font-bold transition">
+                                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+                                    </svg>
+                                    <span>Tabel</span>
+                                </button>
+                            </div>
+                            <div class="my-1 border-t border-slate-100"></div>
+                        </div>
+                        <x-ui.export-button :href="route('admin.industri.export', request()->query())" size="sm" align="start" class="w-full" />
+                        <button type="button" @click="actionsOpen = false; openCreateModal()" class="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-bold text-[#0f2942] transition hover:bg-slate-50">
+                            <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
                             </svg>
-                            <span>Grid</span>
-                        </button>
-                        <button type="button"
-                                @click="setViewMode('table')"
-                                :class="viewMode === 'table' ? 'bg-white text-[#0f2942] shadow-xs' : 'text-slate-400 hover:text-slate-700'"
-                                class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
-                            </svg>
-                            <span>Tabel</span>
+                            <span>Tambah Mitra Industri</span>
                         </button>
                     </div>
                 </div>
@@ -329,7 +411,7 @@
     </div>
     <!-- ==================== MAIN CONTENT: GRID OR TABLE ==================== -->
 
-    <div x-show="selectedIds.length" class="fixed bottom-8 left-1/2 z-30 flex -translate-x-1/2 items-center gap-4 rounded-2xl border border-slate-700 bg-[#0f2942] px-5 py-3 text-white shadow-xl">
+    <div x-show="selectedIds.length" class="fixed bottom-4 sm:bottom-8 left-3 right-3 sm:left-1/2 sm:right-auto z-30 flex -translate-x-0 sm:-translate-x-1/2 flex-wrap items-center justify-center gap-2 sm:gap-4 rounded-2xl border border-slate-700 bg-[#0f2942] px-4 sm:px-5 py-3 text-white shadow-xl max-w-[calc(100vw-1.5rem)]">
         <span class="text-xs font-semibold"><span class="text-blue-300" x-text="selectedIds.length"></span> industri dipilih</span>
         <button type="button" @click="bulkDelete()" class="text-xs font-bold text-rose-300 hover:text-rose-100">Hapus Terpilih</button>
         <button type="button" @click="selectedIds = []" class="text-xs text-slate-300 hover:text-white">Batal</button>
@@ -390,11 +472,11 @@
                             </h3>
                             <div class="flex flex-wrap items-center gap-2 mt-0.5">
                                 <span class="text-[11px] font-semibold text-slate-500">
-                                    {{ $ind->bidang_usaha ?: 'Industri & Teknologi' }}
+                                    {{ $ind->bidang_usaha ?: '-' }}
                                 </span>
                                 <span class="text-slate-300">•</span>
                                 <span class="text-[11px] font-medium text-slate-400">
-                                    {{ $ind->wilayah ?: 'Bogor' }}
+                                    {{ $ind->wilayah ?: '-' }}
                                 </span>
                             </div>
                         </div>
@@ -421,8 +503,8 @@
                             <div class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">
                                 NO. MOU &amp; MASA BERLAKU
                             </div>
-                            <div class="text-xs font-semibold text-slate-800 mt-0.5 truncate" title="{{ $ind->no_mou ?: '421.5/MOU-DUDI/SMKELL/2024' }}">
-                                {{ $ind->no_mou ?: '421.5/MOU-DUDI/SMKELL/2024' }}
+                            <div class="text-xs font-semibold text-slate-800 mt-0.5 truncate" title="{{ $ind->no_mou ?: '-' }}">
+                                {{ $ind->no_mou ?: '-' }}
                             </div>
                             <div class="text-[10px] text-slate-400 mt-0.5">
                                 Berlaku s/d: <span class="font-medium text-slate-600">{{ $ind->mou_berlaku_sampai ? $ind->mou_berlaku_sampai->format('d F Y') : '-' }}</span>
@@ -441,7 +523,7 @@
                                 ALAMAT &amp; KAWASAN
                             </div>
                             <div class="text-xs text-slate-700 mt-0.5 line-clamp-1" title="{{ $ind->alamat }}">
-                                {{ $ind->alamat ?: 'Kawasan Industri Sentul, Bogor, Jawa Barat' }}
+                                {{ $ind->alamat ?: '-' }}
                             </div>
                         </div>
                     </div>
@@ -474,7 +556,7 @@
                                     {{ $jur->kode }}
                                 </span>
                                 @empty
-                                <span class="text-[11px] text-slate-400 italic">Semua Jurusan Terkait</span>
+                                <span class="text-[11px] text-slate-400 italic">Belum ada jurusan terkait</span>
                                 @endforelse
                             </div>
                         </div>
@@ -587,7 +669,7 @@
     <!-- VIEW 2: TABLE VIEW -->
     <div x-show="viewMode === 'table'" class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
         <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs">
+            <table class="min-w-[1000px] w-full text-left text-xs">
                 <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase text-[10px] tracking-wider">
                     <tr>
                         <th class="py-3.5 px-4">No</th>
@@ -634,12 +716,12 @@
                                 </div>
                                 <div>
                                     <div class="font-bold text-slate-900">{{ $ind->nama }}</div>
-                                    <div class="text-[11px] text-slate-400">{{ $ind->bidang_usaha ?: 'Industri' }}</div>
+                                    <div class="text-[11px] text-slate-400">{{ $ind->bidang_usaha ?: '-' }}</div>
                                 </div>
                             </div>
                         </td>
                         <td class="py-3.5 px-4">
-                            <div class="font-semibold text-slate-800">{{ $ind->wilayah ?: 'Bogor' }}</div>
+                            <div class="font-semibold text-slate-800">{{ $ind->wilayah ?: '-' }}</div>
                             <div class="text-[10px] text-slate-400 font-mono">{{ $ind->no_mou ?: '-' }}</div>
                         </td>
                         <td class="py-3.5 px-4">
@@ -670,7 +752,8 @@
                             <div class="flex items-center justify-center gap-1.5">
                                 <button type="button" 
                                         @click="openDetailModal({{ json_encode($ind->load(['jurusans', 'pembimbingGuru'])) }})"
-                                        class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 transition" 
+                                        aria-label="Lihat detail {{ $ind->nama }}"
+                                        class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 transition" 
                                         title="Detail">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -680,7 +763,8 @@
 
                                 <button type="button" 
                                         @click="openEditModal({{ json_encode($ind->load('jurusans')) }})"
-                                        class="p-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-600 transition" 
+                                        aria-label="Edit {{ $ind->nama }}"
+                                        class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-600 transition" 
                                         title="Edit">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
@@ -689,7 +773,8 @@
 
                                 <button type="button" 
                                         @click="openKuotaModal({{ json_encode($ind) }})"
-                                        class="p-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-600 transition" 
+                                        aria-label="Ubah kuota {{ $ind->nama }}"
+                                        class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-600 transition" 
                                         title="Ubah Kuota">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
@@ -710,7 +795,9 @@
         </div>
     </div>
 
-
+    @if($industris->hasPages())
+        <x-slide-pagination :paginator="$industris" label="industri" wrapper-class="px-5 py-4 bg-white border border-slate-200/80 rounded-2xl shadow-2xs" />
+    @endif
 
     <!-- ==================== MODALS ==================== -->
 
@@ -718,84 +805,78 @@
     <div x-show="createModalOpen" 
          x-cloak
          class="fixed inset-0 z-50 overflow-y-auto" 
-         role="dialog" aria-modal="true">
+         role="dialog" aria-modal="true" aria-labelledby="industri-create-title">
         <div class="fixed inset-0 bg-slate-900/60 transition-opacity" @click="createModalOpen = false"></div>
 
         <div class="flex min-h-screen items-center justify-center p-4 text-center sm:p-6">
-            <div class="relative z-10 w-full max-w-2xl transform overflow-hidden rounded-2xl bg-white text-left shadow-2xl transition-all">
+            <div class="relative z-10 w-full max-w-3xl transform overflow-hidden rounded-3xl bg-white text-left shadow-2xl transition-all border border-slate-100">
                 <form action="{{ route('admin.industri.store') }}" method="POST" enctype="multipart/form-data">
                     @csrf
-                    <div class="p-6">
-                        <!-- Header -->
-                        <div class="flex items-center justify-between border-b border-slate-100 pb-4">
-                            <div class="flex items-center gap-2.5">
-                                <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-                                    </svg>
-                                </div>
-                                <div>
-                                    <h3 class="font-extrabold text-slate-900 text-base">Tambah Mitra Industri (DU/DI) Baru</h3>
-                                    <p class="text-xs text-slate-400">Masukkan profil perusahaan, kontak PIC, dan kapasitas kuota PKL</p>
-                                </div>
+                    <div class="p-7 bg-slate-50/70 border-b border-slate-100 flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                                </svg>
                             </div>
-                            <button type="button" @click="createModalOpen = false" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
+                            <div>
+                                <h3 id="industri-create-title" class="text-lg font-extrabold text-slate-900">Tambah Mitra Industri (DU/DI) Baru</h3>
+                                <p class="text-sm text-slate-500">Masukkan profil perusahaan, kontak PIC, dan kapasitas kuota PKL</p>
+                            </div>
                         </div>
+                        <button type="button" @click="createModalOpen = false" aria-label="Tutup modal tambah mitra industri" class="text-slate-400 hover:text-slate-600 p-2 rounded-xl hover:bg-slate-100 transition">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
 
-                        <!-- Form Fields Grid -->
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
-                            <!-- Nama Industri -->
-                            <div class="md:col-span-2">
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Nama Perusahaan / DU-DI *</label>
-                                <input type="text" name="nama" required placeholder="Contoh: PT Astra Honda Motor" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                    <div class="p-7 space-y-5 max-h-[72vh] overflow-y-auto">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="sm:col-span-2">
+                                <label for="industri-create-nama" class="block text-sm font-bold text-slate-700 mb-2">Nama Perusahaan / DU-DI <span class="text-rose-500">*</span></label>
+                                <input id="industri-create-nama" type="text" name="nama" required placeholder="Contoh: PT Astra Honda Motor" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                             </div>
 
-                            <!-- Logo Industri -->
-                            <div class="md:col-span-2">
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Logo Perusahaan</label>
-                                <input type="file" name="logo" accept="image/*" class="w-full text-xs file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200">
+                            <div class="sm:col-span-2">
+                                <label for="industri-create-logo" class="block text-sm font-bold text-slate-700 mb-2">Logo Perusahaan</label>
+                                <input id="industri-create-logo" type="file" name="logo" accept="image/*" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200">
                             </div>
 
-                            <!-- Bidang Usaha -->
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Bidang Usaha *</label>
-                                <input type="text" name="bidang_usaha" required placeholder="Contoh: Otomotif & Manufaktur" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                                <label for="industri-create-bidang" class="block text-sm font-bold text-slate-700 mb-2">Bidang Usaha <span class="text-rose-500">*</span></label>
+                                <input id="industri-create-bidang" type="text" name="bidang_usaha" required placeholder="Contoh: Otomotif & Manufaktur" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                             </div>
 
-                            <!-- Wilayah -->
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Wilayah / Kota *</label>
-                                <select name="wilayah" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 bg-white">
+                                <label for="industri-create-wilayah" class="block text-sm font-bold text-slate-700 mb-2">Wilayah / Kota <span class="text-rose-500">*</span></label>
+                                <select id="industri-create-wilayah" name="wilayah" required class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                                     @foreach($wilayahList as $w)
                                     <option value="{{ $w }}">{{ $w }}</option>
                                     @endforeach
                                 </select>
                             </div>
 
-                            <!-- Alamat Lengkap -->
-                            <div class="md:col-span-2">
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Alamat Lengkap Kantor / Pabrik *</label>
-                                <textarea name="alamat" rows="2" required placeholder="Kawasan Industri, nama jalan, no gedung..." class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"></textarea>
+                            <div class="sm:col-span-2">
+                                <label for="industri-create-alamat" class="block text-sm font-bold text-slate-700 mb-2">Alamat Lengkap Kantor / Pabrik <span class="text-rose-500">*</span></label>
+                                <textarea id="industri-create-alamat" name="alamat" rows="2" required placeholder="Kawasan Industri, nama jalan, no gedung..." class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"></textarea>
                             </div>
 
-                            <!-- No MoU -->
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Nomor MoU Kemitraan</label>
-                                <input type="text" name="no_mou" placeholder="Contoh: 421.5/MOU-DUDI/SMKELL/2024/020" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                                <label for="industri-create-mou" class="block text-sm font-bold text-slate-700 mb-2">Nomor MoU Kemitraan</label>
+                                <input id="industri-create-mou" type="text" name="no_mou" placeholder="Contoh: 421.5/MOU-DUDI/SMKELL/2024/020" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                             </div>
 
-                            <!-- Masa Berlaku MoU -->
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Masa Berlaku MoU Sampai</label>
-                                <input type="date" name="mou_berlaku_sampai" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                                <label for="industri-create-mou-berlaku" class="block text-sm font-bold text-slate-700 mb-2">Masa Berlaku MoU Sampai</label>
+                                <input id="industri-create-mou-berlaku" type="date" name="mou_berlaku_sampai" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                             </div>
 
-                            <!-- Jurusan Afiliasi Checkboxes -->
-                            <div class="md:col-span-2">
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Program Keahlian Terkait (PKL)</label>
-                                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 p-3 bg-slate-50 border border-slate-200 rounded-xl">
+                            <div class="sm:col-span-2">
+                                <label class="block text-sm font-bold text-slate-700 mb-2">Program Keahlian Terkait (PKL)</label>
+                                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 p-4 bg-slate-50 border border-slate-200 rounded-xl">
                                     @foreach($jurusans as $j)
-                                    <label class="flex items-center gap-2 text-xs text-slate-700 font-medium cursor-pointer">
+                                    <label class="flex items-center gap-2 text-sm text-slate-700 font-medium cursor-pointer">
                                         <input type="checkbox" name="jurusan_ids[]" value="{{ $j->id }}" class="rounded text-blue-600 focus:ring-blue-500 h-4 w-4">
                                         <span>{{ $j->kode }}</span>
                                     </label>
@@ -803,49 +884,43 @@
                                 </div>
                             </div>
 
-                            <!-- Kontak PIC Nama -->
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Nama PIC / Mentor Lapangan *</label>
-                                <input type="text" name="kontak_nama" required placeholder="Contoh: Hendra Gunawan, S.T." class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                                <label for="industri-create-pic" class="block text-sm font-bold text-slate-700 mb-2">Nama PIC / Mentor Lapangan <span class="text-rose-500">*</span></label>
+                                <input id="industri-create-pic" type="text" name="kontak_nama" required placeholder="Contoh: Hendra Gunawan, S.T." class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                             </div>
 
-                            <!-- Kontak Jabatan -->
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Jabatan PIC</label>
-                                <input type="text" name="kontak_jabatan" placeholder="Contoh: Head of HR & Training" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                                <label for="industri-create-jabatan" class="block text-sm font-bold text-slate-700 mb-2">Jabatan PIC</label>
+                                <input id="industri-create-jabatan" type="text" name="kontak_jabatan" placeholder="Contoh: Head of HR & Training" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                             </div>
 
-                            <!-- No HP / WA -->
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">No. HP / WhatsApp *</label>
-                                <input type="text" name="kontak_no_hp" required placeholder="+62 812-xxxx-xxxx" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                                <label for="industri-create-hp" class="block text-sm font-bold text-slate-700 mb-2">No. HP / WhatsApp <span class="text-rose-500">*</span></label>
+                                <input id="industri-create-hp" type="text" name="kontak_no_hp" required placeholder="+62 812-xxxx-xxxx" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                             </div>
 
-                            <!-- Email PIC -->
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Email Resmi PIC *</label>
-                                <input type="email" name="kontak_email" required placeholder="hrd@perusahaan.co.id" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                                <label for="industri-create-email" class="block text-sm font-bold text-slate-700 mb-2">Email Resmi PIC <span class="text-rose-500">*</span></label>
+                                <input id="industri-create-email" type="email" name="kontak_email" required placeholder="hrd@perusahaan.co.id" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                             </div>
 
-                            <!-- Total Kuota -->
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Total Kuota Penerimaan Siswa *</label>
-                                <input type="number" name="kuota" required value="6" min="1" max="50" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                                <label for="industri-create-kuota" class="block text-sm font-bold text-slate-700 mb-2">Total Kuota Penerimaan Siswa <span class="text-rose-500">*</span></label>
+                                <input id="industri-create-kuota" type="number" name="kuota" required value="6" min="1" max="50" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                             </div>
 
-                            <div class="sm:col-span-2 p-3 bg-blue-50 border border-blue-100 rounded-xl text-[11px] text-blue-700">
+                            <div class="sm:col-span-2 p-4 bg-blue-50 border border-blue-100 rounded-xl text-xs text-blue-700">
                                 Jumlah siswa terisi dihitung otomatis dari penempatan PKL yang sudah disetujui.
                             </div>
-                            <!-- Pembimbing Sekolah -->
+
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Pembimbing Sekolah</label>
-                                <input type="text" name="pembimbing_nama" placeholder="Contoh: Ir. Dian Hendrawan, M.T." class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                                <label for="industri-create-pembimbing" class="block text-sm font-bold text-slate-700 mb-2">Pembimbing Sekolah</label>
+                                <input id="industri-create-pembimbing" type="text" name="pembimbing_nama" placeholder="Contoh: Ir. Dian Hendrawan, M.T." class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                             </div>
 
-                            <!-- Status Kemitraan -->
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Status Kemitraan *</label>
-                                <select name="status_kemitraan" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 bg-white">
+                                <label for="industri-create-status" class="block text-sm font-bold text-slate-700 mb-2">Status Kemitraan <span class="text-rose-500">*</span></label>
+                                <select id="industri-create-status" name="status_kemitraan" required class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                                     <option value="aktif" selected>Aktif Tersedia</option>
                                     <option value="baru">Kemitraan Baru</option>
                                     <option value="perlu_evaluasi">Perlu Evaluasi</option>
@@ -854,12 +929,11 @@
                         </div>
                     </div>
 
-                    <!-- Footer Buttons -->
-                    <div class="bg-slate-50 px-6 py-4 flex items-center justify-end gap-2 border-t border-slate-100">
-                        <button type="button" @click="createModalOpen = false" class="px-4 py-2 bg-white border border-slate-200 text-slate-700 text-xs font-semibold rounded-xl hover:bg-slate-100">
+                    <div class="p-7 bg-slate-50/70 border-t border-slate-100 flex items-center justify-end gap-3">
+                        <button type="button" @click="createModalOpen = false" class="px-5 py-3 bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 rounded-xl text-sm font-semibold transition">
                             Batal
                         </button>
-                        <button type="submit" class="px-4 py-2 bg-[#0f2942] hover:bg-[#1a385c] text-white text-xs font-bold rounded-xl shadow-xs">
+                        <button type="submit" class="px-6 py-3 bg-[#0f2942] hover:bg-[#1a385c] text-white rounded-xl text-sm font-bold shadow-xs transition">
                             Simpan Mitra Industri
                         </button>
                     </div>
@@ -872,7 +946,7 @@
     <div x-show="detailModalOpen" 
          x-cloak
          class="fixed inset-0 z-50 overflow-y-auto" 
-         role="dialog" aria-modal="true">
+         role="dialog" aria-modal="true" aria-labelledby="industri-detail-title">
         <div class="fixed inset-0 bg-slate-900/60 transition-opacity" @click="detailModalOpen = false"></div>
 
         <div class="flex min-h-screen items-center justify-center p-4 text-center sm:p-6">
@@ -885,14 +959,14 @@
                                  x-text="activeIndustri?.initials || 'PT'">
                             </div>
                             <div>
-                                <h3 class="font-extrabold text-slate-900 text-lg" x-text="activeIndustri?.nama"></h3>
-                                <div class="text-xs text-slate-500 mt-0.5" x-text="(activeIndustri?.bidang_usaha || '') + ' • Wilayah ' + (activeIndustri?.wilayah || 'Bogor')"></div>
+                                <h3 id="industri-detail-title" class="font-extrabold text-slate-900 text-lg" x-text="activeIndustri?.nama"></h3>
+                                <div class="text-xs text-slate-500 mt-0.5" x-text="[activeIndustri?.bidang_usaha, activeIndustri?.wilayah ? 'Wilayah ' + activeIndustri.wilayah : null].filter(Boolean).join(' • ') || '-'"></div>
                             </div>
                         </div>
                         <div class="flex items-center gap-2">
                             <span class="px-2.5 py-1 rounded-lg text-xs font-bold uppercase bg-emerald-50 text-emerald-700 border border-emerald-200"
                                   x-text="activeIndustri?.status_kemitraan?.replace('_', ' ') || 'Aktif'"></span>
-                            <button type="button" @click="detailModalOpen = false" class="text-slate-400 hover:text-slate-600 text-xl font-bold ml-2">&times;</button>
+                            <button type="button" @click="detailModalOpen = false" aria-label="Tutup detail mitra industri" class="text-slate-400 hover:text-slate-600 text-xl font-bold ml-2 p-2 rounded-xl hover:bg-slate-100 transition">&times;</button>
                         </div>
                     </div>
 
@@ -903,12 +977,9 @@
                             <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
                                 LEGALITAS &amp; DOKUMEN MOU
                             </div>
-                            <div class="text-xs font-bold text-slate-900" x-text="activeIndustri?.no_mou || '421.5/MOU-DUDI/SMKELL/2024'"></div>
+                            <div class="text-xs font-bold text-slate-900" x-text="activeIndustri?.no_mou || '-'"></div>
                             <div class="text-[11px] text-slate-500 mt-1">
                                 Masa Berlaku: <span class="font-semibold text-slate-800" x-text="activeIndustri?.mou_berlaku_sampai ? new Date(activeIndustri.mou_berlaku_sampai).toLocaleDateString('id-ID', {day: 'numeric', month: 'long', year: 'numeric'}) : '-'"></span>
-                            </div>
-                            <div class="text-[11px] text-emerald-600 font-semibold mt-0.5">
-                                Status Dokumen: MoU Terdaftar Resmi
                             </div>
                         </div>
 
@@ -933,8 +1004,8 @@
                             <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
                                 PIC &amp; MENTOR INDUSTRI
                             </div>
-                            <div class="text-xs font-bold text-slate-900" x-text="activeIndustri?.kontak_nama"></div>
-                            <div class="text-[11px] text-slate-500 mt-0.5" x-text="activeIndustri?.kontak_jabatan || 'Pembimbing Teknis'"></div>
+                            <div class="text-xs font-bold text-slate-900" x-text="activeIndustri?.kontak_nama || '-'"></div>
+                            <div class="text-[11px] text-slate-500 mt-0.5" x-text="activeIndustri?.kontak_jabatan || '-'"></div>
                             <div class="text-[11px] text-blue-600 font-medium mt-1" x-text="'WA/Tel: ' + activeIndustri?.kontak_no_hp"></div>
                             <div class="text-[11px] text-slate-500" x-text="'Email: ' + activeIndustri?.kontak_email"></div>
                         </div>
@@ -944,8 +1015,8 @@
                             <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
                                 PEMBIMBING SEKOLAH &amp; LOKASI
                             </div>
-                            <div class="text-xs font-bold text-slate-900" x-text="activeIndustri?.pembimbing_nama || 'Tim Hubin SMKN 1'"></div>
-                            <div class="text-[11px] text-slate-500 mt-1" x-text="activeIndustri?.alamat"></div>
+                            <div class="text-xs font-bold text-slate-900" x-text="activeIndustri?.pembimbing_nama || '-'"></div>
+                            <div class="text-[11px] text-slate-500 mt-1" x-text="activeIndustri?.alamat || '-'"></div>
                         </div>
 
                         <!-- Box 5: Jurusan Afiliasi -->
@@ -961,7 +1032,7 @@
                                         <span class="text-slate-500" x-text="'- ' + j.nama"></span>
                                     </span>
                                 </template>
-                                <span x-show="!activeIndustri?.jurusans?.length" class="text-xs text-slate-400 italic">Menerima seluruh program keahlian.</span>
+                                <span x-show="!activeIndustri?.jurusans?.length" class="text-xs text-slate-400 italic">Belum ada program keahlian terkait.</span>
                             </div>
                         </div>
                     </div>
@@ -998,7 +1069,7 @@
     <div x-show="editModalOpen" 
          x-cloak
          class="fixed inset-0 z-50 overflow-y-auto" 
-         role="dialog" aria-modal="true">
+         role="dialog" aria-modal="true" aria-labelledby="industri-edit-title">
         <div class="fixed inset-0 bg-slate-900/60 transition-opacity" @click="editModalOpen = false"></div>
 
         <div class="flex min-h-screen items-center justify-center p-4 text-center sm:p-6">
@@ -1016,37 +1087,37 @@
                                     </svg>
                                 </div>
                                 <div>
-                                    <h3 class="font-extrabold text-slate-900 text-base">Edit Mitra Industri DU/DI</h3>
+                                    <h3 id="industri-edit-title" class="font-extrabold text-slate-900 text-base">Edit Mitra Industri DU/DI</h3>
                                     <p class="text-xs text-slate-400">Perbarui informasi profil perusahaan, kuota, dan kontak PIC</p>
                                 </div>
                             </div>
-                            <button type="button" @click="editModalOpen = false" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
+                            <button type="button" @click="editModalOpen = false" aria-label="Tutup modal edit mitra industri" class="text-slate-400 hover:text-slate-600 text-xl font-bold p-2 rounded-xl hover:bg-slate-100 transition">&times;</button>
                         </div>
 
                         <!-- Form Fields Grid -->
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
                             <!-- Nama Industri -->
                             <div class="md:col-span-2">
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Nama Perusahaan / DU-DI *</label>
-                                <input type="text" name="nama" x-model="editForm.nama" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                                <label for="industri-edit-nama" class="block text-xs font-bold text-slate-700 mb-1">Nama Perusahaan / DU-DI *</label>
+                                <input id="industri-edit-nama" type="text" name="nama" x-model="editForm.nama" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                             </div>
 
                             <!-- Logo Industri -->
                             <div class="md:col-span-2">
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Ubah Logo Perusahaan</label>
-                                <input type="file" name="logo" accept="image/*" class="w-full text-xs file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200">
+                                <label for="industri-edit-logo" class="block text-xs font-bold text-slate-700 mb-1">Ubah Logo Perusahaan</label>
+                                <input id="industri-edit-logo" type="file" name="logo" accept="image/*" class="w-full text-xs file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200">
                             </div>
 
                             <!-- Bidang Usaha -->
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Bidang Usaha *</label>
-                                <input type="text" name="bidang_usaha" x-model="editForm.bidang_usaha" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                                <label for="industri-edit-bidang" class="block text-xs font-bold text-slate-700 mb-1">Bidang Usaha *</label>
+                                <input id="industri-edit-bidang" type="text" name="bidang_usaha" x-model="editForm.bidang_usaha" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                             </div>
 
                             <!-- Wilayah -->
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Wilayah / Kota *</label>
-                                <select name="wilayah" x-model="editForm.wilayah" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 bg-white">
+                                <label for="industri-edit-wilayah" class="block text-xs font-bold text-slate-700 mb-1">Wilayah / Kota *</label>
+                                <select id="industri-edit-wilayah" name="wilayah" x-model="editForm.wilayah" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 bg-white">
                                     @foreach($wilayahList as $w)
                                     <option value="{{ $w }}">{{ $w }}</option>
                                     @endforeach
@@ -1055,20 +1126,20 @@
 
                             <!-- Alamat Lengkap -->
                             <div class="md:col-span-2">
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Alamat Lengkap Kantor / Pabrik *</label>
-                                <textarea name="alamat" rows="2" x-model="editForm.alamat" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"></textarea>
+                                <label for="industri-edit-alamat" class="block text-xs font-bold text-slate-700 mb-1">Alamat Lengkap Kantor / Pabrik *</label>
+                                <textarea id="industri-edit-alamat" name="alamat" rows="2" x-model="editForm.alamat" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"></textarea>
                             </div>
 
                             <!-- No MoU -->
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Nomor MoU Kemitraan</label>
-                                <input type="text" name="no_mou" x-model="editForm.no_mou" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                                <label for="industri-edit-mou" class="block text-xs font-bold text-slate-700 mb-1">Nomor MoU Kemitraan</label>
+                                <input id="industri-edit-mou" type="text" name="no_mou" x-model="editForm.no_mou" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                             </div>
 
                             <!-- Masa Berlaku MoU -->
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Masa Berlaku MoU Sampai</label>
-                                <input type="date" name="mou_berlaku_sampai" x-model="editForm.mou_berlaku_sampai" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                                <label for="industri-edit-mou-berlaku" class="block text-xs font-bold text-slate-700 mb-1">Masa Berlaku MoU Sampai</label>
+                                <input id="industri-edit-mou-berlaku" type="date" name="mou_berlaku_sampai" x-model="editForm.mou_berlaku_sampai" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                             </div>
 
                             <!-- Jurusan Afiliasi Checkboxes -->
@@ -1091,32 +1162,32 @@
 
                             <!-- Kontak PIC Nama -->
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Nama PIC / Mentor Lapangan *</label>
-                                <input type="text" name="kontak_nama" x-model="editForm.kontak_nama" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                                <label for="industri-edit-pic" class="block text-xs font-bold text-slate-700 mb-1">Nama PIC / Mentor Lapangan *</label>
+                                <input id="industri-edit-pic" type="text" name="kontak_nama" x-model="editForm.kontak_nama" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                             </div>
 
                             <!-- Kontak Jabatan -->
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Jabatan PIC</label>
-                                <input type="text" name="kontak_jabatan" x-model="editForm.kontak_jabatan" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                                <label for="industri-edit-jabatan" class="block text-xs font-bold text-slate-700 mb-1">Jabatan PIC</label>
+                                <input id="industri-edit-jabatan" type="text" name="kontak_jabatan" x-model="editForm.kontak_jabatan" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                             </div>
 
                             <!-- No HP / WA -->
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">No. HP / WhatsApp *</label>
-                                <input type="text" name="kontak_no_hp" x-model="editForm.kontak_no_hp" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                                <label for="industri-edit-hp" class="block text-xs font-bold text-slate-700 mb-1">No. HP / WhatsApp *</label>
+                                <input id="industri-edit-hp" type="text" name="kontak_no_hp" x-model="editForm.kontak_no_hp" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                             </div>
 
                             <!-- Email PIC -->
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Email Resmi PIC *</label>
-                                <input type="email" name="kontak_email" x-model="editForm.kontak_email" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                                <label for="industri-edit-email" class="block text-xs font-bold text-slate-700 mb-1">Email Resmi PIC *</label>
+                                <input id="industri-edit-email" type="email" name="kontak_email" x-model="editForm.kontak_email" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                             </div>
 
                             <!-- Total Kuota -->
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Total Kuota Penerimaan Siswa *</label>
-                                <input type="number" name="kuota" x-model="editForm.kuota" required min="1" max="50" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                                <label for="industri-edit-kuota" class="block text-xs font-bold text-slate-700 mb-1">Total Kuota Penerimaan Siswa *</label>
+                                <input id="industri-edit-kuota" type="number" name="kuota" x-model="editForm.kuota" required min="1" max="50" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                             </div>
 
                             <div class="sm:col-span-2 p-3 bg-blue-50 border border-blue-100 rounded-xl text-[11px] text-blue-700">
@@ -1124,14 +1195,14 @@
                             </div>
                             <!-- Pembimbing Sekolah -->
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Pembimbing Sekolah</label>
-                                <input type="text" name="pembimbing_nama" x-model="editForm.pembimbing_nama" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                                <label for="industri-edit-pembimbing" class="block text-xs font-bold text-slate-700 mb-1">Pembimbing Sekolah</label>
+                                <input id="industri-edit-pembimbing" type="text" name="pembimbing_nama" x-model="editForm.pembimbing_nama" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                             </div>
 
                             <!-- Status Kemitraan -->
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Status Kemitraan *</label>
-                                <select name="status_kemitraan" x-model="editForm.status_kemitraan" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 bg-white">
+                                <label for="industri-edit-status" class="block text-xs font-bold text-slate-700 mb-1">Status Kemitraan *</label>
+                                <select id="industri-edit-status" name="status_kemitraan" x-model="editForm.status_kemitraan" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 bg-white">
                                     <option value="aktif">Aktif Tersedia</option>
                                     <option value="baru">Kemitraan Baru</option>
                                     <option value="perlu_evaluasi">Perlu Evaluasi</option>
@@ -1158,7 +1229,7 @@
     <div x-show="kuotaModalOpen" 
          x-cloak
          class="fixed inset-0 z-50 overflow-y-auto" 
-         role="dialog" aria-modal="true">
+         role="dialog" aria-modal="true" aria-labelledby="industri-kuota-title">
         <div class="fixed inset-0 bg-slate-900/60 transition-opacity" @click="kuotaModalOpen = false"></div>
 
         <div class="flex min-h-screen items-center justify-center p-4 text-center sm:p-6">
@@ -1174,17 +1245,17 @@
                                     </svg>
                                 </div>
                                 <div>
-                                    <h3 class="font-extrabold text-slate-900 text-base">Sesuaikan Kuota Siswa</h3>
+                                    <h3 id="industri-kuota-title" class="font-extrabold text-slate-900 text-base">Sesuaikan Kuota Siswa</h3>
                                     <p class="text-xs text-slate-400" x-text="activeKuotaIndustri?.nama"></p>
                                 </div>
                             </div>
-                            <button type="button" @click="kuotaModalOpen = false" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
+                            <button type="button" @click="kuotaModalOpen = false" aria-label="Tutup modal kuota" class="text-slate-400 hover:text-slate-600 text-xl font-bold p-2 rounded-xl hover:bg-slate-100 transition">&times;</button>
                         </div>
 
                         <div class="space-y-4 mt-4">
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Total Daya Tampung Kuota (Siswa) *</label>
-                                <input type="number" 
+                                <label for="industri-kuota-input" class="block text-xs font-bold text-slate-700 mb-1">Total Daya Tampung Kuota (Siswa) *</label>
+                                <input id="industri-kuota-input" type="number" 
                                        name="kuota" 
                                        x-model="kuotaForm.kuota"
                                        required 
@@ -1245,7 +1316,7 @@ function industriApp() {
             id: null,
             nama: '',
             bidang_usaha: '',
-            wilayah: 'Bogor',
+            wilayah: '',
             alamat: '',
             no_mou: '',
             mou_berlaku_sampai: '',
@@ -1304,7 +1375,7 @@ function industriApp() {
                 id: industri.id,
                 nama: industri.nama || '',
                 bidang_usaha: industri.bidang_usaha || '',
-                wilayah: industri.wilayah || 'Bogor',
+                wilayah: industri.wilayah || '',
                 alamat: industri.alamat || '',
                 no_mou: industri.no_mou || '',
                 mou_berlaku_sampai: dateFormatted,
