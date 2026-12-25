@@ -122,6 +122,8 @@ Route::prefix('admin')->name('admin.')->middleware('admin.only')->group(function
 
 Route::prefix('pembimbing')->name('pembimbing.')->middleware(['auth', 'role.only:pembimbing'])->group(function () {
     Route::get('/', fn () => redirect()->route('pembimbing.murid.index'));
+    Route::get('/profile', [ProfileController::class, 'showPembimbing'])->name('profile');
+    Route::put('/profile', [ProfileController::class, 'updatePembimbing'])->name('profile.update');
     Route::get('/daftar-murid', [PembimbingDashboardController::class, 'index'])->name('murid.index');
     Route::get('/daftar-murid/export', [PembimbingDashboardController::class, 'exportRekap'])->name('murid.export');
     Route::get('/jurnal', [PembimbingDashboardController::class, 'jurnal'])->name('jurnal.index');
@@ -161,6 +163,8 @@ Route::prefix('kaprog')->name('kaprog.')->middleware(['auth', 'role.only:kaprog'
 // Wali Kelas Routes
 Route::prefix('wali-kelas')->name('wali-kelas.')->middleware(['auth', 'role.only:wali-kelas'])->group(function () {
     Route::get('/', fn() => redirect()->route('wali-kelas.murid.index'));
+    Route::get('/profile', [ProfileController::class, 'showWaliKelas'])->name('profile');
+    Route::put('/profile', [ProfileController::class, 'updateWaliKelas'])->name('profile.update');
 
     // Murid PKL Dashboard
     Route::get('/daftar-murid', [WaliKelasMuridController::class, 'index'])->name('murid.index');

@@ -99,7 +99,7 @@
                 </div>
             </div>
 
-            <div class="flex items-center gap-2.5 rounded-xl px-2 py-1.5">
+            <a href="{{ route('wali-kelas.profile') }}" class="flex items-center gap-2.5 rounded-xl px-2 py-1.5 hover:bg-slate-50 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1d516b]" aria-label="Buka profil {{ $headerName }}">
                 @if($avatarUrl)
                     <img src="{{ $avatarUrl }}" alt="Foto {{ $headerName }}" width="36" height="36" class="w-9 h-9 rounded-full object-cover border border-slate-200 shrink-0">
                 @else
@@ -111,7 +111,7 @@
                     <div class="text-xs font-bold text-slate-900 leading-tight">{{ $headerName }}</div>
                     <div class="text-[11px] font-medium text-slate-500 leading-tight mt-0.5">{{ $headerSub }}</div>
                 </div>
-            </div>
+            </a>
         </div>
     </header>
 

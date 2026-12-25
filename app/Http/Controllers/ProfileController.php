@@ -33,6 +33,30 @@ class ProfileController extends Controller
         return redirect()->route('kaprog.profile')->with('success', 'Profil berhasil diperbarui.');
     }
 
+    public function showPembimbing(Request $request)
+    {
+        return view('pembimbing.profile.index', ['user' => $request->user()]);
+    }
+
+    public function updatePembimbing(Request $request)
+    {
+        $this->saveProfile($request);
+
+        return redirect()->route('pembimbing.profile')->with('success', 'Profil berhasil diperbarui.');
+    }
+
+    public function showWaliKelas(Request $request)
+    {
+        return view('wali-kelas.profile.index', ['user' => $request->user()]);
+    }
+
+    public function updateWaliKelas(Request $request)
+    {
+        $this->saveProfile($request);
+
+        return redirect()->route('wali-kelas.profile')->with('success', 'Profil berhasil diperbarui.');
+    }
+
     private function saveProfile(Request $request): void
     {
         $user = $request->user();
