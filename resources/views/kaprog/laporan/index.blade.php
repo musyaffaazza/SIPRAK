@@ -96,53 +96,6 @@
         </div>
     </div>
 
-    <!-- KOTAK 4: Alur Verifikasi & Persetujuan Berkas (Approval Funnel) -->
-    <div class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-7 shadow-2xs">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
-            <div>
-                <h3 class="font-extrabold text-base sm:text-lg text-slate-900 tracking-tight">
-                    Alur Verifikasi &amp; Persetujuan Berkas (Approval Funnel)
-                </h3>
-                <p class="text-xs text-slate-500 mt-0.5">
-                    Pemantauan gerbang validasi mulai dari registrasi formulir hingga konfirmasi penempatan aktif di DUDI.
-                </p>
-            </div>
-            <span class="inline-flex items-center px-3 py-1 bg-slate-100 text-slate-700 border border-slate-200/80 rounded-lg text-xs font-bold shrink-0 self-start sm:self-auto">
-                Status: Finalisasi Batch 1
-            </span>
-        </div>
-
-        <!-- Funnel Steps List -->
-        <div class="bg-slate-50/80 border border-slate-200/70 rounded-2xl p-5 sm:p-6 space-y-4">
-            @foreach($funnelSteps as $f)
-            <div class="space-y-1.5">
-                <!-- Step Title & Count -->
-                <div class="flex items-center justify-between text-xs sm:text-[13px] font-bold text-slate-900">
-                    <div class="flex items-center gap-2.5 min-w-0">
-                        <span class="w-5 h-5 rounded-full {{ $f['step'] == 5 ? 'bg-emerald-600' : 'bg-[#0f2942]' }} text-white text-[11px] font-extrabold flex items-center justify-center shrink-0">
-                            {{ $f['step'] }}
-                        </span>
-                        <span class="truncate">{{ $f['title'] }}</span>
-                    </div>
-                    <span class="shrink-0 text-slate-900 ml-2 font-bold">{{ $f['count_text'] }}</span>
-                </div>
-
-                <!-- Progress Bar Track -->
-                <div class="w-full bg-slate-200/80 h-2 rounded-full overflow-hidden">
-                    <div class="{{ $f['bar_color'] }} h-full rounded-full transition-all duration-700"
-                         style="width: {{ $f['percentage'] }}%;"></div>
-                </div>
-
-                <!-- Sub-description & Drop-off info -->
-                <div class="flex items-center justify-between text-[11px] pt-0.5">
-                    <span class="text-slate-500 font-normal">{{ $f['subtext'] }}</span>
-                    <span class="{{ $f['status_class'] }} font-semibold shrink-0 ml-2">{{ $f['status_label'] }}</span>
-                </div>
-            </div>
-            @endforeach
-        </div>
-    </div>
-
     <!-- KOTAK 5: Distribusi Nilai Akhir PKL (Asesmen Terpadu DUDI & Sekolah) -->
     <div class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-7 shadow-2xs">
         <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-5">

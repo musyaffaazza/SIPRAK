@@ -326,7 +326,7 @@
                         </th>
                         <th class="py-3.5 px-4">NIP / NUPTK</th>
                         <th class="py-3.5 px-4">NAMA GURU</th>
-                        <th class="py-3.5 px-4">ROLE (MULTI-PENUGASAN)</th>
+                        <th class="py-3.5 px-4">ROLE</th>
                         <th class="py-3.5 px-4">KELAS / JURUSAN DIAMPU</th>
                         <th class="py-3.5 pr-6 pl-4 text-right">AKSI</th>
                     </tr>
@@ -383,7 +383,7 @@
                                 </div>
                             </td>
 
-                            <!-- Role (Multi-Penugasan) Badges -->
+                            <!-- Role Badges -->
                             <td class="py-4 px-4">
                                 <div class="flex flex-wrap items-center gap-1.5 max-w-sm">
                                     @php

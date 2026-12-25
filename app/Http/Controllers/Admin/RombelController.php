@@ -112,10 +112,11 @@ class RombelController extends Controller
             'jumlah_siswa' => 'required|integer|min:1|max:50',
             'siswa_terdata' => 'nullable|integer|min:0|max:50',
             'tahun_ajaran' => 'required|string|max:15',
-            'semester' => 'required|string|max:30',
+            'semester' => 'nullable|string|max:30',
             'status' => 'required|in:aktif,nonaktif',
         ]);
 
+        $validated['semester'] = $validated['semester'] ?? 'Ganjil';
         $validated['nama_kode'] = $validated['nama_rombel'];
         if (!array_key_exists('siswa_terdata', $validated) || $validated['siswa_terdata'] === null) {
             $validated['siswa_terdata'] = 0;
@@ -164,10 +165,11 @@ class RombelController extends Controller
             'jumlah_siswa' => 'required|integer|min:1|max:50',
             'siswa_terdata' => 'nullable|integer|min:0|max:50',
             'tahun_ajaran' => 'required|string|max:15',
-            'semester' => 'required|string|max:30',
+            'semester' => 'nullable|string|max:30',
             'status' => 'required|in:aktif,nonaktif',
         ]);
 
+        $validated['semester'] = $validated['semester'] ?? ($rombel->semester ?: 'Ganjil');
         $validated['nama_kode'] = $validated['nama_rombel'];
         if (!array_key_exists('siswa_terdata', $validated) || $validated['siswa_terdata'] === null) {
             $validated['siswa_terdata'] = 0;
