@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Daftar Murid PKL — Wali Kelas | SIPRAK')</title>
-    <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
+    <link rel="icon" type="image/png" href="{{ asset('images/logo-siprak.png') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -60,12 +60,11 @@
             </button>
 
             <a href="{{ route('wali-kelas.murid.index') }}" class="flex items-center gap-2.5">
-                <img src="{{ asset('image/logo_skiell.jpeg') }}"
-                     alt="Logo SMK Negeri 1 Gunungputri"
-                     width="34"
-                     height="34"
-                     class="w-8 h-8 rounded-full object-cover border border-slate-200 shrink-0"
-                     onerror="this.onerror=null; this.src='{{ asset('images/logo.png') }}';">
+                <img src="{{ asset('images/logo-siprak.png') }}"
+                     alt="Logo SIPRAK SMK Negeri 1 Gunungputri"
+                     width="36"
+                     height="36"
+                     class="w-9 h-9 object-contain shrink-0">
                 <span class="text-base font-extrabold tracking-tight text-[#0f2942]">SIPRAK</span>
             </a>
 

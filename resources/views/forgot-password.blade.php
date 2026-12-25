@@ -15,7 +15,7 @@
 <body class="min-h-screen bg-slate-50 flex items-center justify-center p-4">
     <main class="w-full max-w-[560px] rounded-2xl border border-slate-200 bg-white px-6 py-10 shadow-xl sm:px-9">
         <div class="text-center">
-            <img src="{{ asset('images/logo.png') }}" alt="Logo sekolah" class="mx-auto mb-5 h-20 w-20 object-contain" onerror="this.onerror=null; this.src='{{ asset('logo.png') }}';">
+            <img src="{{ asset('images/logo-siprak.png') }}" alt="Logo SIPRAK" class="mx-auto mb-5 h-24 w-24 object-contain">
             <h1 class="text-3xl font-extrabold tracking-tight text-[#0f2942]">Reset Kata Sandi</h1>
             <p class="mx-auto mt-3 max-w-md text-base leading-relaxed text-slate-500">Masukkan USER ID dan password lama, lalu buat password baru.</p>
         </div>

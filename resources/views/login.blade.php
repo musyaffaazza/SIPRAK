@@ -5,7 +5,7 @@
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>SIPRAK - SMKN 1 Gunungputri | Portal Masuk</title>
-    <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
+    <link rel="icon" type="image/png" href="{{ asset('images/logo-siprak.png') }}">
 
     <!-- Google Fonts: Plus Jakarta Sans -->
     <link href="https://fonts.googleapis.com" rel="preconnect">
@@ -29,10 +29,9 @@
 
             <!-- Institutional Branding Header -->
             <header class="flex flex-col items-center text-center mb-6" data-purpose="school-brand-header">
-                <img alt="Logo SMK Negeri 1 Gunungputri"
-                     class="w-16 h-16 object-contain mb-3"
-                     src="{{ asset('images/logo.png') }}"
-                     onerror="this.onerror=null; this.src='{{ asset('logo.png') }}';"
+                <img alt="Logo SIPRAK SMK Negeri 1 Gunungputri"
+                     class="w-24 h-24 object-contain mb-3"
+                     src="{{ asset('images/logo-siprak.png') }}"
                 >
                 <div class="flex items-center justify-center gap-2 mb-1">
                     <span class="text-xs font-bold tracking-wider text-brand-700 uppercase">SMK Negeri 1 Gunungputri</span>

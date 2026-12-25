@@ -6,7 +6,7 @@
             <x-icons.icon name="dashboard" class="h-5 w-5" />
         </button>
         <a href="{{ route('siswa.dashboard') }}" class="flex items-center gap-2.5">
-            <img src="{{ asset('image/logo_skiell.jpeg') }}" alt="Logo SIPRAK" width="34" height="34" class="h-8 w-8 rounded-full border border-slate-200 object-cover">
+            <img src="{{ asset('images/logo-siprak.png') }}" alt="Logo SIPRAK" width="36" height="36" class="h-9 w-9 object-contain shrink-0">
             <span class="text-base font-extrabold tracking-tight text-[#0f2942]">{{ $title }}</span>
         </a>
     </div>
