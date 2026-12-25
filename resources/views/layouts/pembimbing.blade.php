@@ -62,7 +62,11 @@
             <span class="hidden sm:inline text-xs font-medium text-slate-500">SMK Negeri 1 Gunungputri</span>
         </div>
 
-        <div class="flex items-center gap-3 sm:gap-4">
+         <div class="flex items-center gap-3 sm:gap-4">
+             <button type="button" onclick="toggleTheme()" class="theme-toggle h-10 w-10 rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50" aria-label="Ganti mode terang atau gelap" title="Ganti mode tampilan">
+                 <span class="text-lg" aria-hidden="true">☾</span>
+             </button>
+
             <div class="relative">
                 <button type="button"
                         id="pembimbing-notif-toggle"

@@ -18,10 +18,7 @@
             </p>
         </div>
 
-        <div class="text-left md:text-right shrink-0">
-            <div class="text-[11px] font-semibold text-slate-400">Tahun Ajaran Aktif</div>
-            <div class="text-xs font-bold text-slate-900 mt-0.5">{{ $tahunAjaranAktif }} • {{ $semesterAktif }}</div>
-        </div>
+
     </div>
 
     <!-- 3 KPI Stat Cards -->
@@ -31,8 +28,7 @@
             <div>
                 <div class="text-xs font-medium text-slate-500">Total Rombel Aktif</div>
                 <div class="text-2xl font-black text-slate-900 mt-1 leading-tight">{{ $totalRombelAktif }} Rombel</div>
-                <div class="text-[11px] font-medium text-slate-400 mt-1">Tingkat XII</div>
-            </div>
+               </div>
             <div class="w-11 h-11 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0 border border-sky-100/80">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
@@ -45,7 +41,7 @@
             <div>
                 <div class="text-xs font-medium text-slate-500">Siswa Terdaftar</div>
                 <div class="text-2xl font-black text-slate-900 mt-1 leading-tight">{{ number_format($totalSiswaTerdaftar, 0, ',', '.') }} Siswa</div>
-                <div class="text-[11px] font-medium text-slate-400 mt-1">Total siswa di rombel aktif</div>
+
             </div>
             <div class="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0 border border-indigo-100/80">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -59,10 +55,7 @@
             <div>
                 <div class="text-xs font-medium text-slate-500">Wali Kelas Terpetakan</div>
                 <div class="text-2xl font-black text-slate-900 mt-1 leading-tight">{{ $totalWaliKelas }} Guru</div>
-                <div class="text-[11px] font-semibold text-emerald-600 mt-1 flex items-center gap-1">
-                    <span>✓</span>
-                    <span>{{ $persentaseWali }}% Terpenuhi</span>
-                </div>
+
             </div>
             <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 border border-amber-100/80">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -295,11 +288,7 @@
             </table>
         </div>
 
-        <x-slide-pagination
-            :paginator="$rombels"
-            label="Rombel"
-            wrapper-class="px-6 py-4 border-t border-slate-100 bg-slate-50/70"
-        />
+
     </div>
 
 
@@ -408,12 +397,22 @@
                                     <label class="block text-sm font-bold text-slate-700">Wali Kelas</label>
                                     <span class="text-[11px] text-sky-600 font-medium">Sinkron otomatis ke Master Data Guru</span>
                                 </div>
-                                <select name="wali_kelas_guru_id" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
-                                    <option value="">-- Pilih Guru Sebagai Wali Kelas --</option>
-                                    @foreach($gurus as $g)
-                                        <option value="{{ $g->id }}">{{ $g->nama }} (NIP: {{ $g->nip ?: '-' }})</option>
-                                    @endforeach
-                                </select>
+                                <div x-data="waliKelasPicker(false)" @click.outside="open = false" class="relative">
+                                    <input type="hidden" name="wali_kelas_guru_id" :value="selected">
+                                    <input id="wali-kelas-search-create" type="search" x-model="query" @focus="open = true" @keydown.escape="open = false" autocomplete="off" placeholder="Cari nama atau NIP guru..." class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                                    <div x-show="open" x-cloak class="absolute z-30 mt-1 w-full overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl">
+                                        <button type="button" @click="choose('', '')" class="w-full px-4 py-3 text-left text-sm text-slate-500 hover:bg-slate-50">Tanpa Wali Kelas</button>
+                                        <div class="max-h-56 overflow-y-auto p-1">
+                                            <template x-for="guru in filtered" :key="guru.id">
+                                                <button type="button" @click="choose(guru.id, guru.nama)" class="flex w-full items-center justify-between gap-3 rounded-lg px-3 py-3 text-left text-sm hover:bg-sky-50">
+                                                    <span class="font-semibold text-slate-800" x-text="guru.nama"></span>
+                                                    <span class="shrink-0 text-xs text-slate-400" x-text="guru.nip || 'NIP tidak tersedia'"></span>
+                                                </button>
+                                            </template>
+                                            <div x-show="filtered.length === 0" class="px-3 py-3 text-sm text-slate-500">Guru tidak ditemukan.</div>
+                                        </div>
+                                    </div>
+                                </div>
                                 <p class="text-[11px] text-slate-400 mt-1">Guru yang dipilih akan secara otomatis ditetapkan sebagai Wali Kelas dan tersinkronisasi ke Master Data Guru.</p>
                             </div>
 
@@ -558,12 +557,22 @@
                                     <label class="block text-xs font-bold text-slate-700">Wali Kelas</label>
                                     <span class="text-[11px] text-sky-600 font-medium">Sinkron otomatis ke Master Data Guru</span>
                                 </div>
-                                <select name="wali_kelas_guru_id" x-model="editData.wali_kelas_guru_id" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
-                                    <option value="">-- Tanpa Wali Kelas --</option>
-                                    @foreach($gurus as $g)
-                                        <option value="{{ $g->id }}">{{ $g->nama }} (NIP: {{ $g->nip ?: '-' }})</option>
-                                    @endforeach
-                                </select>
+                                <div x-data="waliKelasPicker(true)" @click.outside="open = false" class="relative">
+                                    <input type="hidden" name="wali_kelas_guru_id" :value="selected">
+                                    <input id="wali-kelas-search-edit" type="search" x-model="query" @focus="open = true" @keydown.escape="open = false" autocomplete="off" placeholder="Cari nama atau NIP guru..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                                    <div x-show="open" x-cloak class="absolute z-30 mt-1 w-full overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl">
+                                        <button type="button" @click="choose('', '')" class="w-full px-3 py-2.5 text-left text-xs text-slate-500 hover:bg-slate-50">Tanpa Wali Kelas</button>
+                                        <div class="max-h-52 overflow-y-auto p-1">
+                                            <template x-for="guru in filtered" :key="guru.id">
+                                                <button type="button" @click="choose(guru.id, guru.nama)" class="flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-left text-xs hover:bg-sky-50">
+                                                    <span class="font-semibold text-slate-800" x-text="guru.nama"></span>
+                                                    <span class="shrink-0 text-[10px] text-slate-400" x-text="guru.nip || 'NIP tidak tersedia'"></span>
+                                                </button>
+                                            </template>
+                                            <div x-show="filtered.length === 0" class="px-3 py-3 text-xs text-slate-500">Guru tidak ditemukan.</div>
+                                        </div>
+                                    </div>
+                                </div>
                                 <p class="text-[11px] text-slate-400 mt-1">Mengubah wali kelas di sini akan otomatis memperbarui role dan kelas diampu pada Master Data Guru terkait.</p>
                             </div>
 
@@ -776,6 +785,34 @@
 
 @push('scripts')
 <script>
+    function waliKelasPicker(isEdit) {
+        const gurus = @js($gurus->map(fn ($guru) => ['id' => $guru->id, 'nama' => $guru->nama, 'nip' => $guru->nip])->values());
+        return {
+            open: false,
+            query: '',
+            selected: '',
+            gurus,
+            get filtered() {
+                const query = this.query.trim().toLocaleLowerCase();
+                return this.gurus.filter((guru) => [guru.nama, guru.nip].join(' ').toLocaleLowerCase().includes(query));
+            },
+            init() {
+                if (isEdit) {
+                    this.$watch('$root.editData.wali_kelas_guru_id', (value) => {
+                        this.selected = value || '';
+                        this.query = this.gurus.find((guru) => String(guru.id) === String(value))?.nama || '';
+                    });
+                }
+            },
+            choose(id, nama) {
+                this.selected = id;
+                this.query = nama;
+                if (isEdit) this.$root.editData.wali_kelas_guru_id = id;
+                this.open = false;
+            },
+        };
+    }
+
     function rombelApp() {
         return {
             selectedIds: [],

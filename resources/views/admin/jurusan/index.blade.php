@@ -17,12 +17,6 @@
                 <h1 class="text-2xl font-extrabold text-[#0f2942] tracking-tight">
                     Master Data Jurusan / Program Keahlian
                 </h1>
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase bg-blue-50 text-blue-600 border border-blue-200 shadow-2xs">
-                    <svg class="w-3.5 h-3.5 text-blue-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                    </svg>
-                    SPEKTRUM KURIKULUM MERDEKA
-                </span>
             </div>
             <p class="text-xs text-slate-500 mt-2 max-w-4xl leading-relaxed">
                 Direktori konsentrasi keahlian vokasi, kepala program keahlian (Kaprog), kuota mitra DU/DI, dan capaian pembelajaran PKL di lingkungan SMKN 1 Gunungputri Bogor.
@@ -31,14 +25,6 @@
 
         <!-- Top Right Actions -->
         <div class="flex flex-wrap items-center gap-2.5 shrink-0">
-            <button type="button" 
-                    @click="openMatrixModal()"
-                    class="flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-xl text-xs font-semibold shadow-2xs transition active:scale-98">
-                <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                </svg>
-                <span>Matrika Kemitraan DU/DI</span>
-            </button>
 
             <a href="{{ route('admin.jurusan.export') }}" 
                class="flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-xl text-xs font-semibold shadow-2xs transition active:scale-98">
@@ -77,12 +63,7 @@
                     </svg>
                 </div>
             </div>
-            <div class="mt-4 flex items-center gap-1.5 text-xs font-bold text-emerald-600">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
-                </svg>
-                <span>SMK PK - Pusat Keunggulan</span>
-            </div>
+
         </div>
 
         <!-- Card 2: Siswa Magang Aktif -->
@@ -102,9 +83,7 @@
                     </svg>
                 </div>
             </div>
-            <div class="mt-4 text-xs text-slate-400">
-                Tingkat XII ({{ $semesterAktif }} {{ $tahunAjaranAktif }})
-            </div>
+
         </div>
 
         <!-- Card 3: Total Kemitraan DU/DI -->
@@ -124,9 +103,7 @@
                     </svg>
                 </div>
             </div>
-            <div class="mt-4 text-xs font-medium text-blue-600">
-                Terafiliasi Resmi Hubin SMKN 1
-            </div>
+
         </div>
 
         <!-- Card 4: Keterserapan Industri -->
@@ -146,9 +123,7 @@
                     </svg>
                 </div>
             </div>
-            <div class="mt-4 text-xs font-semibold text-emerald-600">
-                Lulusan Terserap / Mitra Resmi
-            </div>
+
         </div>
     </div>
 
@@ -306,7 +281,7 @@
             $badgeHex = preg_match('/^#[0-9a-fA-F]{6}$/', $rawBadgeColor)
                 ? $rawBadgeColor
                 : ($legacyBadgeColors[$rawBadgeColor] ?? '#3b82f6');
-            $isWhiteBadge = in_array(strtolower($rawBadgeColor), ['white', '#ffffff', '#f1f5f9'], true);
+            $isWhiteBadge = in_array(strtolower($rawBadgeColor), ['white', '#ffffff', '#f8fafc', '#f1f5f9'], true);
             $badgeAccentHex = $isWhiteBadge ? '#94a3b8' : $badgeHex;
             $badgeTextColor = $isWhiteBadge ? '#334155' : '#ffffff';
             $badgeBorderColor = $isWhiteBadge ? '#cbd5e1' : 'transparent';
@@ -330,13 +305,13 @@
 
         <!-- Single Card -->
         <div class="group overflow-hidden bg-white rounded-3xl border border-slate-200/90 shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition duration-200 flex flex-col">
-            <div class="h-1.5" style="background-color:{{ $badgeAccentHex }};"></div>
+            <div class="h-1.5" :style="`background-color: ${cardBadgeAccentColor({{ $jurusan->id }}, '{{ $badgeAccentHex }}')};`"></div>
 
             <div class="p-5 flex-1">
                 <!-- Card Header -->
                 <div class="flex items-start justify-between gap-3 mb-4">
                     <div class="flex items-start gap-3">
-                        <div class="w-12 h-12 rounded-2xl font-black text-sm tracking-wider flex items-center justify-center shrink-0 shadow-sm text-white" style="background-color:{{ $badgeHex }};border:1px solid {{ $badgeBorderColor }};color:{{ $badgeTextColor }};">
+                        <div class="w-12 h-12 rounded-2xl font-black text-sm tracking-wider flex items-center justify-center shrink-0 shadow-sm text-white" :style="`background-color: ${cardBadgeColor({{ $jurusan->id }}, '{{ $badgeHex }}')}; border: 1px solid ${cardBadgeBorderColor({{ $jurusan->id }}, '{{ $badgeBorderColor }}')}; color: ${cardBadgeTextColor({{ $jurusan->id }}, '{{ $badgeTextColor }}')};`">
                             {{ $jurusan->kode }}
                         </div>
 
@@ -416,7 +391,7 @@
                             <span class="font-extrabold text-slate-900">{{ $kuotaTerisi }} / {{ $kuotaTotal }} siswa</span>
                         </div>
                         <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
-                            <div class="h-2 rounded-full transition-all duration-500" style="width:{{ $persen }}%;background-color:{{ $badgeHex }};"></div>
+                            <div class="h-2 rounded-full transition-all duration-500" :style="`width: {{ $persen }}%; background-color: ${cardBadgeColor({{ $jurusan->id }}, '{{ $badgeHex }}')};`"></div>
                         </div>
                         <div class="flex items-center justify-between text-[11px] mt-1.5">
                             <span class="font-semibold text-emerald-600">{{ $kuotaTotal > 0 ? $statusSerap : 'Belum Ada Mitra' }}</span>
@@ -455,11 +430,7 @@
         @endforelse
     </div>
 
-    <x-slide-pagination
-        :paginator="$jurusans"
-        label="konsentrasi keahlian vokasi"
-        wrapper-class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-2xs"
-    />
+
     <!-- ==================== MODALS ==================== -->
 
     <!-- Modal 1: Tambah Jurusan -->
@@ -472,7 +443,7 @@
 
         <div class="flex min-h-screen items-center justify-center p-4 text-center sm:p-6">
             <div class="relative z-10 w-full max-w-xl transform overflow-hidden rounded-2xl bg-white text-left shadow-2xl transition-all">
-                <form action="{{ route('admin.jurusan.store') }}" method="POST">
+                <form action="{{ route('admin.jurusan.store') }}" method="POST" x-data="colorPicker('blue')" @submit="saveLastUsed()">
                     @csrf
                     <div class="p-6">
                         <div class="flex items-center justify-between border-b border-slate-100 pb-4">
@@ -511,14 +482,22 @@
                                 <input type="text" name="bidang" required placeholder="Contoh: Teknologi Informasi & Komunikasi" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                             </div>
 
-                            <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Kepala Program Keahlian (Kaprog)</label>
-                                <select name="kaprog_guru_id" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 bg-white">
-                                    <option value="">-- Pilih Guru Sebagai Kaprog --</option>
-                                    @foreach($gurus as $guru)
-                                    <option value="{{ $guru->id }}">{{ $guru->nama }} (NIP: {{ $guru->nip }})</option>
-                                    @endforeach
-                                </select>
+                            <div x-data="kaprogPicker(false)" @click.outside="open = false" class="relative">
+                                <label for="kaprog-search-create" class="block text-xs font-bold text-slate-700 mb-1">Kepala Program Keahlian (Kaprog)</label>
+                                <input type="hidden" name="kaprog_guru_id" :value="selected">
+                                <input id="kaprog-search-create" type="search" x-model="query" @focus="open = true" @keydown.escape="open = false" autocomplete="off" placeholder="Cari nama atau NIP guru..." class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                                <div x-show="open" x-cloak class="absolute z-30 mt-1 w-full overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl">
+                                    <button type="button" @click="choose('', '')" class="w-full px-3 py-2.5 text-left text-xs text-slate-500 hover:bg-slate-50">Tidak ada Kaprog</button>
+                                    <div class="max-h-52 overflow-y-auto p-1">
+                                        <template x-for="guru in filtered" :key="guru.id">
+                                            <button type="button" @click="choose(guru.id, guru.nama)" class="flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-left text-xs hover:bg-sky-50">
+                                                <span class="font-semibold text-slate-800" x-text="guru.nama"></span>
+                                                <span class="shrink-0 text-[10px] text-slate-400" x-text="guru.nip || 'NIP tidak tersedia'"></span>
+                                            </button>
+                                        </template>
+                                        <div x-show="filtered.length === 0" class="px-3 py-3 text-xs text-slate-500">Guru tidak ditemukan.</div>
+                                    </div>
+                                </div>
                             </div>
 
                             <div class="md:col-span-2 rounded-xl border border-sky-100 bg-sky-50/70 p-3">
@@ -530,20 +509,31 @@
 
 
                             <div class="md:col-span-2">
-                                <label class="block text-xs font-bold text-slate-700 mb-3">Warna Badge</label>
-                                <div class="flex flex-wrap gap-3" x-data="{ selected: 'blue' }">
-                                    <input type="hidden" name="badge_color" x-model="selected">
-                                    @foreach(['blue'=>['#3b82f6','#2563eb','Biru'],'emerald'=>['#10b981','#059669','Hijau'],'red'=>['#ef4444','#dc2626','Merah'],'gray'=>['#64748b','#475569','Abu-abu'],'white'=>['#f8fafc','#64748b','Putih']] as $val=>$meta)
-                                    <button type="button" class="flex flex-col items-center gap-1 cursor-pointer" title="Pilih {{ $meta[2] }}" @click="selected = '{{ $val }}'">
-                                        <span class="relative flex items-center justify-center w-9 h-9 rounded-full shadow-sm transition-all duration-150"
-                                              :style="selected === '{{ $val }}' ? 'background-color: {{ $meta[0] }}; border: 2px solid {{ $meta[1] }}; box-shadow: 0 0 0 3px {{ $meta[1] }}; transform: scale(1.1);' : 'background-color: {{ $meta[0] }}; border: 2px solid {{ $meta[1] }};'"
-                                              :class="selected === '{{ $val }}' ? '' : 'hover:scale-105'">
-                                            <svg x-show="selected === '{{ $val }}'" class="w-4 h-4" :class="selected === 'white' ? 'text-slate-700' : 'text-white'" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
-                                        </span>
-                                        <span class="text-[10px] font-semibold transition-colors" :class="selected === '{{ $val }}' ? 'text-slate-900' : 'text-slate-400'">{{ $meta[2] }}</span>
-                                    </button>
-                                    @endforeach
+                                <label for="badge-color-hex" class="block text-xs font-bold text-slate-700 mb-2">Warna Badge</label>
+                                <input type="hidden" name="badge_color" :value="hex">
+                                <div class="w-full rounded-xl border border-slate-200 bg-white p-2.5 shadow-sm">
+                                    <div class="block">
+                                        <div class="min-w-0">
+                                            <div class="relative block h-36 cursor-crosshair overflow-hidden rounded-md" :style="`background-color: hsl(${hue}, 100%, 50%); background-image: linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, transparent)`" @click="pick($event)" role="slider" aria-label="Pilih saturasi dan kecerahan warna" tabindex="0" @keydown.enter.prevent="pickKeyboard()" @keydown.space.prevent="pickKeyboard()">
+                                                <span class="absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow ring-1 ring-slate-900/40" :style="`left: ${sat}%; top: ${100 - value}%;`"></span>
+                                            </div>
+<input type="range" min="0" max="360" x-model.number="hue" @input="syncFromHsv()" class="mt-2 h-3 w-full cursor-pointer appearance-none rounded-full" :style="`background: linear-gradient(to right, hsl(0 100% 50%), hsl(60 100% 50%), hsl(120 100% 50%), hsl(180 100% 50%), hsl(240 100% 50%), hsl(300 100% 50%), hsl(360 100% 50%));`" aria-label="Pilih rona warna">
+                                        </div>
+                                    </div>
+                                    <div class="mt-3 flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
+                                        <span class="font-mono text-[10px] font-bold uppercase text-slate-400">HEX</span>
+                                        <input id="badge-color-hex" type="text" x-model="hex" @input="normalizeHex()" maxlength="7" pattern="#[0-9A-Fa-f]{6}" class="min-w-0 flex-1 border-0 bg-transparent p-0 font-mono text-xs font-bold uppercase text-slate-700 outline-none focus:ring-0" aria-label="Kode warna hex">
+                                        <button type="button" @click="copyColor()" class="flex h-8 w-8 items-center justify-center rounded-md bg-white text-slate-500 shadow-sm transition hover:text-slate-900" aria-label="Salin kode warna"><svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 8V6a2 2 0 012-2h8a2 2 0 012 2v8a2 2 0 01-2 2h-2M6 8h8a2 2 0 012 2v8a2 2 0 01-2 2H6a2 2 0 01-2-2v-8a2 2 0 012-2z"/></svg></button>
+                                    </div>
+                                    <div class="mt-3 text-[10px] font-semibold text-slate-500">Last Used</div>
+                                    <div class="mt-1 flex items-center gap-2" aria-label="Warna terakhir digunakan">
+                                        <template x-if="lastUsed.length === 0"><span class="text-[10px] text-slate-400">Belum ada warna tersimpan</span></template>
+                                        <template x-for="color in lastUsed" :key="color">
+                                            <button type="button" @click="setHex(color)" class="h-7 w-7 rounded-md border border-slate-200 transition hover:scale-110" :style="`background-color: ${color}`" :aria-label="`Gunakan warna ${color}`"></button>
+                                        </template>
+                                    </div>
                                 </div>
+                                <p class="mt-1.5 text-[11px] text-slate-500">Klik pratinjau untuk memilih warna, atau masukkan kode HEX.</p>
                             </div>
 
                             <div class="md:col-span-2">
@@ -678,11 +668,11 @@
          x-cloak
          class="fixed inset-0 z-50 overflow-y-auto" 
          role="dialog" aria-modal="true">
-        <div class="fixed inset-0 bg-slate-900/60 transition-opacity" @click="editModalOpen = false"></div>
+         <div class="fixed inset-0 bg-slate-900/60 transition-opacity" @click="closeEditModal()"></div>
 
         <div class="flex min-h-screen items-center justify-center p-4 text-center sm:p-6">
             <div class="relative z-10 w-full max-w-xl transform overflow-hidden rounded-2xl bg-white text-left shadow-2xl transition-all">
-                <form :action="'/admin/jurusan/' + editForm.id" method="POST">
+                <form :action="'/admin/jurusan/' + editForm.id" method="POST" x-data="editColorPicker()" @submit="saveLastUsed()">
                     @csrf
                     @method('PUT')
                     <div class="p-6">
@@ -698,7 +688,7 @@
                                     <p class="text-xs text-slate-400">Perbarui informasi jurusan dan kaprog</p>
                                 </div>
                             </div>
-                            <button type="button" @click="editModalOpen = false" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
+                             <button type="button" @click="closeEditModal()" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
                         </div>
 
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
@@ -722,14 +712,22 @@
                                 <input type="text" name="bidang" x-model="editForm.bidang" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                             </div>
 
-                            <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Kepala Program (Kaprog)</label>
-                                <select name="kaprog_guru_id" x-model="editForm.kaprog_guru_id" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 bg-white">
-                                    <option value="">-- Tidak Ada Kaprog --</option>
-                                    @foreach($gurus as $guru)
-                                    <option value="{{ $guru->id }}">{{ $guru->nama }} (NIP: {{ $guru->nip }})</option>
-                                    @endforeach
-                                </select>
+                            <div x-data="kaprogPicker(true)" @click.outside="open = false" class="relative">
+                                <label for="kaprog-search-edit" class="block text-xs font-bold text-slate-700 mb-1">Kepala Program (Kaprog)</label>
+                                <input type="hidden" name="kaprog_guru_id" :value="selected">
+                                <input id="kaprog-search-edit" type="search" x-model="query" @focus="open = true" @keydown.escape="open = false" autocomplete="off" placeholder="Cari nama atau NIP guru..." class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                                <div x-show="open" x-cloak class="absolute z-30 mt-1 w-full overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl">
+                                    <button type="button" @click="choose('', '')" class="w-full px-3 py-2.5 text-left text-xs text-slate-500 hover:bg-slate-50">Tidak ada Kaprog</button>
+                                    <div class="max-h-52 overflow-y-auto p-1">
+                                        <template x-for="guru in filtered" :key="guru.id">
+                                            <button type="button" @click="choose(guru.id, guru.nama)" class="flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-left text-xs hover:bg-sky-50">
+                                                <span class="font-semibold text-slate-800" x-text="guru.nama"></span>
+                                                <span class="shrink-0 text-[10px] text-slate-400" x-text="guru.nip || 'NIP tidak tersedia'"></span>
+                                            </button>
+                                        </template>
+                                        <div x-show="filtered.length === 0" class="px-3 py-3 text-xs text-slate-500">Guru tidak ditemukan.</div>
+                                    </div>
+                                </div>
                             </div>
 
                             <div class="md:col-span-2 rounded-xl border border-sky-100 bg-sky-50/70 p-3">
@@ -741,19 +739,14 @@
 
 
                             <div class="md:col-span-2">
-                                <label class="block text-xs font-bold text-slate-700 mb-3">Warna Badge</label>
-                                <div class="flex flex-wrap gap-3">
-                                    <input type="hidden" name="badge_color" x-model="editForm.badge_color">
-                                    @foreach(['blue'=>['#3b82f6','#2563eb','Biru'],'emerald'=>['#10b981','#059669','Hijau'],'red'=>['#ef4444','#dc2626','Merah'],'gray'=>['#64748b','#475569','Abu-abu'],'white'=>['#f8fafc','#64748b','Putih']] as $val=>$meta)
-                                    <button type="button" class="flex flex-col items-center gap-1 cursor-pointer" title="Pilih {{ $meta[2] }}" @click="editForm.badge_color = '{{ $val }}'">
-                                        <span class="relative flex items-center justify-center w-9 h-9 rounded-full shadow-sm transition-all duration-150"
-                                              :style="editForm.badge_color === '{{ $val }}' ? 'background-color: {{ $meta[0] }}; border: 2px solid {{ $meta[1] }}; box-shadow: 0 0 0 3px {{ $meta[1] }}; transform: scale(1.1);' : 'background-color: {{ $meta[0] }}; border: 2px solid {{ $meta[1] }};'"
-                                              :class="editForm.badge_color === '{{ $val }}' ? '' : 'hover:scale-105'">
-                                            <svg x-show="editForm.badge_color === '{{ $val }}'" class="w-4 h-4" :class="editForm.badge_color === 'white' ? 'text-slate-700' : 'text-white'" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
-                                        </span>
-                                        <span class="text-[10px] font-semibold transition-colors" :class="editForm.badge_color === '{{ $val }}' ? 'text-slate-900' : 'text-slate-400'">{{ $meta[2] }}</span>
-                                    </button>
-                                    @endforeach
+                                <label for="edit-badge-color-hex" class="block text-xs font-bold text-slate-700 mb-2">Warna Badge</label>
+                                <input type="hidden" name="badge_color" :value="hex">
+                                <div class="w-full rounded-xl border border-slate-200 bg-white p-2.5 shadow-sm">
+                                    <div class="flex gap-3">
+                                        <div class="min-w-0 flex-1"><div class="relative block h-36 cursor-crosshair overflow-hidden rounded-md" :style="`background-color: hsl(${hue}, 100%, 50%); background-image: linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, transparent)`" @click="pick($event)" role="slider" aria-label="Pilih saturasi dan kecerahan warna edit" tabindex="0" @keydown.enter.prevent="pickKeyboard()" @keydown.space.prevent="pickKeyboard()"><span class="absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow ring-1 ring-slate-900/40" :style="`left: ${sat}%; top: ${100 - value}%;`"></span></div><input type="range" min="0" max="360" x-model.number="hue" @input="syncFromHsv()" class="mt-2 h-3 w-full cursor-pointer appearance-none rounded-full" :style="`background: linear-gradient(to right, hsl(0 100% 50%), hsl(60 100% 50%), hsl(120 100% 50%), hsl(180 100% 50%), hsl(240 100% 50%), hsl(300 100% 50%), hsl(360 100% 50%));`" aria-label="Pilih rona warna"></div>
+                                    </div>
+                                    <div class="mt-3 flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2"><span class="font-mono text-[10px] font-bold text-slate-400">HEX</span><input id="edit-badge-color-hex" type="text" x-model="hex" @input="syncColor()" maxlength="7" pattern="#[0-9A-Fa-f]{6}" class="min-w-0 flex-1 border-0 bg-transparent p-0 font-mono text-xs font-bold uppercase text-slate-700 outline-none focus:ring-0"><button type="button" @click="copyColor()" class="flex h-8 w-8 items-center justify-center rounded-md bg-white text-slate-500 shadow-sm" aria-label="Salin kode warna edit"><svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 8V6a2 2 0 012-2h8a2 2 0 012 2v8a2 2 0 01-2 2h-2M6 8h8a2 2 0 012 2v8a2 2 0 01-2 2H6a2 2 0 01-2-2v-8a2 2 0 012-2z"/></svg></button></div>
+                                    <div class="mt-3 text-[10px] font-semibold text-slate-500">Last Used</div><div class="mt-1 flex items-center gap-2" aria-label="Warna terakhir digunakan"><template x-if="lastUsed.length === 0"><span class="text-[10px] text-slate-400">Belum ada warna tersimpan</span></template><template x-for="color in lastUsed" :key="color"><button type="button" @click="setHex(color)" class="h-7 w-7 rounded-md border border-slate-200 transition hover:scale-110" :style="`background-color: ${color}`" :aria-label="`Gunakan warna ${color}`"></button></template></div>
                                 </div>
                             </div>
 
@@ -766,7 +759,7 @@
                     </div>
 
                     <div class="bg-slate-50 px-6 py-4 flex items-center justify-end gap-2 border-t border-slate-100">
-                        <button type="button" @click="editModalOpen = false" class="px-4 py-2 bg-white border border-slate-200 text-slate-700 text-xs font-semibold rounded-xl hover:bg-slate-100">
+                         <button type="button" @click="closeEditModal()" class="px-4 py-2 bg-white border border-slate-200 text-slate-700 text-xs font-semibold rounded-xl hover:bg-slate-100">
                             Batal
                         </button>
                         <button type="submit" class="px-4 py-2 bg-[#0f2942] hover:bg-[#1a385c] text-white text-xs font-bold rounded-xl shadow-xs">
@@ -979,6 +972,233 @@
 
 @push('scripts')
 <script>
+const BADGE_LEGACY_COLORS = {
+    blue: '#3B82F6',
+    emerald: '#10B981',
+    green: '#10B981',
+    red: '#EF4444',
+    gray: '#64748B',
+    white: '#F8FAFC',
+};
+
+function normalizeBadgeHex(value) {
+    const raw = String(value || '').trim();
+    if (/^#[0-9A-Fa-f]{6}$/.test(raw)) return raw.toUpperCase();
+    return BADGE_LEGACY_COLORS[raw.toLowerCase()] || '#3B82F6';
+}
+
+function isLightBadgeHex(hex) {
+    const value = String(hex || '').replace('#', '');
+    if (!/^[0-9a-f]{6}$/i.test(value)) return false;
+    const r = parseInt(value.slice(0, 2), 16);
+    const g = parseInt(value.slice(2, 4), 16);
+    const b = parseInt(value.slice(4, 6), 16);
+    return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.85;
+}
+
+function badgeHsvToHex(h, s, v) {
+    s /= 100;
+    v /= 100;
+    const c = v * s;
+    const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+    const m = v - c;
+    let r = 0, g = 0, b = 0;
+    if (h < 60) { r = c; g = x; }
+    else if (h < 120) { r = x; g = c; }
+    else if (h < 180) { g = c; b = x; }
+    else if (h < 240) { g = x; b = c; }
+    else if (h < 300) { r = x; b = c; }
+    else { r = c; b = x; }
+    return '#' + [r + m, g + m, b + m].map((n) => Math.round(n * 255).toString(16).padStart(2, '0')).join('').toUpperCase();
+}
+
+function badgeHexToRgb(hex) {
+    const value = String(hex || '').replace('#', '');
+    if (!/^[0-9a-f]{6}$/i.test(value)) return null;
+    return { r: parseInt(value.slice(0, 2), 16), g: parseInt(value.slice(2, 4), 16), b: parseInt(value.slice(4, 6), 16) };
+}
+
+function badgeRgbToHsv(r, g, b) {
+    r /= 255;
+    g /= 255;
+    b /= 255;
+    const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+    let h = 0;
+    if (d) {
+        if (max === r) h = 60 * (((g - b) / d) % 6);
+        else if (max === g) h = 60 * ((b - r) / d + 2);
+        else h = 60 * ((r - g) / d + 4);
+        if (h < 0) h += 360;
+    }
+    return { h, s: max ? (d / max) * 100 : 0, v: max * 100 };
+}
+
+function colorPicker(initial = 'blue') {
+    const presets = [
+        { value: 'blue', label: 'Biru', hex: '#3B82F6' },
+        { value: 'emerald', label: 'Hijau', hex: '#10B981' },
+        { value: 'red', label: 'Merah', hex: '#EF4444' },
+        { value: 'gray', label: 'Abu', hex: '#64748B' },
+        { value: 'white', label: 'Putih', hex: '#F8FAFC' },
+    ];
+
+    return {
+        presets,
+        selected: initial,
+        lastUsed: JSON.parse(localStorage.getItem('siprak-last-badge-colors') || '[]'),
+        hex: normalizeBadgeHex(initial),
+        hue: 217,
+        sat: 76,
+        value: 96,
+        init() { this.applyHex(this.hex); },
+        pick(event) {
+            const rect = event.currentTarget.getBoundingClientRect();
+            this.sat = Math.max(0, Math.min(100, ((event.clientX - rect.left) / rect.width) * 100));
+            this.value = Math.max(0, Math.min(100, 100 - ((event.clientY - rect.top) / rect.height) * 100));
+            this.syncFromHsv();
+        },
+        pickKeyboard() { this.syncFromHsv(); },
+        syncFromHsv() {
+            this.hex = badgeHsvToHex(this.hue, this.sat, this.value);
+            this.selected = this.presets.find((color) => color.hex === this.hex)?.value || 'custom';
+        },
+        applyHex(value) {
+            const rgb = badgeHexToRgb(value);
+            if (!rgb) return;
+            const hsv = badgeRgbToHsv(rgb.r, rgb.g, rgb.b);
+            this.hue = Math.round(hsv.h);
+            this.sat = Math.round(hsv.s);
+            this.value = Math.round(hsv.v);
+        },
+        setHex(value) {
+            this.hex = normalizeBadgeHex(value);
+            this.selected = this.presets.find((color) => color.hex === this.hex)?.value || 'custom';
+            this.applyHex(this.hex);
+        },
+        setColor(value) { this.setHex(normalizeBadgeHex(value)); },
+        saveLastUsed() {
+            this.normalizeHex();
+            this.lastUsed = [this.hex, ...this.lastUsed.filter((color) => color !== this.hex)].slice(0, 6);
+            localStorage.setItem('siprak-last-badge-colors', JSON.stringify(this.lastUsed));
+        },
+        normalizeHex() {
+            let value = String(this.hex || '').trim().toUpperCase();
+            if (!value.startsWith('#')) value = '#' + value;
+            if (/^#[0-9A-F]{6}$/.test(value)) {
+                this.hex = value;
+                this.selected = this.presets.find((color) => color.hex === value)?.value || 'custom';
+                this.applyHex(value);
+            }
+        },
+        async copyColor() {
+            await navigator.clipboard?.writeText(this.hex);
+        },
+    };
+}
+
+function editColorPicker() {
+    return {
+        presets: [
+            { value: 'blue', label: 'Biru', hex: '#3B82F6' },
+            { value: 'emerald', label: 'Hijau', hex: '#10B981' },
+            { value: 'red', label: 'Merah', hex: '#EF4444' },
+            { value: 'gray', label: 'Abu', hex: '#64748B' },
+            { value: 'white', label: 'Putih', hex: '#F8FAFC' },
+        ],
+        lastUsed: JSON.parse(localStorage.getItem('siprak-last-badge-colors') || '[]'),
+        hex: '#3B82F6',
+        hue: 217,
+        sat: 76,
+        value: 96,
+        pick(event) {
+            const rect = event.currentTarget.getBoundingClientRect();
+            this.sat = Math.max(0, Math.min(100, ((event.clientX - rect.left) / rect.width) * 100));
+            this.value = Math.max(0, Math.min(100, 100 - ((event.clientY - rect.top) / rect.height) * 100));
+            this.syncFromHsv();
+        },
+        pickKeyboard() { this.syncFromHsv(); },
+        syncFromHsv() {
+            this.hex = badgeHsvToHex(this.hue, this.sat, this.value);
+            this.editForm.badge_color = this.hex;
+        },
+        applyHex(value) {
+            const rgb = badgeHexToRgb(value);
+            if (!rgb) return;
+            const hsv = badgeRgbToHsv(rgb.r, rgb.g, rgb.b);
+            this.hue = Math.round(hsv.h);
+            this.sat = Math.round(hsv.s);
+            this.value = Math.round(hsv.v);
+        },
+        init() {
+            this.applyColor(this.editForm?.badge_color);
+            this.$watch('editForm.badge_color', (value) => {
+                const normalized = normalizeBadgeHex(value);
+                if (normalized !== this.hex) this.applyColor(normalized);
+            });
+        },
+        applyColor(value) {
+            this.hex = normalizeBadgeHex(value);
+            this.applyHex(this.hex);
+        },
+        setColor(value) {
+            this.applyColor(value);
+            this.editForm.badge_color = this.hex;
+        },
+        setHex(value) {
+            this.hex = normalizeBadgeHex(value);
+            this.syncColor();
+        },
+        saveLastUsed() {
+            if (!/^#[0-9A-F]{6}$/.test(String(this.hex || ''))) {
+                this.hex = normalizeBadgeHex(this.editForm?.badge_color);
+            }
+            this.editForm.badge_color = this.hex;
+            this.lastUsed = [this.hex, ...this.lastUsed.filter((color) => color !== this.hex)].slice(0, 6);
+            localStorage.setItem('siprak-last-badge-colors', JSON.stringify(this.lastUsed));
+        },
+        syncColor() {
+            let value = String(this.hex || '').trim().toUpperCase();
+            if (!value.startsWith('#')) value = '#' + value;
+            if (/^#[0-9A-F]{6}$/.test(value)) {
+                this.hex = value;
+                this.editForm.badge_color = value;
+                this.applyHex(value);
+            }
+        },
+        async copyColor() {
+            await navigator.clipboard?.writeText(this.hex);
+        },
+    };
+}
+
+function kaprogPicker(isEdit) {
+    const gurus = @js($gurus->map(fn ($guru) => ['id' => $guru->id, 'nama' => $guru->nama, 'nip' => $guru->nip])->values());
+    return {
+        open: false,
+        query: '',
+        selected: '',
+        gurus,
+        get filtered() {
+            const query = this.query.trim().toLocaleLowerCase();
+            return this.gurus.filter((guru) => [guru.nama, guru.nip].join(' ').toLocaleLowerCase().includes(query));
+        },
+        init() {
+            if (isEdit) {
+                this.$watch('$root.editForm.kaprog_guru_id', (value) => {
+                    this.selected = value || '';
+                    this.query = this.gurus.find((guru) => String(guru.id) === String(value))?.nama || '';
+                });
+            }
+        },
+        choose(id, nama) {
+            this.selected = id;
+            this.query = nama;
+            if (isEdit) this.$root.editForm.kaprog_guru_id = id;
+            this.open = false;
+        },
+    };
+}
+
 function jurusanApp() {
     return {
         searchQuery: @js(request('search', '')),
@@ -1006,9 +1226,28 @@ function jurusanApp() {
             kaprog_guru_id: '',
             kuota_industri: 100,
             kuota_terisi: 0,
-            badge_color: 'blue',
+            badge_color: '#3B82F6',
             mitra_utama: '',
             capaian_kurikulum: '',
+        },
+
+        cardBadgeColor(jurusanId, fallback) {
+            if (this.activeJurusan?.id !== jurusanId) return fallback;
+            const value = String(this.editForm.badge_color || '').trim();
+            if (!/^#[0-9A-Fa-f]{6}$/.test(value)) return fallback;
+            return value;
+        },
+        cardBadgeAccentColor(jurusanId, fallback) {
+            const value = this.cardBadgeColor(jurusanId, fallback);
+            return ['#FFFFFF', '#F8FAFC', '#F1F5F9'].includes(value.toUpperCase()) ? '#94A3B8' : value;
+        },
+        cardBadgeTextColor(jurusanId, fallback) {
+            if (this.activeJurusan?.id !== jurusanId) return fallback;
+            return isLightBadgeHex(this.cardBadgeColor(jurusanId, '#3B82F6')) ? '#334155' : '#FFFFFF';
+        },
+        cardBadgeBorderColor(jurusanId, fallback) {
+            if (this.activeJurusan?.id !== jurusanId) return fallback;
+            return isLightBadgeHex(this.cardBadgeColor(jurusanId, '#3B82F6')) ? '#CBD5E1' : 'transparent';
         },
 
         resetFilters() {},
@@ -1021,8 +1260,27 @@ function jurusanApp() {
             this.detailModalOpen = true;
         },
 
-        openEditModal(jurusan) {
-            this.detailModalOpen = false;
+         closeEditModal() {
+             this.editModalOpen = false;
+             this.activeJurusan = null;
+             this.editForm = {
+                 id: null,
+                 kode: '',
+                 nama: '',
+                 singkatan: '',
+                 bidang: '',
+                 kaprog_guru_id: '',
+                 kuota_industri: 100,
+                 kuota_terisi: 0,
+                 badge_color: '#3B82F6',
+                 mitra_utama: '',
+                 capaian_kurikulum: '',
+             };
+         },
+
+         openEditModal(jurusan) {
+             this.activeJurusan = jurusan;
+             this.detailModalOpen = false;
             this.editForm = {
                 id: jurusan.id,
                 kode: jurusan.kode,
@@ -1032,12 +1290,7 @@ function jurusanApp() {
                 kaprog_guru_id: jurusan.kaprog_guru_id || '',
                 kuota_industri: jurusan.kuota_industri || 0,
                 kuota_terisi: jurusan.kuota_terisi || 0,
-                badge_color: (function(c) {
-                    const hexToKey = { '#3b82f6': 'blue', '#10b981': 'emerald', '#ef4444': 'red', '#64748b': 'gray', '#ffffff': 'white', '#f1f5f9': 'white' };
-                    const validKeys = ['blue','emerald','red','gray','white'];
-                    if (c && validKeys.includes(c)) return c;
-                    return hexToKey[c] || 'blue';
-                })(jurusan.badge_color),
+                badge_color: normalizeBadgeHex(jurusan.badge_color),
                 mitra_utama: Array.isArray(jurusan.mitra_utama) ? jurusan.mitra_utama.join(', ') : (jurusan.mitra_utama || ''),
                 capaian_kurikulum: jurusan.capaian_kurikulum || '',
             };

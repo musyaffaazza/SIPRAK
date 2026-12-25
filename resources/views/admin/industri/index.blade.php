@@ -10,7 +10,7 @@
         <div class="text-[11px] font-semibold text-slate-400 mb-1.5 flex items-center gap-1.5">
             <span>Pengaturan &amp; Master Data</span>
             <span class="text-slate-300">&gt;</span>
-            <span class="text-slate-600">Direktori Kemitraan DU/DI (TA {{ $tahunAjaranAktif }})</span>
+            <span class="text-slate-600">Direktori Kemitraan DU/DI</span>
         </div>
 
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
@@ -19,12 +19,6 @@
                     <h1 class="text-2xl font-extrabold text-[#0f2942] tracking-tight">
                         Master Data Industri &amp; Mitra DU/DI
                     </h1>
-                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold tracking-wide bg-sky-50 text-sky-700 border border-sky-200 shadow-2xs">
-                        <svg class="w-3.5 h-3.5 text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
-                        DU/DI RESMI HUBIN TERVERIFIKASI
-                    </span>
                 </div>
                 <p class="text-xs text-slate-500 mt-1 max-w-3xl leading-relaxed">
                     Direktori kemitraan vokasi resmi SMK Negeri 1 Gunungputri dengan Dunia Usaha &amp; Dunia Industri (DU/DI), kapasitas penempatan PKL, monitoring MoU, dan pembimbing lapangan. Keterisian kuota diperbarui otomatis dari penempatan siswa yang disetujui.
@@ -70,12 +64,7 @@
                     </svg>
                 </div>
             </div>
-            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px]">
-                <span class="text-slate-400">Seluruh Wilayah &amp; Jurusan</span>
-                <span class="inline-flex items-center gap-1 font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
-                    <span>•</span> {{ $totalMitra }} Mitra Terdata
-                </span>
-            </div>
+
         </div>
 
         <!-- Card 2: Total Kuota Penerimaan -->
@@ -91,10 +80,7 @@
                     </svg>
                 </div>
             </div>
-            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px]">
-                <span class="text-slate-400">Tingkat XII Siap PKL</span>
-                <span class="font-semibold text-blue-600">Daya Tampung Maksimal</span>
-            </div>
+
         </div>
 
         <!-- Card 3: Kapasitas Kuota Terisi -->
@@ -110,15 +96,7 @@
                     </svg>
                 </div>
             </div>
-            <div class="mt-4 pt-3 border-t border-slate-100">
-                <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden mb-1.5">
-                    <div class="bg-[#059669] h-2 rounded-full transition-all duration-500" style="width: {{ $persenKapasitas }}%"></div>
-                </div>
-                <div class="flex items-center justify-between text-[11px]">
-                    <span class="text-emerald-600 font-bold">{{ $persenKapasitas }}% Kapasitas Terpenuhi</span>
-                    <span class="text-slate-400">Sisa: {{ max(0, $totalKuota - $totalTerisi) }} Kursi</span>
-                </div>
-            </div>
+
         </div>
 
         <!-- Card 4: Mitra Kuota Penuh -->
@@ -134,12 +112,7 @@
                     </svg>
                 </div>
             </div>
-            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px]">
-                <span class="text-slate-400">{{ $kemitraanBaru }} Kemitraan Baru</span>
-                <span class="inline-flex items-center gap-1 font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full">
-                    Siap Plotting
-                </span>
-            </div>
+
         </div>
     </div>
 
@@ -160,10 +133,6 @@
             <span>Kuota Penuh</span>
         </a>
 
-        <a href="{{ route('admin.industri.index', array_merge(request()->except('page'), ['tab' => 'perlu_evaluasi'])) }}"
-           class="flex items-center gap-2 px-4 py-2.5 text-xs font-bold border-b-2 transition whitespace-nowrap {{ $tab === 'perlu_evaluasi' ? 'border-[#e11d48] text-[#e11d48]' : 'border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300' }}">
-            <span>Perlu Evaluasi</span>
-        </a>
     </div>
 
     <!-- Filters & Action Bar -->
@@ -741,11 +710,7 @@
         </div>
     </div>
 
-    <x-slide-pagination
-        :paginator="$industris"
-        label="mitra industri DU/DI"
-        wrapper-class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-2xs"
-    />
+
 
     <!-- ==================== MODALS ==================== -->
 

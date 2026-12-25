@@ -10,7 +10,7 @@
         <div class="text-[11px] font-semibold text-slate-400 mb-1.5 flex items-center gap-1.5">
             <span>Data Master</span>
             <span class="text-slate-300">&gt;</span>
-            <span class="text-slate-600">Master Data Siswa (TA {{ $tahunAjaranAktif }})</span>
+            <span class="text-slate-600">Master Data Siswa</span>
         </div>
 
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
@@ -40,15 +40,7 @@
                     </svg>
                 </div>
             </div>
-            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px]">
-                <span class="text-slate-400">Seluruh Tingkat XII</span>
-                <span class="inline-flex items-center gap-1 font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
-                    <svg class="w-3 h-3 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                    </svg>
-                    <span>{{ $totalSiswa > 0 ? '100% Terdata' : 'Belum Ada Siswa' }}</span>
-                </span>
-            </div>
+
         </div>
 
         <!-- Card 2: SISWA SIAP PKL (TINGKAT XII) -->
@@ -64,10 +56,7 @@
                     </svg>
                 </div>
             </div>
-            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px]">
-                <span class="text-slate-400">{{ $jurusans->count() }} Konsentrasi Keahlian</span>
-                <span class="text-slate-600 font-semibold">Periode {{ $tahunAjaranAktif }}</span>
-            </div>
+
         </div>
 
         <!-- Card 3: AKUN SISWA AKTIF -->
@@ -81,14 +70,6 @@
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                     </svg>
-                </div>
-            </div>
-            <div class="mt-4 pt-3 border-t border-slate-100">
-                <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden mb-1.5">
-                    <div class="bg-emerald-500 h-1.5 rounded-full" style="width: {{ $persenAktivasi }}%"></div>
-                </div>
-                <div class="text-[11px] text-emerald-600 font-semibold">
-                    {{ $persenAktivasi }}% telah aktivasi
                 </div>
             </div>
         </div>
@@ -105,16 +86,6 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                     </svg>
                 </div>
-            </div>
-            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px]">
-                <form action="{{ route('admin.siswa.invitePending') }}" method="POST" class="inline">
-                    @csrf
-                    <button type="submit" class="text-rose-600 hover:text-rose-800 font-bold flex items-center gap-1">
-                        <span>Perlu tindak lanjut:</span>
-                        <span class="underline">Kirim Undangan</span>
-                        <span>&rarr;</span>
-                    </button>
-                </form>
             </div>
         </div>
     </div>
@@ -499,11 +470,7 @@
             </table>
         </div>
 
-        <x-slide-pagination
-            :paginator="$siswas"
-            :label="'siswa (' . $totalSiswa . ' total murid)'"
-            wrapper-class="px-6 py-4 border-t border-slate-100 bg-slate-50/70"
-        />
+
     </div>
 
     <!-- ==================== MODAL TAMBAH SISWA ==================== -->
@@ -569,11 +536,21 @@
 
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">Kelas &amp; Rombel <span class="text-rose-500">*</span></label>
-                                <select name="rombel_id" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
-                                    @foreach($rombels as $r)
-                                        <option value="{{ $r->id }}">{{ $r->nama_rombel }} ({{ $r->tingkat }})</option>
-                                    @endforeach
-                                </select>
+                                <div x-data="rombelPicker(false)" @click.outside="open = false" class="relative">
+                                    <input type="hidden" name="rombel_id" :value="selected">
+                                    <input id="rombel-search-create" type="search" x-model="query" @focus="open = true" @keydown.escape="open = false" autocomplete="off" placeholder="Cari kelas atau jurusan..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                                    <div x-show="open" x-cloak class="absolute z-30 mt-1 w-full overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl">
+                                        <div class="max-h-56 overflow-y-auto p-1">
+                                            <template x-for="rombel in filtered" :key="rombel.id">
+                                                <button type="button" @click="choose(rombel.id, rombel.label)" class="flex w-full items-center justify-between gap-3 rounded-lg px-3 py-3 text-left text-xs hover:bg-sky-50">
+                                                    <span class="font-semibold text-slate-800" x-text="rombel.label"></span>
+                                                    <span class="shrink-0 text-[10px] text-slate-400" x-text="rombel.jurusan"></span>
+                                                </button>
+                                            </template>
+                                            <div x-show="filtered.length === 0" class="px-3 py-3 text-xs text-slate-500">Kelas tidak ditemukan.</div>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
 
                             <div>
@@ -593,15 +570,6 @@
                                 <input type="text" name="no_hp" placeholder="+62 812-xxxx-xxxx" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                             </div>
 
-                            <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Status PKL <span class="text-rose-500">*</span></label>
-                                <select name="status_pkl" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
-                                    <option value="Sudah Ditempatkan">Sudah Ditempatkan</option>
-                                    <option value="Siap Terjun">Siap Terjun</option>
-                                    <option value="Belum Terpetakan">Belum Terpetakan</option>
-                                    <option value="Sedang PKL">Sedang PKL</option>
-                                </select>
-                            </div>
                         </div>
                     </div>
 
@@ -683,11 +651,21 @@
 
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">Kelas &amp; Rombel <span class="text-rose-500">*</span></label>
-                                <select name="rombel_id" x-model="editData.rombel_id" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
-                                    @foreach($rombels as $r)
-                                        <option value="{{ $r->id }}">{{ $r->nama_rombel }} ({{ $r->tingkat }})</option>
-                                    @endforeach
-                                </select>
+                                <div x-data="rombelPicker(true)" @click.outside="open = false" class="relative">
+                                    <input type="hidden" name="rombel_id" :value="selected">
+                                    <input id="rombel-search-edit" type="search" x-model="query" @focus="open = true" @keydown.escape="open = false" autocomplete="off" placeholder="Cari kelas atau jurusan..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                                    <div x-show="open" x-cloak class="absolute z-30 mt-1 w-full overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl">
+                                        <div class="max-h-52 overflow-y-auto p-1">
+                                            <template x-for="rombel in filtered" :key="rombel.id">
+                                                <button type="button" @click="choose(rombel.id, rombel.label)" class="flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-left text-xs hover:bg-sky-50">
+                                                    <span class="font-semibold text-slate-800" x-text="rombel.label"></span>
+                                                    <span class="shrink-0 text-[10px] text-slate-400" x-text="rombel.jurusan"></span>
+                                                </button>
+                                            </template>
+                                            <div x-show="filtered.length === 0" class="px-3 py-3 text-xs text-slate-500">Kelas tidak ditemukan.</div>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
 
                             <div>
@@ -903,6 +881,44 @@
 
 @push('scripts')
 <script>
+    function rombelPicker(isEdit) {
+        const rembels = @js($rombels->map(fn ($rombel) => [
+            'id' => $rombel->id,
+            'label' => ($rombel->nama_rombel ?: $rombel->nama_kode) . ' (' . $rombel->tingkat . ')',
+            'jurusan' => $rombel->jurusan?->nama ?: 'Jurusan belum dipilih',
+        ])->values());
+        return {
+            open: false,
+            query: '',
+            selected: '',
+            rembels,
+            get filtered() {
+                const query = this.query.trim().toLocaleLowerCase();
+                return this.rembels.filter((rombel) => [rombel.label, rombel.jurusan].join(' ').toLocaleLowerCase().includes(query));
+            },
+            init() {
+                if (!isEdit && this.rembels[0]) {
+                    this.selected = this.rembels[0].id;
+                    this.query = this.rembels[0].label;
+                }
+                if (isEdit) {
+                    const sync = (value) => {
+                        this.selected = value || '';
+                        this.query = this.rembels.find((rombel) => String(rombel.id) === String(value))?.label || '';
+                    };
+                    sync(this.$root.editData.rombel_id);
+                    this.$watch('$root.editData.rombel_id', sync);
+                }
+            },
+            choose(id, label) {
+                this.selected = id;
+                this.query = label;
+                if (isEdit) this.$root.editData.rombel_id = id;
+                this.open = false;
+            },
+        };
+    }
+
     function siswaApp() {
         return {
             selectedIds: [],

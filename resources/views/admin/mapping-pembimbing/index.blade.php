@@ -52,7 +52,6 @@
             <div>
                 <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">TOTAL SISWA PKL</div>
                 <div class="text-3xl font-black text-slate-900 mt-1 leading-tight">{{ $totalSiswaPkl }}</div>
-                <div class="text-[11px] font-medium text-slate-400 mt-1">Siswa aktif terdaftar periode {{ $tahunAjaranAktif }}</div>
             </div>
             <div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 border border-blue-100/80">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -66,10 +65,6 @@
             <div>
                 <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">SUDAH MEMILIKI PEMBIMBING</div>
                 <div class="text-3xl font-black text-emerald-600 mt-1 leading-tight">{{ $sudahMemilikiPembimbing }}</div>
-                <div class="text-[11px] font-medium text-emerald-600 mt-1 flex items-center gap-1.5">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                    <span>{{ $persenTerpetakan }}% siswa telah terpetakan</span>
-                </div>
             </div>
             <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 border border-emerald-100/80">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -83,10 +78,6 @@
             <div>
                 <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">BELUM MEMILIKI PEMBIMBING</div>
                 <div class="text-3xl font-black text-[#d97706] mt-1 leading-tight">{{ $belumMemilikiPembimbing }}</div>
-                <div class="text-[11px] font-medium text-amber-600 mt-1 flex items-center gap-1.5">
-                    <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                    <span>Memerlukan alokasi pembimbing</span>
-                </div>
             </div>
             <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 border border-amber-100/80">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -533,11 +524,7 @@
             </table>
         </div>
 
-        <x-slide-pagination
-            :paginator="$pengajuans"
-            label="data"
-            wrapper-class="p-4 border-t border-slate-100 bg-slate-50/70"
-        />
+
     </div>
 
     <!-- Bottom Preview Card (Empty State Simulation Preview) -->

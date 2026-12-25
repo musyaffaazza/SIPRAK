@@ -17,6 +17,28 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class JurusanController extends Controller
 {
+    private function normalizeBadgeColor(?string $color): string
+    {
+        $legacy = [
+            'blue' => '#3B82F6',
+            'emerald' => '#10B981',
+            'green' => '#10B981',
+            'red' => '#EF4444',
+            'gray' => '#64748B',
+            'white' => '#F8FAFC',
+        ];
+
+        $value = trim((string) $color);
+        if (isset($legacy[$value])) {
+            return $legacy[$value];
+        }
+        if (preg_match('/^#[0-9A-Fa-f]{6}$/', $value)) {
+            return strtoupper($value);
+        }
+
+        return '#3B82F6';
+    }
+
     public function index(Request $request)
     {
         $query = Jurusan::with(['kaprog', 'rombels.siswas', 'siswas.pengajuanPkl', 'industris'])
@@ -117,7 +139,7 @@ class JurusanController extends Controller
             'kaprog_guru_id' => 'nullable|exists:guru,id',
             'kuota_industri' => 'nullable|integer|min:0',
             'kuota_terisi' => 'nullable|integer|min:0',
-            'badge_color' => 'nullable|in:blue,emerald,red,gray,white',
+            'badge_color' => ['nullable', 'string', 'max:20'],
             'mitra_utama' => 'nullable|string',
             'capaian_kurikulum' => 'nullable|string',
         ]);
@@ -125,6 +147,7 @@ class JurusanController extends Controller
         if (empty($validated['singkatan'])) {
             $validated['singkatan'] = $validated['kode'];
         }
+        $validated['badge_color'] = $this->normalizeBadgeColor($validated['badge_color'] ?? null);
 
         $validated['kuota_industri'] = 0;
         $validated['kuota_terisi'] = 0;
@@ -171,7 +194,7 @@ class JurusanController extends Controller
             'kaprog_guru_id' => 'nullable|exists:guru,id',
             'kuota_industri' => 'nullable|integer|min:0',
             'kuota_terisi' => 'nullable|integer|min:0',
-            'badge_color' => 'nullable|in:blue,emerald,red,gray,white',
+            'badge_color' => ['nullable', 'string', 'max:20'],
             'mitra_utama' => 'nullable|string',
             'capaian_kurikulum' => 'nullable|string',
         ]);
@@ -179,6 +202,7 @@ class JurusanController extends Controller
         if (empty($validated['singkatan'])) {
             $validated['singkatan'] = $validated['kode'];
         }
+        $validated['badge_color'] = $this->normalizeBadgeColor($validated['badge_color'] ?? null);
         $validated['kuota_industri'] = 0;
         $validated['kuota_terisi'] = 0;
 

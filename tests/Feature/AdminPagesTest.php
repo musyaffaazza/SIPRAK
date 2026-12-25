@@ -29,6 +29,33 @@ class AdminPagesTest extends TestCase
         $this->get('/wali-kelas/daftar-murid')->assertRedirect(route('login'));
     }
 
+    public function test_editing_jurusan_persists_custom_badge_color(): void
+    {
+        $jurusanId = \Illuminate\Support\Facades\DB::table('jurusan')->insertGetId([
+            'kode' => 'TEI',
+            'nama' => 'Teknik Elektronika Industri',
+            'singkatan' => 'TEI',
+            'bidang' => 'Teknologi & Rekayasa',
+            'status' => 'aktif',
+            'badge_color' => '#3B82F6',
+        ]);
+
+        $this->actingAs($this->createAdmin())
+            ->put(route('admin.jurusan.update', $jurusanId), [
+                'kode' => 'TEI',
+                'nama' => 'Teknik Elektronika Industri',
+                'singkatan' => 'TEI',
+                'bidang' => 'Teknologi & Rekayasa',
+                'badge_color' => '#FF2E93',
+            ])
+            ->assertRedirect(route('admin.jurusan.index'));
+
+        $this->assertDatabaseHas('jurusan', [
+            'id' => $jurusanId,
+            'badge_color' => '#FF2E93',
+        ]);
+    }
+
     public function test_all_admin_pages_render_successfully(): void
     {
         $this->actingAs($this->createAdmin());

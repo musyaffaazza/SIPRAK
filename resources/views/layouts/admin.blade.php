@@ -60,7 +60,11 @@
             <span class="hidden sm:inline text-xs font-medium text-slate-500">SMK Negeri 1 Gunungputri</span>
         </div>
 
-        <div class="flex items-center gap-3 sm:gap-4">
+         <div class="flex items-center gap-3 sm:gap-4">
+             <button type="button" onclick="toggleTheme()" class="theme-toggle h-10 w-10 rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50" aria-label="Ganti mode terang atau gelap" title="Ganti mode tampilan">
+                 <span class="text-lg" aria-hidden="true">☾</span>
+             </button>
+
             <div class="relative" x-data="{ notifOpen: false }" @keydown.escape.window="notifOpen = false">
                 <button type="button"
                         @click="notifOpen = !notifOpen"
@@ -83,16 +87,11 @@
             </div>
 
             <a href="{{ route('admin.profile') }}" class="flex items-center gap-2.5 rounded-xl px-2 py-1.5 hover:bg-slate-50 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1d516b]" aria-label="Buka profil admin">
-                @if($headerUser?->avatar_url)
-                    <img src="{{ asset('storage/' . $headerUser->avatar_url) }}" alt="Foto Admin" width="36" height="36" class="w-9 h-9 rounded-full object-cover border border-slate-200 shrink-0">
-                @else
-                    <div class="w-9 h-9 rounded-full bg-slate-100 border border-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0">
-                        {{ $headerInitials }}
-                    </div>
-                @endif
+                <div class="w-9 h-9 rounded-full bg-slate-100 border border-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0">
+                    AD
+                </div>
                 <div class="hidden sm:block text-left">
                     <div class="text-xs font-bold text-slate-900 leading-tight">Admin Sistem</div>
-                    <div class="text-[11px] font-medium text-slate-500 leading-tight mt-0.5">Administrator PKL</div>
                 </div>
             </a>
         </div>

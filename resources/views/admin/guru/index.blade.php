@@ -10,7 +10,7 @@
         <div class="text-[11px] font-semibold text-slate-400 mb-1.5 flex items-center gap-1.5">
             <span>Pengaturan &amp; Master Data</span>
             <span class="text-slate-300">&gt;</span>
-            <span class="text-slate-600">Data Tenaga Pendidik (TA {{ $tahunAjaranAktif }})</span>
+            <span class="text-slate-600">Data Tenaga Pendidik</span>
         </div>
 
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
@@ -40,12 +40,6 @@
                     </svg>
                 </div>
             </div>
-            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px]">
-                <span class="text-slate-400">Seluruh Program Keahlian</span>
-                <span class="inline-flex items-center gap-1 font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
-                    <span>•</span> 100% Terdaftar
-                </span>
-            </div>
         </div>
 
         <!-- Card 2: Guru Pembimbing PKL -->
@@ -60,12 +54,6 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
                     </svg>
                 </div>
-            </div>
-            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px]">
-                <span class="text-slate-400">Supervisi {{ $totalSiswaBimbingan }} Siswa Bimbingan</span>
-                <span class="inline-flex items-center gap-1 font-bold text-sky-600 bg-sky-50 px-2 py-0.5 rounded-full">
-                    <span>•</span> Aktif Mendampingi
-                </span>
             </div>
         </div>
 
@@ -82,12 +70,6 @@
                     </svg>
                 </div>
             </div>
-            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px]">
-                <span class="text-slate-400">Verifikator Tahap 1</span>
-                <span class="inline-flex items-center gap-1 font-bold text-[#0f2942] bg-slate-100 px-2 py-0.5 rounded-full">
-                    <span>•</span> {{ $totalJurusan }} Jurusan
-                </span>
-            </div>
         </div>
 
         <!-- Card 4: Kepala Program (Kaprog) -->
@@ -102,12 +84,6 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138z" />
                     </svg>
                 </div>
-            </div>
-            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px]">
-                <span class="text-slate-400">Otorisator Berkas Tahap 2</span>
-                <span class="inline-flex items-center gap-1 font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
-                    <span>•</span> {{ $kaprogCount }} / {{ $totalJurusan }} Terisi
-                </span>
             </div>
         </div>
     </div>
@@ -568,11 +544,7 @@
             </table>
         </div>
 
-        <x-slide-pagination
-            :paginator="$gurus"
-            label="Guru &amp; Tenaga Kependidikan"
-            wrapper-class="px-6 py-4 border-t border-slate-100 bg-slate-50/70"
-        />
+
     </div>
 
     <!-- ==================== MODAL TAMBAH GURU ==================== -->
