@@ -501,8 +501,11 @@
                             </div>
 
                             <div>
-                                <label for="siswa-create-kota" class="block text-sm font-bold text-slate-700 mb-2">Kota / Domisili</label>
-                                <input id="siswa-create-kota" type="text" name="kota" placeholder="Contoh: Bogor / Gunungputri" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                                <label for="siswa-create-kota" class="block text-sm font-bold text-slate-700 mb-2">Tempat, Tanggal Lahir</label>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                    <input id="siswa-create-kota" type="text" name="kota" placeholder="Tempat lahir (Contoh: Bogor)" aria-label="Tempat lahir" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                                    <input id="siswa-create-tanggal-lahir" type="date" name="tanggal_lahir" aria-label="Tanggal lahir" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                                </div>
                             </div>
 
                             <div>

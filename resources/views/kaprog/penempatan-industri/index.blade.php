@@ -92,9 +92,9 @@
                     <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider">
                         MITRA KUOTA PENUH
                     </span>
-                    <div class="w-9 h-9 rounded-xl bg-[#064e3b] text-[#34d399] flex items-center justify-center shrink-0 shadow-2xs">
-                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                    <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 border border-amber-100 flex items-center justify-center shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                         </svg>
                     </div>
                 </div>
@@ -515,98 +515,99 @@
     <div x-show="openModalTambah"
          x-cloak
          class="fixed inset-0 z-50 overflow-y-auto"
-         aria-labelledby="modal-title" role="dialog" aria-modal="true">
-        <div class="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:block sm:p-0">
-            <div x-show="openModalTambah"
-                 @click="openModalTambah = false"
-                 class="fixed inset-0 bg-slate-900/60 transition-opacity"></div>
+         aria-labelledby="industri-create-title" role="dialog" aria-modal="true"
+         @keydown.escape.window="openModalTambah = false">
+        <!-- Backdrop -->
+        <div class="fixed inset-0 bg-slate-900/60 transition-opacity" @click="openModalTambah = false"></div>
 
-            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
-
-            <div x-show="openModalTambah"
-                 class="inline-block align-bottom bg-white rounded-2xl text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+        <div class="flex min-h-screen items-center justify-center p-4 text-center sm:p-6">
+            <div class="relative z-10 w-full max-w-2xl transform overflow-hidden rounded-3xl bg-white text-left shadow-2xl transition-all border border-slate-100">
                 <form action="{{ route('kaprog.penempatan-industri.store') }}" method="POST">
                     @csrf
-                    <div class="bg-white px-6 pt-6 pb-4">
-                        <div class="flex items-center justify-between pb-4 border-b border-slate-100">
-                            <div>
-                                <h3 class="text-base font-extrabold text-slate-900" id="modal-title">
-                                    Tambah Kuota Mitra Industri Baru
-                                </h3>
-                                <p class="text-xs text-slate-400 mt-0.5">Penetapan kuota daya tampung PKL kejuruan RPL</p>
+                    <div class="p-7 bg-slate-50/70 border-b border-slate-100 flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold shrink-0">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                                </svg>
                             </div>
-                            <button type="button" @click="openModalTambah = false" class="text-slate-400 hover:text-slate-600">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-                            </button>
+                            <div>
+                                <h3 id="industri-create-title" class="text-lg font-extrabold text-slate-900">Tambah Kuota Mitra Industri Baru</h3>
+                                <p class="text-sm text-slate-500">Penetapan kuota daya tampung PKL {{ $jurusan->nama }}</p>
+                            </div>
+                        </div>
+                        <button type="button" @click="openModalTambah = false" aria-label="Tutup modal tambah kuota industri" class="text-slate-400 hover:text-slate-600 p-2 rounded-xl hover:bg-slate-100 transition">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                        </button>
+                    </div>
+
+                    <div class="p-7 space-y-5 max-h-[72vh] overflow-y-auto">
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-2">Nama Perusahaan / Mitra DU/DI <span class="text-rose-500">*</span></label>
+                            <input type="text" name="nama" required placeholder="Contoh: PT Telkom Akses" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                         </div>
 
-                        <div class="space-y-4 mt-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Nama Perusahaan / Mitra DU/DI</label>
-                                <input type="text" name="nama" required placeholder="Contoh: PT Telkom Akses" class="w-full h-11 px-3.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500">
+                                <label class="block text-sm font-bold text-slate-700 mb-2">Sektor / Bidang <span class="text-rose-500">*</span></label>
+                                <select name="bidang_usaha" required class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                                    <option value="Software House">Software House</option>
+                                    <option value="Telekomunikasi">Telekomunikasi</option>
+                                    <option value="Cloud Platform">Cloud Platform</option>
+                                    <option value="Automotive & IoT">Automotive & IoT</option>
+                                    <option value="Fintech & Banking">Fintech & Banking</option>
+                                    <option value="E-Commerce & Tech">E-Commerce & Tech</option>
+                                    <option value="Healthcare IT">Healthcare IT</option>
+                                    <option value="Game Development">Game Development</option>
+                                    <option value="IT Security">IT Security</option>
+                                </select>
                             </div>
-
-                            <div class="grid grid-cols-2 gap-3">
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Sektor / Bidang</label>
-                                    <select name="bidang_usaha" required class="w-full h-11 px-3.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500">
-                                        <option value="Software House">Software House</option>
-                                        <option value="Telekomunikasi">Telekomunikasi</option>
-                                        <option value="Cloud Platform">Cloud Platform</option>
-                                        <option value="Automotive & IoT">Automotive & IoT</option>
-                                        <option value="Fintech & Banking">Fintech & Banking</option>
-                                        <option value="E-Commerce & Tech">E-Commerce & Tech</option>
-                                        <option value="Healthcare IT">Healthcare IT</option>
-                                        <option value="Game Development">Game Development</option>
-                                        <option value="IT Security">IT Security</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Kapasitas Kuota (Kursi)</label>
-                                    <input type="number" name="kuota" value="4" min="1" max="50" required class="w-full h-11 px-3.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500">
-                                </div>
-                            </div>
-
-                            <div class="grid grid-cols-2 gap-3">
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Wilayah</label>
-                                    <select name="wilayah" required class="w-full h-11 px-3.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500">
-                                        <option value="Jakarta">DKI Jakarta</option>
-                                        <option value="Bogor">Bogor / Sentul / Cileungsi</option>
-                                        <option value="Tangerang">Tangerang / BSD</option>
-                                        <option value="Bekasi">Bekasi / Cikarang</option>
-                                        <option value="Bandung">Bandung</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Status MoU</label>
-                                    <select name="status_kemitraan" class="w-full h-11 px-3.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500">
-                                        <option value="Aktif">Aktif</option>
-                                        <option value="MoU Baru">MoU Baru</option>
-                                    </select>
-                                </div>
-                            </div>
-
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Alamat Lengkap / Area Penugasan</label>
-                                <input type="text" name="alamat" required placeholder="Contoh: Jakarta & Bogor Network Area" class="w-full h-11 px-3.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500">
+                                <label class="block text-sm font-bold text-slate-700 mb-2">Kapasitas Kuota (Kursi) <span class="text-rose-500">*</span></label>
+                                <input type="number" name="kuota" value="4" min="1" max="50" required class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                             </div>
+                        </div>
 
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Guru Pembimbing DU/DI</label>
-                                <select name="pembimbing_nama" class="w-full h-11 px-3.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500">
-                                    @foreach($gurus as $g)
-                                        <option value="{{ $g->nama }}">{{ $g->nama }} ({{ $g->nip }})</option>
-                                    @endforeach
+                                <label class="block text-sm font-bold text-slate-700 mb-2">Wilayah <span class="text-rose-500">*</span></label>
+                                <select name="wilayah" required class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                                    <option value="Jakarta">DKI Jakarta</option>
+                                    <option value="Bogor">Bogor / Sentul / Cileungsi</option>
+                                    <option value="Tangerang">Tangerang / BSD</option>
+                                    <option value="Bekasi">Bekasi / Cikarang</option>
+                                    <option value="Bandung">Bandung</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold text-slate-700 mb-2">Status MoU</label>
+                                <select name="status_kemitraan" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                                    <option value="Aktif">Aktif</option>
+                                    <option value="MoU Baru">MoU Baru</option>
                                 </select>
                             </div>
                         </div>
+
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-2">Alamat Lengkap / Area Penugasan <span class="text-rose-500">*</span></label>
+                            <input type="text" name="alamat" required placeholder="Contoh: Jakarta & Bogor Network Area" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-2">Guru Pembimbing DU/DI</label>
+                            <select name="pembimbing_nama" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                                @foreach($gurus as $g)
+                                    <option value="{{ $g->nama }}">{{ $g->nama }} ({{ $g->nip }})</option>
+                                @endforeach
+                            </select>
+                        </div>
                     </div>
-                    <div class="bg-slate-50 px-6 py-4 flex items-center justify-end gap-2.5">
-                        <button type="button" @click="openModalTambah = false" class="px-4 py-2.5 bg-white border border-slate-200 text-slate-700 font-bold text-xs rounded-xl hover:bg-slate-100">
+
+                    <div class="p-6 bg-slate-50/70 border-t border-slate-100 flex items-center justify-end gap-3">
+                        <button type="button" @click="openModalTambah = false" class="px-5 py-2.5 bg-white border border-slate-200 text-slate-700 font-bold text-xs rounded-xl hover:bg-slate-100 transition">
                             Batal
                         </button>
-                        <button type="submit" class="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl shadow-xs">
+                        <button type="submit" class="px-5 py-2.5 bg-[#0f2942] hover:bg-[#1a385c] text-white font-bold text-xs rounded-xl shadow-xs transition">
                             Simpan Kuota Mitra
                         </button>
                     </div>

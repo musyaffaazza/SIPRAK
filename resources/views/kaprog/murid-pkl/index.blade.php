@@ -499,171 +499,173 @@
     <div x-show="openModalTambah"
          x-cloak
          class="fixed inset-0 z-50 overflow-y-auto"
-         aria-labelledby="modal-title" role="dialog" aria-modal="true">
-        <div class="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:block sm:p-0">
-            <div x-show="openModalTambah"
-                 @click="openModalTambah = false"
-                 class="fixed inset-0 bg-slate-900/60 transition-opacity"></div>
+         aria-labelledby="murid-create-title" role="dialog" aria-modal="true"
+         @keydown.escape.window="openModalTambah = false">
+        <!-- Backdrop -->
+        <div class="fixed inset-0 bg-slate-900/60 transition-opacity" @click="openModalTambah = false"></div>
 
-            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
-
-            <div x-show="openModalTambah"
-                 class="inline-block align-bottom bg-white rounded-2xl text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+        <div class="flex min-h-screen items-center justify-center p-4 text-center sm:p-6">
+            <div class="relative z-10 w-full max-w-2xl transform overflow-hidden rounded-3xl bg-white text-left shadow-2xl transition-all border border-slate-100">
                 <form action="{{ route('kaprog.murid-pkl.store-penempatan') }}" method="POST">
                     @csrf
-                    <div class="bg-white px-6 pt-6 pb-4">
-                        <div class="flex items-center justify-between pb-4 border-b border-slate-100">
-                            <h3 class="text-base font-extrabold text-slate-900" id="modal-title">
-                                Tambah Penempatan Baru Siswa PKL
-                            </h3>
-                            <button type="button" @click="openModalTambah = false" class="text-slate-400 hover:text-slate-600">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-                            </button>
+                    <div class="p-7 bg-slate-50/70 border-b border-slate-100 flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold shrink-0">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                                </svg>
+                            </div>
+                            <div>
+                                <h3 id="murid-create-title" class="text-lg font-extrabold text-slate-900">Tambah Penempatan Baru Siswa PKL</h3>
+                                <p class="text-sm text-slate-500">Tetapkan siswa {{ $jurusan->nama }} ke mitra industri DU/DI</p>
+                            </div>
+                        </div>
+                        <button type="button" @click="openModalTambah = false" aria-label="Tutup modal tambah penempatan" class="text-slate-400 hover:text-slate-600 p-2 rounded-xl hover:bg-slate-100 transition">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                        </button>
+                    </div>
+
+                    <div class="p-7 space-y-5 max-h-[72vh] overflow-y-auto">
+                        <!-- Search Siswa (Searchable) -->
+                        <div x-data="{
+                            searchSiswa: '',
+                            selectedSiswaId: '',
+                            openDropdown: false,
+                            siswas: {{ Js::from($allSiswaJurusan->map(function($s) { return ['id' => $s->id, 'nama' => $s->nama, 'nisn' => $s->nisn ?? '', 'nis' => $s->nis ?? '', 'rombel' => $s->rombel ? $s->rombel->nama_kode : '']; })->values()) }},
+                            get filtered() {
+                                if (!this.searchSiswa.trim()) return [];
+                                const q = this.searchSiswa.toLowerCase();
+                                return this.siswas.filter(s =>
+                                    s.nama.toLowerCase().includes(q) ||
+                                    s.nisn.toLowerCase().includes(q) ||
+                                    s.nis.toLowerCase().includes(q) ||
+                                    s.rombel.toLowerCase().includes(q)
+                                ).slice(0, 10);
+                            },
+                            selectSiswa(s) {
+                                this.selectedSiswaId = s.id;
+                                this.searchSiswa = s.nama + ' (' + s.nisn + ' - ' + s.rombel + ')';
+                                this.openDropdown = false;
+                            },
+                            clearSiswa() {
+                                this.selectedSiswaId = '';
+                                this.searchSiswa = '';
+                                this.openDropdown = false;
+                            }
+                        }" class="relative">
+                            <label class="block text-sm font-bold text-slate-700 mb-2">Pilih Siswa ({{ $jurusan->singkatan ?: $jurusan->kode }}) <span class="text-rose-500">*</span></label>
+                            <input type="hidden" name="siswa_id" :value="selectedSiswaId" required>
+                            <div class="relative">
+                                <input
+                                    type="text"
+                                    x-model="searchSiswa"
+                                    @input="openDropdown = true; if(!searchSiswa) clearSiswa();"
+                                    @focus="openDropdown = true"
+                                    @click.outside="openDropdown = false"
+                                    @keydown.escape="openDropdown = false"
+                                    placeholder="Ketik nama / NISN / NIS siswa..."
+                                    autocomplete="off"
+                                    class="w-full px-4 py-3 pr-10 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                                >
+                                <button type="button" x-show="selectedSiswaId" @click="clearSiswa()" aria-label="Hapus pilihan siswa" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-rose-500 text-lg leading-none">&times;</button>
+                            </div>
+                            <!-- Dropdown Hasil -->
+                            <div x-show="openDropdown && filtered.length > 0" x-cloak
+                                class="absolute z-50 mt-1.5 w-full bg-white border border-slate-200 rounded-2xl shadow-xl max-h-52 overflow-y-auto p-1.5">
+                                <template x-for="s in filtered" :key="s.id">
+                                    <div @click="selectSiswa(s)" class="px-3.5 py-2.5 rounded-xl cursor-pointer hover:bg-blue-50">
+                                        <div class="text-sm font-bold text-slate-800" x-text="s.nama"></div>
+                                        <div class="text-xs text-slate-500 mt-0.5" x-text="'NISN: ' + s.nisn + (s.rombel ? ' • ' + s.rombel : '')"></div>
+                                    </div>
+                                </template>
+                            </div>
+                            <!-- Tidak Ditemukan -->
+                            <div x-show="openDropdown && searchSiswa.trim().length > 0 && filtered.length === 0" x-cloak
+                                class="absolute z-50 mt-1.5 w-full bg-white border border-slate-200 rounded-2xl shadow-xl px-4 py-3 text-xs text-slate-500">
+                                Siswa tidak ditemukan. Coba kata kunci lain.
+                            </div>
                         </div>
 
-                        <div class="space-y-4 mt-4">
-                            <!-- Search Siswa (Searchable) -->
-                            <div x-data="{
-                                searchSiswa: '',
-                                selectedSiswaId: '',
-                                openDropdown: false,
-                                siswas: {{ Js::from($allSiswaJurusan->map(function($s) { return ['id' => $s->id, 'nama' => $s->nama, 'nisn' => $s->nisn ?? '', 'nis' => $s->nis ?? '', 'rombel' => $s->rombel ? $s->rombel->nama_kode : '']; })->values()) }},
-                                get filtered() {
-                                    if (!this.searchSiswa.trim()) return [];
-                                    const q = this.searchSiswa.toLowerCase();
-                                    return this.siswas.filter(s =>
-                                        s.nama.toLowerCase().includes(q) ||
-                                        s.nisn.toLowerCase().includes(q) ||
-                                        s.nis.toLowerCase().includes(q) ||
-                                        s.rombel.toLowerCase().includes(q)
-                                    ).slice(0, 10);
-                                },
-                                selectSiswa(s) {
-                                    this.selectedSiswaId = s.id;
-                                    this.searchSiswa = s.nama + ' (' + s.nisn + ' - ' + s.rombel + ')';
-                                    this.openDropdown = false;
-                                },
-                                clearSiswa() {
-                                    this.selectedSiswaId = '';
-                                    this.searchSiswa = '';
-                                    this.openDropdown = false;
-                                }
-                            }" class="relative">
-                                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Pilih Siswa (RPL)</label>
-                                <input type="hidden" name="siswa_id" :value="selectedSiswaId" required>
-                                <div class="relative">
-                                    <input
-                                        type="text"
-                                        x-model="searchSiswa"
-                                        @input="openDropdown = true; if(!searchSiswa) clearSiswa();"
-                                        @focus="openDropdown = true"
-                                        @click.outside="openDropdown = false"
-                                        @keydown.escape="openDropdown = false"
-                                        placeholder="Ketik nama / NISN / NIS siswa..."
-                                        autocomplete="off"
-                                        class="w-full h-11 px-3.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 pr-8"
-                                        :class="selectedSiswaId ? 'text-slate-800' : 'text-slate-400 font-normal'"
-                                    >
-                                    <button type="button" x-show="selectedSiswaId" @click="clearSiswa()" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-red-500 text-base leading-none">&times;</button>
-                                </div>
-                                <!-- Dropdown Hasil -->
-                                <div x-show="openDropdown && filtered.length > 0" x-cloak
-                                    class="absolute z-50 mt-1 w-full bg-white border border-slate-200 rounded-xl shadow-lg max-h-52 overflow-y-auto">
-                                    <template x-for="s in filtered" :key="s.id">
-                                        <div @click="selectSiswa(s)" class="px-3.5 py-2.5 cursor-pointer hover:bg-sky-50 border-b border-slate-50 last:border-0">
-                                            <div class="text-xs font-bold text-slate-800" x-text="s.nama"></div>
-                                            <div class="text-[10px] text-slate-500 mt-0.5" x-text="'NISN: ' + s.nisn + (s.rombel ? ' • ' + s.rombel : '')"></div>
-                                        </div>
-                                    </template>
-                                </div>
-                                <!-- Tidak Ditemukan -->
-                                <div x-show="openDropdown && searchSiswa.trim().length > 0 && filtered.length === 0" x-cloak
-                                    class="absolute z-50 mt-1 w-full bg-white border border-slate-100 rounded-xl shadow-lg px-3.5 py-2.5 text-xs text-slate-400">
-                                    Siswa tidak ditemukan. Coba kata kunci lain.
-                                </div>
+                        <!-- Search Industri (Searchable) -->
+                        <div x-data="{
+                            searchIndustri: '',
+                            selectedIndustriId: '',
+                            openIndustriDropdown: false,
+                            industris: {{ Js::from($industris->map(function($ind) { return ['id' => $ind->id, 'nama' => $ind->nama, 'wilayah' => $ind->wilayah ?? '']; })->values()) }},
+                            get filteredIndustri() {
+                                if (!this.searchIndustri.trim()) return [];
+                                const q = this.searchIndustri.toLowerCase();
+                                return this.industris.filter(i =>
+                                    i.nama.toLowerCase().includes(q) ||
+                                    i.wilayah.toLowerCase().includes(q)
+                                ).slice(0, 10);
+                            },
+                            selectIndustri(i) {
+                                this.selectedIndustriId = i.id;
+                                this.searchIndustri = i.nama + (i.wilayah ? ' (' + i.wilayah + ')' : '');
+                                this.openIndustriDropdown = false;
+                            },
+                            clearIndustri() {
+                                this.selectedIndustriId = '';
+                                this.searchIndustri = '';
+                                this.openIndustriDropdown = false;
+                            }
+                        }" class="relative">
+                            <label class="block text-sm font-bold text-slate-700 mb-2">Mitra Industri (DU/DI) <span class="text-rose-500">*</span></label>
+                            <input type="hidden" name="industri_id" :value="selectedIndustriId" required>
+                            <div class="relative">
+                                <input
+                                    type="text"
+                                    x-model="searchIndustri"
+                                    @input="openIndustriDropdown = true; if(!searchIndustri) clearIndustri();"
+                                    @focus="openIndustriDropdown = true"
+                                    @click.outside="openIndustriDropdown = false"
+                                    @keydown.escape="openIndustriDropdown = false"
+                                    placeholder="Ketik nama perusahaan / wilayah..."
+                                    autocomplete="off"
+                                    class="w-full px-4 py-3 pr-10 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                                >
+                                <button type="button" x-show="selectedIndustriId" @click="clearIndustri()" aria-label="Hapus pilihan industri" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-rose-500 text-lg leading-none">&times;</button>
                             </div>
-
-                            <!-- Search Industri (Searchable) -->
-                            <div x-data="{
-                                searchIndustri: '',
-                                selectedIndustriId: '',
-                                openIndustriDropdown: false,
-                                industris: {{ Js::from($industris->map(function($ind) { return ['id' => $ind->id, 'nama' => $ind->nama, 'wilayah' => $ind->wilayah ?? '']; })->values()) }},
-                                get filteredIndustri() {
-                                    if (!this.searchIndustri.trim()) return [];
-                                    const q = this.searchIndustri.toLowerCase();
-                                    return this.industris.filter(i =>
-                                        i.nama.toLowerCase().includes(q) ||
-                                        i.wilayah.toLowerCase().includes(q)
-                                    ).slice(0, 10);
-                                },
-                                selectIndustri(i) {
-                                    this.selectedIndustriId = i.id;
-                                    this.searchIndustri = i.nama + ' (' + i.wilayah + ')';
-                                    this.openIndustriDropdown = false;
-                                },
-                                clearIndustri() {
-                                    this.selectedIndustriId = '';
-                                    this.searchIndustri = '';
-                                    this.openIndustriDropdown = false;
-                                }
-                            }" class="relative">
-                                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Mitra Industri (DU/DI)</label>
-                                <input type="hidden" name="industri_id" :value="selectedIndustriId" required>
-                                <div class="relative">
-                                    <input
-                                        type="text"
-                                        x-model="searchIndustri"
-                                        @input="openIndustriDropdown = true; if(!searchIndustri) clearIndustri();"
-                                        @focus="openIndustriDropdown = true"
-                                        @click.outside="openIndustriDropdown = false"
-                                        @keydown.escape="openIndustriDropdown = false"
-                                        placeholder="Ketik nama perusahaan / wilayah..."
-                                        autocomplete="off"
-                                        class="w-full h-11 px-3.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 pr-8"
-                                        :class="selectedIndustriId ? 'text-slate-800' : 'text-slate-400 font-normal'"
-                                    >
-                                    <button type="button" x-show="selectedIndustriId" @click="clearIndustri()" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-red-500 text-base leading-none">&times;</button>
-                                </div>
-                                <!-- Dropdown Hasil -->
-                                <div x-show="openIndustriDropdown && filteredIndustri.length > 0" x-cloak
-                                    class="absolute z-50 mt-1 w-full bg-white border border-slate-200 rounded-xl shadow-lg max-h-52 overflow-y-auto">
-                                    <template x-for="i in filteredIndustri" :key="i.id">
-                                        <div @click="selectIndustri(i)" class="px-3.5 py-2.5 cursor-pointer hover:bg-sky-50 border-b border-slate-50 last:border-0">
-                                            <div class="text-xs font-bold text-slate-800" x-text="i.nama"></div>
-                                            <div class="text-[10px] text-slate-500 mt-0.5" x-text="i.wilayah"></div>
-                                        </div>
-                                    </template>
-                                </div>
-                                <!-- Tidak Ditemukan -->
-                                <div x-show="openIndustriDropdown && searchIndustri.trim().length > 0 && filteredIndustri.length === 0" x-cloak
-                                    class="absolute z-50 mt-1 w-full bg-white border border-slate-100 rounded-xl shadow-lg px-3.5 py-2.5 text-xs text-slate-400">
-                                    Industri tidak ditemukan. Coba kata kunci lain.
-                                </div>
+                            <!-- Dropdown Hasil -->
+                            <div x-show="openIndustriDropdown && filteredIndustri.length > 0" x-cloak
+                                class="absolute z-50 mt-1.5 w-full bg-white border border-slate-200 rounded-2xl shadow-xl max-h-52 overflow-y-auto p-1.5">
+                                <template x-for="i in filteredIndustri" :key="i.id">
+                                    <div @click="selectIndustri(i)" class="px-3.5 py-2.5 rounded-xl cursor-pointer hover:bg-blue-50">
+                                        <div class="text-sm font-bold text-slate-800" x-text="i.nama"></div>
+                                        <div class="text-xs text-slate-500 mt-0.5" x-text="i.wilayah"></div>
+                                    </div>
+                                </template>
                             </div>
+                            <!-- Tidak Ditemukan -->
+                            <div x-show="openIndustriDropdown && searchIndustri.trim().length > 0 && filteredIndustri.length === 0" x-cloak
+                                class="absolute z-50 mt-1.5 w-full bg-white border border-slate-200 rounded-2xl shadow-xl px-4 py-3 text-xs text-slate-500">
+                                Industri tidak ditemukan. Coba kata kunci lain.
+                            </div>
+                        </div>
 
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-2">Posisi / Role PKL</label>
+                            <input type="text" name="posisi" placeholder="Contoh: Frontend React Developer" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Posisi / Role PKL</label>
-                                <input type="text" name="posisi" placeholder="Contoh: Frontend React Developer" class="w-full h-11 px-3.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500">
+                                <label class="block text-sm font-bold text-slate-700 mb-2">Tanggal Mulai</label>
+                                <input type="date" name="tanggal_mulai" value="{{ now()->toDateString() }}" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                             </div>
-
-                            <div class="grid grid-cols-2 gap-3">
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Tanggal Mulai</label>
-                                    <input type="date" name="tanggal_mulai" value="2025-01-06" class="w-full h-11 px-3.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Tanggal Selesai</label>
-                                    <input type="date" name="tanggal_selesai" value="2025-06-30" class="w-full h-11 px-3.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500">
-                                </div>
+                            <div>
+                                <label class="block text-sm font-bold text-slate-700 mb-2">Tanggal Selesai</label>
+                                <input type="date" name="tanggal_selesai" value="{{ now()->addMonths(3)->toDateString() }}" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                             </div>
                         </div>
                     </div>
-                    <div class="bg-slate-50 px-6 py-4 flex items-center justify-end gap-2.5">
-                        <button type="button" @click="openModalTambah = false" class="px-4 py-2.5 bg-white border border-slate-200 text-slate-700 font-bold text-xs rounded-xl hover:bg-slate-100">
+
+                    <div class="p-6 bg-slate-50/70 border-t border-slate-100 flex items-center justify-end gap-3">
+                        <button type="button" @click="openModalTambah = false" class="px-5 py-2.5 bg-white border border-slate-200 text-slate-700 font-bold text-xs rounded-xl hover:bg-slate-100 transition">
                             Batal
                         </button>
-                        <button type="submit" class="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl shadow-xs">
+                        <button type="submit" class="px-5 py-2.5 bg-[#0f2942] hover:bg-[#1a385c] text-white font-bold text-xs rounded-xl shadow-xs transition">
                             Simpan Penempatan
                         </button>
                     </div>

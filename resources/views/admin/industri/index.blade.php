@@ -856,18 +856,9 @@
                                 <input id="industri-create-logo" type="file" name="logo" accept="image/*" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200">
                             </div>
 
-                            <div>
+                            <div class="sm:col-span-2">
                                 <label for="industri-create-bidang" class="block text-sm font-bold text-slate-700 mb-2">Bidang Usaha <span class="text-rose-500">*</span></label>
                                 <input id="industri-create-bidang" type="text" name="bidang_usaha" required placeholder="Contoh: Otomotif & Manufaktur" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
-                            </div>
-
-                            <div>
-                                <label for="industri-create-wilayah" class="block text-sm font-bold text-slate-700 mb-2">Wilayah / Kota <span class="text-rose-500">*</span></label>
-                                <select id="industri-create-wilayah" name="wilayah" required class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
-                                    @foreach($wilayahList as $w)
-                                    <option value="{{ $w }}">{{ $w }}</option>
-                                    @endforeach
-                                </select>
                             </div>
 
                             <div class="sm:col-span-2">
@@ -922,22 +913,9 @@
                                 <input id="industri-create-kuota" type="number" name="kuota" required value="6" min="1" max="50" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                             </div>
 
-                            <div class="sm:col-span-2 p-4 bg-blue-50 border border-blue-100 rounded-xl text-xs text-blue-700">
-                                Jumlah siswa terisi dihitung otomatis dari penempatan PKL yang sudah disetujui.
-                            </div>
-
                             <div>
                                 <label for="industri-create-pembimbing" class="block text-sm font-bold text-slate-700 mb-2">Pembimbing Sekolah</label>
                                 <input id="industri-create-pembimbing" type="text" name="pembimbing_nama" placeholder="Contoh: Ir. Dian Hendrawan, M.T." class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
-                            </div>
-
-                            <div>
-                                <label for="industri-create-status" class="block text-sm font-bold text-slate-700 mb-2">Status Kemitraan <span class="text-rose-500">*</span></label>
-                                <select id="industri-create-status" name="status_kemitraan" required class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
-                                    <option value="aktif" selected>Aktif Tersedia</option>
-                                    <option value="baru">Kemitraan Baru</option>
-                                    <option value="perlu_evaluasi">Perlu Evaluasi</option>
-                                </select>
                             </div>
                         </div>
                     </div>

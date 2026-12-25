@@ -285,7 +285,7 @@
          class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
         <div @click.outside="openModalRevisi = false"
              x-transition
-             class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+             class="relative z-10 bg-white rounded-3xl max-w-lg w-full p-7 shadow-2xl border border-slate-100 space-y-5">
             
             <!-- Header Modal -->
             <div class="flex items-start justify-between pb-3 border-b border-slate-100">
@@ -351,7 +351,7 @@
          class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
         <div @click.outside="openModalBerkas = false"
              x-transition
-             class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+             class="relative z-10 bg-white rounded-3xl max-w-lg w-full p-7 shadow-2xl border border-slate-100 space-y-5">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                 <div>
                     <h3 class="font-bold text-sm text-slate-900">Kelengkapan Berkas PKL</h3>
@@ -412,7 +412,7 @@
          class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
         <div @click.outside="openModalDispensasi = false"
              x-transition
-             class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+             class="relative z-10 bg-white rounded-3xl max-w-md w-full p-7 shadow-2xl border border-slate-100 space-y-5">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                 <h3 class="font-bold text-sm text-slate-900">Konfirmasi Dispensasi Khusus</h3>
                 <button @click="openModalDispensasi = false" class="text-slate-400 hover:text-slate-600 text-lg font-bold leading-none">

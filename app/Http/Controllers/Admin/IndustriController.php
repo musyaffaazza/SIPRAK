@@ -128,7 +128,7 @@ class IndustriController extends Controller
             'nama' => 'required|string|max:150',
             'bidang_usaha' => 'required|string|max:150',
             'alamat' => 'required|string',
-            'wilayah' => 'required|string|max:100',
+            'wilayah' => 'nullable|string|max:100',
             'no_mou' => 'nullable|string|max:100',
             'mou_berlaku_sampai' => 'nullable|date',
             'kontak_nama' => 'required|string|max:100',
@@ -137,10 +137,12 @@ class IndustriController extends Controller
             'kontak_email' => 'required|email|max:100',
             'kuota' => 'required|integer|min:1|max:50',
             'pembimbing_nama' => 'nullable|string|max:150',
-            'status_kemitraan' => 'required|in:aktif,baru,perlu_evaluasi',
+            'status_kemitraan' => 'nullable|in:aktif,baru,perlu_evaluasi',
             'jurusan_ids' => 'nullable|array',
             'logo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
         ]);
+
+        $validated['status_kemitraan'] = $validated['status_kemitraan'] ?? 'aktif';
 
         if ($request->hasFile('logo')) {
             $validated['logo_url'] = $request->file('logo')->store('logos', 'public');
@@ -166,7 +168,7 @@ class IndustriController extends Controller
             'nama' => 'required|string|max:150',
             'bidang_usaha' => 'required|string|max:150',
             'alamat' => 'required|string',
-            'wilayah' => 'required|string|max:100',
+            'wilayah' => 'nullable|string|max:100',
             'no_mou' => 'nullable|string|max:100',
             'mou_berlaku_sampai' => 'nullable|date',
             'kontak_nama' => 'required|string|max:100',
@@ -175,10 +177,12 @@ class IndustriController extends Controller
             'kontak_email' => 'required|email|max:100',
             'kuota' => 'required|integer|min:1|max:50',
             'pembimbing_nama' => 'nullable|string|max:150',
-            'status_kemitraan' => 'required|in:aktif,baru,perlu_evaluasi',
+            'status_kemitraan' => 'nullable|in:aktif,baru,perlu_evaluasi',
             'jurusan_ids' => 'nullable|array',
             'logo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
         ]);
+
+        $validated['status_kemitraan'] = $validated['status_kemitraan'] ?? $industri->status_kemitraan;
 
         if ($request->hasFile('logo')) {
             if ($industri->logo_url) {
