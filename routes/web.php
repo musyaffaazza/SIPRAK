@@ -8,7 +8,6 @@ use App\Http\Controllers\Admin\LogAktivitasController;
 use App\Http\Controllers\Admin\IndustriController;
 use App\Http\Controllers\Kaprog\MuridPklController;
 use App\Http\Controllers\Kaprog\PersetujuanPklController;
-use App\Http\Controllers\Kaprog\PenempatanIndustriController;
 use App\Http\Controllers\Kaprog\LaporanPklController;
 use App\Http\Controllers\WaliKelas\MuridController as WaliKelasMuridController;
 use App\Http\Controllers\Siswa\Absensi\AbsensiController as SiswaAbsensiController;
@@ -153,11 +152,6 @@ Route::prefix('kaprog')->name('kaprog.')->middleware(['auth', 'role.only:kaprog'
     Route::post('/persetujuan/{id}/approve', [PersetujuanPklController::class, 'approve'])->name('persetujuan.approve');
     Route::post('/persetujuan/{id}/reject', [PersetujuanPklController::class, 'reject'])->name('persetujuan.reject');
     Route::post('/persetujuan/{id}/dispensasi', [PersetujuanPklController::class, 'dispensasi'])->name('persetujuan.dispensasi');
-
-    // Penempatan Industri
-    Route::get('/penempatan-industri', [PenempatanIndustriController::class, 'index'])->name('penempatan-industri.index');
-    Route::post('/penempatan-industri', [PenempatanIndustriController::class, 'store'])->name('penempatan-industri.store');
-    Route::get('/penempatan-industri/export', [PenempatanIndustriController::class, 'export'])->name('penempatan-industri.export');
 
     // Laporan PKL
     Route::get('/laporan', [LaporanPklController::class, 'index'])->name('laporan.index');

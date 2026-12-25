@@ -131,14 +131,6 @@
                         <span>Persetujuan PKL</span>
                     </a>
 
-                    <a href="{{ route('kaprog.penempatan-industri.index') }}"
-                       class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[13px] transition {{ request()->routeIs('kaprog.penempatan-industri.*') ? 'bg-[#eef5f8] text-[#1d516b] font-bold' : 'text-slate-600 font-medium hover:bg-slate-50 hover:text-slate-900' }}">
-                        <svg class="w-4 h-4 shrink-0 {{ request()->routeIs('kaprog.penempatan-industri.*') ? 'text-[#1d516b]' : 'text-slate-500' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
-                        </svg>
-                        <span>Penempatan Industri</span>
-                    </a>
-
                     <a href="{{ route('kaprog.laporan.index') }}"
                        class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[13px] transition {{ request()->routeIs('kaprog.laporan.*') ? 'bg-[#eef5f8] text-[#1d516b] font-bold' : 'text-slate-600 font-medium hover:bg-slate-50 hover:text-slate-900' }}">
                         <svg class="w-4 h-4 shrink-0 {{ request()->routeIs('kaprog.laporan.*') ? 'text-[#1d516b]' : 'text-slate-500' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
