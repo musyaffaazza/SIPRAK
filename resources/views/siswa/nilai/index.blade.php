@@ -121,7 +121,7 @@
 
     <section class="rounded-2xl border border-amber-200 bg-amber-50/40 p-5 sm:p-6 shadow-2xs">
         <div class="flex items-start gap-3">
-            <span class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0" aria-hidden="true">▤</span>
+            <span class="w-9 h-9 rounded-xl bg-slate-100 text-slate-600 border border-slate-200/80 flex items-center justify-center shrink-0" aria-hidden="true">▤</span>
             <div class="flex-1">
                 <h2 class="text-sm font-extrabold text-slate-900">Catatan &amp; Ulasan Pembimbing Industri</h2>
                 <p class="text-[11px] text-slate-500 mt-0.5">Evaluasi langsung dari mentor lapangan di {{ $industri?->nama ?? 'mitra industri' }}</p>

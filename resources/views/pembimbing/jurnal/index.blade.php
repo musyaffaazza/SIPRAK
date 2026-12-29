@@ -152,13 +152,13 @@
                                         <span>Belum Ada Jurnal</span>
                                     </span>
                                 @elseif($jStat['pending'] > 0)
-                                    <span class="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-[11px] font-bold text-amber-800">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-amber-500" aria-hidden="true"></span>
+                                    <span class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-100 px-3 py-1 text-[11px] font-semibold text-slate-700">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-slate-500" aria-hidden="true"></span>
                                         <span>{{ $jStat['pending'] }} Menunggu Review</span>
                                     </span>
                                 @else
-                                    <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-bold text-emerald-700">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span>
+                                    <span class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-100 px-3 py-1 text-[11px] font-semibold text-slate-700">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-slate-600" aria-hidden="true"></span>
                                         <span>Semua Ditinjau</span>
                                     </span>
                                 @endif

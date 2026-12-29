@@ -295,7 +295,7 @@
                  x-init="if (editing && mode === 'canvas') initCanvas()">
             <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
                 <div class="flex items-start gap-3">
-                    <span class="w-9 h-9 rounded-xl bg-[#eef5f8] text-[#1d516b] flex items-center justify-center shrink-0" aria-hidden="true">
+                    <span class="w-9 h-9 rounded-xl bg-slate-100 text-slate-600 border border-slate-200/80 flex items-center justify-center shrink-0" aria-hidden="true">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
                         </svg>
@@ -412,7 +412,7 @@
         <!-- Keamanan Akun -->
         <section class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-2xs">
             <div class="flex items-start gap-3 border-b border-slate-100 pb-4">
-                <span class="w-9 h-9 rounded-xl bg-[#eef5f8] text-[#1d516b] flex items-center justify-center shrink-0" aria-hidden="true">
+                <span class="w-9 h-9 rounded-xl bg-slate-100 text-slate-600 border border-slate-200/80 flex items-center justify-center shrink-0" aria-hidden="true">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 2h12a2 2 0 002-2v-6a2 2 0 00-2-2h-1V7a5 5 0 00-10 0v2H6a2 2 0 00-2 2v6a2 2 0 002 2z" />
                     </svg>

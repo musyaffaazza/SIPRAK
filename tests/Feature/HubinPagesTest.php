@@ -107,10 +107,14 @@ class HubinPagesTest extends TestCase
         $this->post(route('hubin.industri.store'), [
             'nama' => 'PT Baru Sejahtera',
             'bidang_usaha' => 'Manufaktur',
+            'alamat' => 'Jl. Raya Gunungputri No. 99',
             'wilayah' => 'Gunungputri',
+            'kontak_nama' => 'Siti HRD',
+            'kontak_no_hp' => '081298765432',
+            'kontak_email' => 'hrd@barusejahtera.co.id',
             'kuota' => 8,
-            'status' => 'aktif',
-        ])->assertRedirect();
+            'status_kemitraan' => 'aktif',
+        ])->assertRedirect(route('hubin.industri.index'));
 
         $this->assertDatabaseHas('industri', [
             'nama' => 'PT Baru Sejahtera',

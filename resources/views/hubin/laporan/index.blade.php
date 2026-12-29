@@ -24,11 +24,11 @@
         </div>
         <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs">
             <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Sudah Ditempatkan</div>
-            <div class="mt-2 text-2xl font-black text-emerald-700 tabular-nums">{{ $summary['ditempatkan'] }}</div>
+            <div class="mt-2 text-2xl font-black text-slate-900 tabular-nums">{{ $summary['ditempatkan'] }}</div>
         </div>
         <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs">
             <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Sudah Dinilai</div>
-            <div class="mt-2 text-2xl font-black text-[#0f2942] tabular-nums">{{ $summary['sudah_dinilai'] }}</div>
+            <div class="mt-2 text-2xl font-black text-slate-900 tabular-nums">{{ $summary['sudah_dinilai'] }}</div>
         </div>
         <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs">
             <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Rata-rata Kehadiran</div>

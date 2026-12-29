@@ -31,15 +31,15 @@
         </div>
         <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs">
             <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Kuota</div>
-            <div class="mt-2 text-2xl font-black text-[#0f2942] tabular-nums">{{ $totalKuota }}</div>
+            <div class="mt-2 text-2xl font-black text-slate-900 tabular-nums">{{ $totalKuota }}</div>
         </div>
         <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs">
             <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">MoU Aktif</div>
-            <div class="mt-2 text-2xl font-black text-emerald-700 tabular-nums">{{ $mouAktif }}</div>
+            <div class="mt-2 text-2xl font-black text-slate-900 tabular-nums">{{ $mouAktif }}</div>
         </div>
         <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs">
             <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">MoU Segera Habis</div>
-            <div class="mt-2 text-2xl font-black text-amber-700 tabular-nums">{{ $mouSegera }}</div>
+            <div class="mt-2 text-2xl font-black text-slate-900 tabular-nums">{{ $mouSegera }}</div>
         </div>
     </div>
 

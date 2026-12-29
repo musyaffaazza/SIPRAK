@@ -20,7 +20,7 @@
     <div class="grid gap-4 sm:grid-cols-2">
         <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs">
             <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Rata-rata Kehadiran</div>
-            <div class="mt-2 text-3xl font-black text-[#0f2942] tabular-nums">{{ $averageAttendance }}%</div>
+            <div class="mt-2 text-3xl font-black text-slate-900 tabular-nums">{{ $averageAttendance }}%</div>
         </div>
         <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs">
             <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Siswa Binaan</div>

@@ -24,15 +24,15 @@
         </div>
         <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs">
             <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Aktif / Disahkan</div>
-            <div class="mt-2 text-2xl font-black text-emerald-700 tabular-nums">{{ $totalAktif }}</div>
+            <div class="mt-2 text-2xl font-black text-slate-900 tabular-nums">{{ $totalAktif }}</div>
         </div>
         <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs">
             <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Proses Pengajuan</div>
-            <div class="mt-2 text-2xl font-black text-amber-700 tabular-nums">{{ $totalMenunggu }}</div>
+            <div class="mt-2 text-2xl font-black text-slate-900 tabular-nums">{{ $totalMenunggu }}</div>
         </div>
         <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs">
             <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Belum Mengajukan</div>
-            <div class="mt-2 text-2xl font-black text-slate-700 tabular-nums">{{ $totalBelum }}</div>
+            <div class="mt-2 text-2xl font-black text-slate-900 tabular-nums">{{ $totalBelum }}</div>
         </div>
     </div>
 

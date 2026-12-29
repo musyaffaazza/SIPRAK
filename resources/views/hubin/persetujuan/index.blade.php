@@ -96,9 +96,9 @@
                     @forelse($pengajuans as $item)
                         @php
                             $statusLabel = match ($item->status) {
-                                'disetujui' => ['Disahkan', 'border-emerald-200 bg-emerald-50 text-emerald-700', 'bg-emerald-500'],
-                                'ditolak' => ['Ditolak', 'border-rose-200 bg-rose-50 text-rose-700', 'bg-rose-500'],
-                                'menunggu_hubinmas' => ['Menunggu Hubin', 'border-amber-200 bg-amber-50 text-amber-800', 'bg-amber-500'],
+                                'disetujui' => ['Disahkan', 'border-slate-200 bg-slate-100 text-slate-700', 'bg-slate-600'],
+                                'ditolak' => ['Ditolak', 'border-slate-200 bg-slate-100 text-slate-700', 'bg-slate-500'],
+                                'menunggu_hubinmas' => ['Menunggu Hubin', 'border-slate-200 bg-slate-100 text-slate-700', 'bg-slate-500'],
                                 default => [ucwords(str_replace('_', ' ', (string) $item->status)), 'border-slate-200 bg-slate-100 text-slate-600', 'bg-slate-400'],
                             };
                         @endphp

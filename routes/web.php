@@ -155,9 +155,14 @@ Route::prefix('hubin')->name('hubin.')->middleware(['auth', 'role.only:hubin'])-
     Route::get('/monitoring-siswa/export', [\App\Http\Controllers\Hubin\HubinController::class, 'exportMonitoring'])->name('monitoring.export');
 
     // Mitra Industri & MoU
-    Route::get('/industri', [\App\Http\Controllers\Hubin\HubinController::class, 'industri'])->name('industri.index');
-    Route::post('/industri', [\App\Http\Controllers\Hubin\HubinController::class, 'storeIndustri'])->name('industri.store');
-    Route::put('/industri/{id}', [\App\Http\Controllers\Hubin\HubinController::class, 'updateIndustri'])->name('industri.update');
+    Route::get('/industri', [\App\Http\Controllers\Hubin\IndustriController::class, 'index'])->name('industri.index');
+    Route::post('/industri', [\App\Http\Controllers\Hubin\IndustriController::class, 'store'])->name('industri.store');
+    Route::get('/industri-export', [\App\Http\Controllers\Hubin\IndustriController::class, 'export'])->name('industri.export');
+    Route::post('/industri/bulk-delete', [\App\Http\Controllers\Hubin\IndustriController::class, 'bulkDelete'])->name('industri.bulkDelete');
+    Route::put('/industri/{id}', [\App\Http\Controllers\Hubin\IndustriController::class, 'update'])->name('industri.update');
+    Route::patch('/industri/{id}/update-kuota', [\App\Http\Controllers\Hubin\IndustriController::class, 'updateKuota'])->name('industri.updateKuota');
+    Route::post('/industri/{id}/update-kuota', [\App\Http\Controllers\Hubin\IndustriController::class, 'updateKuota']);
+    Route::delete('/industri/{id}', [\App\Http\Controllers\Hubin\IndustriController::class, 'destroy'])->name('industri.destroy');
 
     // Rekap & Laporan Lintas Jurusan
     Route::get('/laporan', [\App\Http\Controllers\Hubin\HubinController::class, 'laporan'])->name('laporan.index');

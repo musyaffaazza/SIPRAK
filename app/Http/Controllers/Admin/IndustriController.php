@@ -16,6 +16,10 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class IndustriController extends Controller
 {
+    protected string $routePrefix = 'admin.industri';
+    protected string $layoutName = 'layouts.admin';
+    protected bool $canManage = false;
+
     public function index(Request $request)
     {
         $query = $this->withRealtimeKuota(
@@ -48,6 +52,22 @@ class IndustriController extends Controller
         if ($wilayah = $request->input('wilayah')) {
             if ($wilayah !== 'all') {
                 $query->where('industri.wilayah', 'like', "%{$wilayah}%");
+            }
+        }
+
+        if ($statusMou = $request->input('status_mou')) {
+            if ($statusMou === 'aktif') {
+                $query->whereNotNull('industri.mou_berlaku_sampai')
+                    ->whereDate('industri.mou_berlaku_sampai', '>', today()->addDays(60));
+            } elseif ($statusMou === 'segera_habis') {
+                $query->whereNotNull('industri.mou_berlaku_sampai')
+                    ->whereDate('industri.mou_berlaku_sampai', '>=', today())
+                    ->whereDate('industri.mou_berlaku_sampai', '<=', today()->addDays(60));
+            } elseif ($statusMou === 'kedaluwarsa') {
+                $query->whereNotNull('industri.mou_berlaku_sampai')
+                    ->whereDate('industri.mou_berlaku_sampai', '<', today());
+            } elseif ($statusMou === 'belum_mou') {
+                $query->whereNull('industri.mou_berlaku_sampai');
             }
         }
 
@@ -102,6 +122,10 @@ class IndustriController extends Controller
             ->orderBy('wilayah')
             ->pluck('wilayah');
 
+        $routePrefix = $this->routePrefix;
+        $layoutName = $this->layoutName;
+        $canManage = $this->canManage;
+
         return view('admin.industri.index', compact(
             'industris',
             'totalMitra',
@@ -119,7 +143,10 @@ class IndustriController extends Controller
             'wilayahList',
             'tab',
             'viewMode',
-            'perPage'
+            'perPage',
+            'routePrefix',
+            'layoutName',
+            'canManage'
         ));
     }
     public function store(Request $request)
@@ -157,7 +184,7 @@ class IndustriController extends Controller
 
         LogAktivitas::catat('Tambah Data', 'Master Industri', 'Menambahkan mitra industri baru ' . $industri->nama);
 
-        return redirect()->route('admin.industri.index')
+        return redirect()->route($this->routePrefix . '.index')
             ->with('success', "Mitra Industri {$industri->nama} berhasil ditambahkan!");
     }
     public function update(Request $request, $id)
@@ -200,7 +227,7 @@ class IndustriController extends Controller
 
         LogAktivitas::catat('Edit Data', 'Master Industri', 'Memperbarui data mitra industri ' . $industri->nama);
 
-        return redirect()->route('admin.industri.index')
+        return redirect()->route($this->routePrefix . '.index')
             ->with('success', "Data Kemitraan {$industri->nama} berhasil diperbarui!");
     }
     public function updateKuota(Request $request, $id)
@@ -244,7 +271,7 @@ class IndustriController extends Controller
             LogAktivitas::catat('Hapus Data', 'Master Industri', 'Menghapus mitra industri ' . $nama);
         });
 
-        return redirect()->route('admin.industri.index')
+        return redirect()->route($this->routePrefix . '.index')
             ->with('success', "Mitra Industri {$nama} berhasil dihapus dari direktori.");
     }
 
@@ -301,7 +328,7 @@ class IndustriController extends Controller
             ['label' => 'Jabatan PIC', 'width' => 20],
             ['label' => 'No. HP / WA', 'width' => 16, 'align' => 'center'],
             ['label' => 'Email PIC', 'width' => 28],
-            ['label' => 'Pembimbing Sekolah', 'width' => 24],
+            ['label' => 'Pembimbing Lapangan (DU/DI)', 'width' => 26],
             ['label' => 'Kuota Total', 'width' => 12, 'type' => 'number', 'align' => 'center'],
             ['label' => 'Kuota Terisi Aktual', 'width' => 15, 'type' => 'number', 'align' => 'center'],
             ['label' => 'Sisa Kursi', 'width' => 12, 'type' => 'number', 'align' => 'center'],

@@ -33,15 +33,15 @@
         </div>
         <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs">
             <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Sudah Dinilai</div>
-            <div class="mt-1.5 text-2xl font-black text-emerald-700 tabular-nums">{{ $totalGraded }} <span class="text-sm font-bold text-slate-500">Siswa</span></div>
+            <div class="mt-1.5 text-2xl font-black text-slate-900 tabular-nums">{{ $totalGraded }} <span class="text-sm font-bold text-slate-500">Siswa</span></div>
         </div>
         <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs">
             <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Belum Dinilai</div>
-            <div class="mt-1.5 text-2xl font-black text-amber-700 tabular-nums">{{ $totalUngraded }} <span class="text-sm font-bold text-slate-500">Siswa</span></div>
+            <div class="mt-1.5 text-2xl font-black text-slate-900 tabular-nums">{{ $totalUngraded }} <span class="text-sm font-bold text-slate-500">Siswa</span></div>
         </div>
         <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs">
             <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Rata-rata Nilai Akhir</div>
-            <div class="mt-1.5 text-2xl font-black text-[#0f2942] tabular-nums">{{ $averageScore !== null ? number_format($averageScore, 1) : '-' }}</div>
+            <div class="mt-1.5 text-2xl font-black text-slate-900 tabular-nums">{{ $averageScore !== null ? number_format($averageScore, 1) : '-' }}</div>
         </div>
     </div>
 
@@ -165,13 +165,13 @@
                             </td>
                             <td class="py-4 px-4 whitespace-nowrap">
                                 @if($isGraded)
-                                    <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-bold text-emerald-700">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span>
+                                    <span class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-100 px-3 py-1 text-[11px] font-semibold text-slate-700">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-slate-600" aria-hidden="true"></span>
                                         <span>Sudah Dinilai</span>
                                     </span>
                                 @else
-                                    <span class="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-[11px] font-bold text-amber-800">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-amber-500" aria-hidden="true"></span>
+                                    <span class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-100 px-3 py-1 text-[11px] font-semibold text-slate-700">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-slate-500" aria-hidden="true"></span>
                                         <span>Belum Dinilai</span>
                                     </span>
                                 @endif

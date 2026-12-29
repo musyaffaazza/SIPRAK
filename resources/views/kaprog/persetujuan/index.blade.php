@@ -146,8 +146,8 @@
                                     <div class="text-[11px] text-slate-400 mt-0.5">
                                         {{ $item['lokasi'] }}
                                     </div>
-                                    <div class="inline-flex items-center gap-1.5 px-2 py-0.5 mt-1 rounded text-[11px] font-semibold {{ $isProblematic ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-sky-50 text-sky-700' }}">
-                                        <span>Posisi: <strong>{{ $item['posisi'] }}</strong></span>
+                                    <div class="text-[11px] text-slate-500 mt-1">
+                                        <span>Posisi: <strong class="text-slate-700">{{ $item['posisi'] }}</strong></span>
                                     </div>
                                 </div>
                             </td>
@@ -156,16 +156,16 @@
                             <td class="py-4 px-4">
                                 <div>
                                     @if($item['kesesuaian_status'] === 'high')
-                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-lg text-xs font-bold">
-                                            <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-slate-100 text-slate-700 border border-slate-200 rounded-lg text-xs font-semibold">
+                                            <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
                                             <span>Sesuai Kurikulum</span>
                                         </span>
                                         <div class="text-[11px] text-slate-500 font-medium mt-1">
                                             {{ $item['kesesuaian_label'] }} ({{ $item['kesesuaian_score'] }}%)
                                         </div>
                                     @elseif($item['kesesuaian_status'] === 'medium')
-                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-sky-50 text-sky-800 border border-sky-200 rounded-lg text-xs font-bold">
-                                            <svg class="w-3.5 h-3.5 text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-slate-100 text-slate-700 border border-slate-200 rounded-lg text-xs font-bold">
+                                            <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
                                             <span>Sesuai (Jaringan/IT)</span>
                                         </span>
                                         <div class="text-[11px] text-slate-500 font-medium mt-1">

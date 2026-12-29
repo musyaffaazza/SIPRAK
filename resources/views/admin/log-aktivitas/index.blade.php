@@ -42,7 +42,7 @@
                 <div class="text-2xl font-black text-slate-900 mt-1 leading-tight">{{ $logHariIni }} Aktivitas</div>
                 <div class="text-[11px] font-medium text-slate-400 mt-1">Aktivitas sistem hari ini</div>
             </div>
-            <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0 border border-sky-100/80">
+            <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0 border border-slate-200/80">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 3H7a2 2 0 01-2-2V5a2 2 0 012-2h7l5 5v9a2 2 0 01-2 2z" />
                 </svg>
@@ -53,10 +53,10 @@
         <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs flex items-center justify-between">
             <div>
                 <div class="text-xs font-medium text-slate-500">Otorisasi &amp; Persetujuan</div>
-                <div class="text-2xl font-black text-emerald-600 mt-1 leading-tight">{{ $otorisasiCount }} Tindakan</div>
+                <div class="text-2xl font-black text-slate-900 mt-1 leading-tight">{{ $otorisasiCount }} Tindakan</div>
                 <div class="text-[11px] font-medium text-slate-400 mt-1">Persetujuan &amp; status</div>
             </div>
-            <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 border border-emerald-100/80">
+            <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0 border border-slate-200/80">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
@@ -70,7 +70,7 @@
                 <div class="text-2xl font-black text-slate-900 mt-1 leading-tight">{{ $mutasiCount }} Pembaruan</div>
                 <div class="text-[11px] font-medium text-slate-400 mt-1">Tambah, edit, &amp; hapus</div>
             </div>
-            <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 border border-amber-100/80">
+            <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0 border border-slate-200/80">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                 </svg>
@@ -84,7 +84,7 @@
                 <div class="text-2xl font-black text-slate-900 mt-1 leading-tight">{{ $securityCount }} Sukses</div>
                 <div class="text-[11px] font-medium text-slate-400 mt-1">{{ $penggunaAktif }} pengguna aktif</div>
             </div>
-            <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0 border border-indigo-100/80">
+            <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0 border border-slate-200/80">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 2h12a2 2 0 002-2v-6a2 2 0 00-2-2h-1V7a5 5 0 00-10 0v2H6a2 2 0 00-2 2v6a2 2 0 002 2z" />
                 </svg>
@@ -250,13 +250,7 @@
                             $username = $log->user?->username ?? 'Sistem SIPRAK';
                             $initials = collect(explode(' ', str_replace(['.', '_'], ' ', $username)))->filter()->map(fn($word) => strtoupper(substr($word, 0, 1)))->take(2)->join('');
                             $isSiswa = $log->user?->tipe_akun === 'siswa';
-                            $badgeClass = match($log->aksi) {
-                                'Login' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
-                                'Logout' => 'bg-slate-100 text-slate-600 border-slate-200',
-                                'Hapus Data' => 'bg-rose-50 text-rose-700 border-rose-200',
-                                'Tambah Data', 'Edit Data', 'Impor Data', 'Ekspor Data' => 'bg-sky-50 text-sky-800 border-sky-200',
-                                default => 'bg-indigo-50 text-indigo-700 border-indigo-200',
-                            };
+                            $badgeClass = 'bg-slate-100 text-slate-700 border-slate-200';
                             $actorName = \Illuminate\Support\Str::headline(str_replace(['.', '_'], ' ', $username));
                             $browser = str_contains(strtolower($log->user_agent ?? ''), 'mobile') ? 'Mobile App' : 'Web Desktop';
                         @endphp
@@ -281,7 +275,7 @@
                                         <div class="font-bold text-slate-900 text-[13px] leading-snug truncate">
                                             {{ $actorName }}
                                         </div>
-                                        <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wide mt-0.5 {{ $isSiswa ? 'bg-sky-50 text-sky-700 border border-sky-200' : 'bg-slate-100 text-slate-700 border border-slate-200' }}">
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wide mt-0.5 bg-slate-100 text-slate-700 border border-slate-200">
                                             {{ $log->user?->tipe_akun ? ucfirst($log->user->tipe_akun) : 'Sistem' }}
                                         </span>
                                     </div>

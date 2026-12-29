@@ -1,6 +1,12 @@
-@extends('layouts.admin')
+@php
+    $routePrefix = $routePrefix ?? 'admin.industri';
+    $layoutName = $layoutName ?? 'layouts.admin';
+    $canManage = $canManage ?? false;
+    $pageBaseUrl = route($routePrefix . '.index');
+@endphp
+@extends($layoutName)
 
-@section('title', 'SIPRAK SMKN 1 GUNUNGPUTRI - Master Data Industri & Kemitraan DU/DI')
+@section('title', $canManage ? 'Mitra Industri & MoU - SIPRAK' : 'SIPRAK SMKN 1 GUNUNGPUTRI - Master Data Industri & Kemitraan DU/DI')
 
 @section('content')
 <div x-data="industriApp()" class="space-y-6">
@@ -11,25 +17,31 @@
             <div>
                 <div class="flex flex-wrap items-center gap-3">
                     <h1 class="text-2xl font-extrabold text-[#0f2942] tracking-tight">
-                        Master Data Industri &amp; Mitra DU/DI
+                        {{ $canManage ? 'Mitra Industri & MoU' : 'Master Data Industri & Mitra DU/DI' }}
                     </h1>
                 </div>
                 <p class="text-xs text-slate-500 mt-1 max-w-3xl leading-relaxed">
-                    Direktori kemitraan vokasi resmi SMK Negeri 1 Gunungputri dengan Dunia Usaha &amp; Dunia Industri (DU/DI), kapasitas penempatan PKL, monitoring MoU, dan pembimbing lapangan. Keterisian kuota diperbarui otomatis dari penempatan siswa yang disetujui.
+                    @if($canManage)
+                        Direktori kemitraan vokasi resmi SMK Negeri 1 Gunungputri dengan Dunia Usaha &amp; Dunia Industri (DU/DI), kapasitas penempatan PKL, monitoring MoU, dan pembimbing lapangan. Keterisian kuota diperbarui otomatis dari penempatan siswa yang disetujui.
+                    @else
+                        Direktori kemitraan vokasi resmi SMK Negeri 1 Gunungputri dengan Dunia Usaha &amp; Dunia Industri (DU/DI). Pengelolaan tambah, edit, kuota, dan MoU mitra dilakukan oleh <strong class="font-semibold text-slate-700">Pokja Hubin</strong>.
+                    @endif
                 </p>
             </div>
 
             <!-- Top Right Action Buttons -->
             <div class="flex flex-wrap items-center gap-2.5 shrink-0">
-                <x-ui.export-button :href="route('admin.industri.export', request()->query())" />
-                <button type="button"
-                        @click="openCreateModal()"
-                        class="h-12 min-w-[160px] shrink-0 inline-flex items-center justify-center gap-2 px-5 whitespace-nowrap bg-[#0f2942] hover:bg-[#1a385c] text-white rounded-xl text-xs font-bold shadow-xs transition active:scale-98">
-                    <svg class="w-4 h-4 text-white shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />
-                    </svg>
-                    <span>Tambah Mitra Industri</span>
-                </button>
+                <x-ui.export-button :href="route($routePrefix . '.export', request()->query())" />
+                @if($canManage)
+                    <button type="button"
+                            @click="openCreateModal()"
+                            class="h-12 min-w-[160px] shrink-0 inline-flex items-center justify-center gap-2 px-5 whitespace-nowrap bg-[#0f2942] hover:bg-[#1a385c] text-white rounded-xl text-xs font-bold shadow-xs transition active:scale-98">
+                        <svg class="w-4 h-4 text-white shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />
+                        </svg>
+                        <span>Tambah Mitra Industri</span>
+                    </button>
+                @endif
             </div>
         </div>
     </div>
@@ -43,7 +55,7 @@
                     <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">TOTAL MITRA DU/DI</div>
                     <div class="text-2xl font-black text-slate-900 mt-1 leading-tight">{{ $totalMitra }} Perusahaan</div>
                 </div>
-                <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0 border border-sky-100">
+                <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0 border border-slate-200/80">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                     </svg>
@@ -59,7 +71,7 @@
                     <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">TOTAL KUOTA PENERIMAAN</div>
                     <div class="text-2xl font-black text-slate-900 mt-1 leading-tight">{{ $totalKuota }} <span class="text-sm font-bold text-slate-500">Kursi</span></div>
                 </div>
-                <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 border border-blue-100">
+                <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0 border border-slate-200/80">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
                     </svg>
@@ -75,7 +87,7 @@
                     <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">KAPASITAS KUOTA TERISI</div>
                     <div class="text-2xl font-black text-slate-900 mt-1 leading-tight">{{ $totalTerisi }} / {{ $totalKuota }} <span class="text-sm font-bold text-slate-500">Siswa</span></div>
                 </div>
-                <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 border border-emerald-100">
+                <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0 border border-slate-200/80">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                     </svg>
@@ -89,9 +101,9 @@
             <div class="flex items-start justify-between">
                 <div>
                     <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">MITRA KUOTA PENUH</div>
-                    <div class="text-2xl font-black text-[#d97706] mt-1 leading-tight">{{ $mitraPenuh }} <span class="text-sm font-bold text-slate-500">Industri</span></div>
+                    <div class="text-2xl font-black text-slate-900 mt-1 leading-tight">{{ $mitraPenuh }} <span class="text-sm font-bold text-slate-500">Industri</span></div>
                 </div>
-                <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 border border-amber-100">
+                <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0 border border-slate-200/80">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                     </svg>
@@ -103,17 +115,17 @@
 
     <!-- Navigation Tabs -->
     <div class="flex items-center gap-2 border-b border-slate-200 overflow-x-auto pb-px">
-        <a href="{{ route('admin.industri.index', array_merge(request()->except('page'), ['tab' => 'all'])) }}"
+        <a href="{{ route($routePrefix . '.index', array_merge(request()->except('page'), ['tab' => 'all'])) }}"
            class="flex items-center gap-2 px-4 py-2.5 text-xs font-bold border-b-2 transition whitespace-nowrap {{ $tab === 'all' ? 'border-[#0f2942] text-[#0f2942]' : 'border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300' }}">
             <span>Semua Mitra</span>
         </a>
 
-        <a href="{{ route('admin.industri.index', array_merge(request()->except('page'), ['tab' => 'aktif'])) }}"
+        <a href="{{ route($routePrefix . '.index', array_merge(request()->except('page'), ['tab' => 'aktif'])) }}"
            class="flex items-center gap-2 px-4 py-2.5 text-xs font-bold border-b-2 transition whitespace-nowrap {{ $tab === 'aktif' ? 'border-[#059669] text-[#059669]' : 'border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300' }}">
             <span>Aktif Tersedia</span>
         </a>
 
-        <a href="{{ route('admin.industri.index', array_merge(request()->except('page'), ['tab' => 'penuh'])) }}"
+        <a href="{{ route($routePrefix . '.index', array_merge(request()->except('page'), ['tab' => 'penuh'])) }}"
            class="flex items-center gap-2 px-4 py-2.5 text-xs font-bold border-b-2 transition whitespace-nowrap {{ $tab === 'penuh' ? 'border-[#d97706] text-[#d97706]' : 'border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300' }}">
             <span>Kuota Penuh</span>
         </a>
@@ -123,12 +135,13 @@
     @php
         $activeFilterCount = (request('jurusan_id') && request('jurusan_id') !== 'all' ? 1 : 0)
             + (request('wilayah') && request('wilayah') !== 'all' ? 1 : 0)
+            + (request('status_mou') && request('status_mou') !== 'all' ? 1 : 0)
             + (request('sort') && request('sort') !== 'nama_asc' ? 1 : 0);
     @endphp
 
     <!-- Filters & Action Bar -->
     <div class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-2xs">
-        <form action="{{ route('admin.industri.index') }}" method="GET" id="filterForm"
+        <form action="{{ route($routePrefix . '.index') }}" method="GET" id="filterForm"
               class="admin-filter-form admin-toolbar-form"
               x-data="{ filterPanelOpen: false, actionsOpen: false }"
               @keydown.escape.window="filterPanelOpen = false; actionsOpen = false">
@@ -311,9 +324,22 @@
                                         </div>
                                     </div>
                                 </div>
+                                <div class="app-toolbar-filter-field">
+                                    <div class="mb-1.5 text-[11px] font-bold text-slate-500">Status MoU</div>
+                                    <select name="status_mou"
+                                            onchange="document.getElementById('filterForm').submit();"
+                                            aria-label="Filter status MoU"
+                                            class="flex h-12 w-full rounded-xl border {{ request('status_mou') && request('status_mou') !== 'all' ? 'border-sky-300 bg-sky-50/90 font-bold text-sky-900 ring-1 ring-sky-300/50' : 'border-slate-200 bg-slate-50/80 font-semibold text-slate-700' }} px-4 text-xs shadow-2xs transition hover:bg-slate-100/70 focus:outline-none">
+                                        <option value="all" @selected(request('status_mou', 'all') === 'all')>Semua Status MoU</option>
+                                        <option value="aktif" @selected(request('status_mou') === 'aktif')>MoU Aktif</option>
+                                        <option value="segera_habis" @selected(request('status_mou') === 'segera_habis')>Segera Habis (60 Hari)</option>
+                                        <option value="kedaluwarsa" @selected(request('status_mou') === 'kedaluwarsa')>Kedaluwarsa</option>
+                                        <option value="belum_mou" @selected(request('status_mou') === 'belum_mou')>Belum Ada MoU</option>
+                                    </select>
+                                </div>
                             </div>
 
-                            <a href="{{ route('admin.industri.index', ['tab' => $tab]) }}"
+                            <a href="{{ route($routePrefix . '.index', ['tab' => $tab]) }}"
                                class="app-toolbar-reset"
                                aria-label="Reset filter"
                                title="Reset filter">
@@ -416,7 +442,9 @@
             <span class="text-blue-300 font-bold" x-text="selectedIds.length"></span> industri dipilih
         </div>
         <div class="h-4 w-px bg-slate-600"></div>
-        <button type="button" @click="bulkDelete()" class="text-xs font-semibold text-rose-300 hover:text-rose-100 transition">Hapus Terpilih</button>
+        @if($canManage)
+            <button type="button" @click="bulkDelete()" class="text-xs font-semibold text-rose-300 hover:text-rose-100 transition">Hapus Terpilih</button>
+        @endif
         <button type="button" @click="selectedIds = []" class="text-xs text-slate-400 hover:text-white transition">Batal</button>
     </div>
 
@@ -432,12 +460,7 @@
             $isEvaluasi = $ind->status_kemitraan === 'perlu_evaluasi';
             $isBaru = $ind->status_kemitraan === 'baru';
             
-            $statusBadgeClass = match(true) {
-                $isEvaluasi => 'bg-rose-50 text-rose-700 border-rose-200',
-                $isPenuh => 'bg-amber-50 text-amber-700 border-amber-200',
-                $isBaru => 'bg-blue-50 text-blue-700 border-blue-200',
-                default => 'bg-emerald-50 text-emerald-700 border-emerald-200'
-            };
+            $statusBadgeClass = 'bg-slate-100 text-slate-700 border-slate-200';
 
             $statusText = match(true) {
                 $isEvaluasi => 'PERLU EVALUASI',
@@ -545,15 +568,7 @@
                             <div class="flex flex-wrap gap-1.5">
                                 @forelse($ind->jurusans as $jur)
                                 @php
-                                    $jkode = strtoupper($jur->kode);
-                                    $jtagColor = match($jkode) {
-                                        'RPL' => 'bg-blue-50 text-blue-700 border-blue-200',
-                                        'TOI' => 'bg-amber-50 text-amber-700 border-amber-200',
-                                        'TP'  => 'bg-purple-50 text-purple-700 border-purple-200',
-                                        'KA'  => 'bg-emerald-50 text-emerald-700 border-emerald-200',
-                                        'TPL' => 'bg-orange-50 text-orange-700 border-orange-200',
-                                        default => 'bg-slate-100 text-slate-700 border-slate-200'
-                                    };
+                                    $jtagColor = 'bg-slate-100 text-slate-700 border-slate-200';
                                 @endphp
                                 <span class="inline-block px-2 py-0.5 text-[10px] font-bold rounded-lg border {{ $jtagColor }}">
                                     {{ $jur->kode }}
@@ -621,22 +636,25 @@
 
             <!-- Card Bottom Action Buttons -->
             <div class="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between gap-2">
-                <button type="button" 
-                        @click="openKuotaModal({{ json_encode($ind) }})"
-                        class="py-2 px-3 bg-white hover:bg-slate-50 text-slate-700 text-center text-xs font-semibold border border-slate-200 rounded-xl shadow-2xs transition active:scale-98 flex items-center gap-1.5">
-                    <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
-                    </svg>
-                    <span>Ubah Kuota</span>
-                </button>
-
-                <div class="flex items-center gap-2">
-                    <button type="button" 
-                            @click="openEditModal({{ json_encode($ind->load('jurusans')) }})"
-                            class="py-2 px-3.5 bg-white hover:bg-blue-50 text-blue-600 text-center text-xs font-semibold border border-slate-200 rounded-xl shadow-2xs transition active:scale-98">
-                        Edit
+                @if($canManage)
+                    <button type="button"
+                            @click="openKuotaModal({{ json_encode($ind) }})"
+                            class="py-2 px-3 bg-white hover:bg-slate-50 text-slate-700 text-center text-xs font-semibold border border-slate-200 rounded-xl shadow-2xs transition active:scale-98 flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+                        </svg>
+                        <span>Ubah Kuota</span>
                     </button>
+                @endif
 
+                <div class="flex items-center gap-2 {{ $canManage ? '' : 'ml-auto' }}">
+                    @if($canManage)
+                        <button type="button"
+                                @click="openEditModal({{ json_encode($ind->load('jurusans')) }})"
+                                class="py-2 px-3.5 bg-white hover:bg-blue-50 text-blue-600 text-center text-xs font-semibold border border-slate-200 rounded-xl shadow-2xs transition active:scale-98">
+                            Edit
+                        </button>
+                    @endif
                     <button type="button" 
                             @click="openDetailModal({{ json_encode($ind->load(['jurusans', 'pembimbingGuru'])) }})"
                             class="py-2 px-4 bg-[#0f2942] hover:bg-[#1a385c] text-white text-center text-xs font-bold rounded-xl shadow-2xs transition active:scale-98">
@@ -658,12 +676,14 @@
                 Coba sesuaikan kata kunci pencarian, filter jurusan, atau filter wilayah yang dipilih.
             </p>
             <div class="mt-5 flex items-center justify-center gap-3">
-                <a href="{{ route('admin.industri.index') }}" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition">
+                <a href="{{ route($routePrefix . '.index') }}" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition">
                     Reset Filter
                 </a>
-                <button type="button" @click="openCreateModal()" class="px-4 py-2 bg-[#0f2942] hover:bg-[#1a385c] text-white text-xs font-bold rounded-xl shadow-xs transition">
-                    Tambah Mitra Baru
-                </button>
+                @if($canManage)
+                    <button type="button" @click="openCreateModal()" class="px-4 py-2 bg-[#0f2942] hover:bg-[#1a385c] text-white text-xs font-bold rounded-xl shadow-xs transition">
+                        Tambah Mitra Baru
+                    </button>
+                @endif
             </div>
         </div>
         @endforelse
@@ -694,12 +714,7 @@
                         $isEvaluasi = $ind->status_kemitraan === 'perlu_evaluasi';
                         $isBaru = $ind->status_kemitraan === 'baru';
                         
-                        $statusBadgeClass = match(true) {
-                            $isEvaluasi => 'bg-rose-50 text-rose-700 border-rose-200',
-                            $isPenuh => 'bg-amber-50 text-amber-700 border-amber-200',
-                            $isBaru => 'bg-blue-50 text-blue-700 border-blue-200',
-                            default => 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                        };
+                        $statusBadgeClass = 'bg-slate-100 text-slate-700 border-slate-200';
 
                         $statusText = match(true) {
                             $isEvaluasi => 'Evaluasi',
@@ -763,26 +778,26 @@
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                                     </svg>
                                 </button>
-
-                                <button type="button" 
-                                        @click="openEditModal({{ json_encode($ind->load('jurusans')) }})"
-                                        aria-label="Edit {{ $ind->nama }}"
-                                        class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-600 transition" 
-                                        title="Edit">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                                    </svg>
-                                </button>
-
-                                <button type="button" 
-                                        @click="openKuotaModal({{ json_encode($ind) }})"
-                                        aria-label="Ubah kuota {{ $ind->nama }}"
-                                        class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-600 transition" 
-                                        title="Ubah Kuota">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
-                                    </svg>
-                                </button>
+                                @if($canManage)
+                                    <button type="button" 
+                                            @click="openEditModal({{ json_encode($ind->load('jurusans')) }})"
+                                            aria-label="Edit {{ $ind->nama }}"
+                                            class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-600 transition" 
+                                            title="Edit">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                        </svg>
+                                    </button>
+                                    <button type="button" 
+                                            @click="openKuotaModal({{ json_encode($ind) }})"
+                                            aria-label="Ubah kuota {{ $ind->nama }}"
+                                            class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-600 transition" 
+                                            title="Ubah Kuota">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+                                        </svg>
+                                    </button>
+                                @endif
                             </div>
                         </td>
                     </tr>
@@ -813,7 +828,7 @@
 
         <div class="flex min-h-screen items-center justify-center p-4 text-center sm:p-6">
             <div class="relative z-10 w-full max-w-3xl transform overflow-hidden rounded-3xl bg-white text-left shadow-2xl transition-all border border-slate-100">
-                <form action="{{ route('admin.industri.store') }}" method="POST" enctype="multipart/form-data">
+                <form action="{{ route($routePrefix . '.store') }}" method="POST" enctype="multipart/form-data">
                     @csrf
                     <div class="p-7 bg-slate-50/70 border-b border-slate-100 flex items-center justify-between">
                         <div class="flex items-center gap-3">
@@ -904,7 +919,7 @@
                             </div>
 
                             <div>
-                                <label for="industri-create-pembimbing" class="block text-sm font-bold text-slate-700 mb-2">Pembimbing Sekolah</label>
+                                <label for="industri-create-pembimbing" class="block text-sm font-bold text-slate-700 mb-2">Pembimbing Lapangan (DU/DI)</label>
                                 <input id="industri-create-pembimbing" type="text" name="pembimbing_nama" placeholder="Contoh: Ir. Dian Hendrawan, M.T." class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                             </div>
                         </div>
@@ -945,7 +960,7 @@
                             </div>
                         </div>
                         <div class="flex items-center gap-2">
-                            <span class="px-2.5 py-1 rounded-lg text-xs font-bold uppercase bg-emerald-50 text-emerald-700 border border-emerald-200"
+                            <span class="px-2.5 py-1 rounded-lg text-xs font-bold uppercase bg-slate-100 text-slate-700 border border-slate-200"
                                   x-text="activeIndustri?.status_kemitraan?.replace('_', ' ') || 'Aktif'"></span>
                             <button type="button" @click="detailModalOpen = false" aria-label="Tutup detail mitra industri" class="text-slate-400 hover:text-slate-600 text-xl font-bold ml-2 p-2 rounded-xl hover:bg-slate-100 transition">&times;</button>
                         </div>
@@ -991,10 +1006,10 @@
                             <div class="text-[11px] text-slate-500" x-text="'Email: ' + activeIndustri?.kontak_email"></div>
                         </div>
 
-                        <!-- Box 4: Pembimbing Sekolah & Alamat -->
+                        <!-- Box 4: Pembimbing Lapangan (DU/DI) & Alamat -->
                         <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
                             <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
-                                PEMBIMBING SEKOLAH &amp; LOKASI
+                                PEMBIMBING LAPANGAN (DU/DI) &amp; LOKASI
                             </div>
                             <div class="text-xs font-bold text-slate-900" x-text="activeIndustri?.pembimbing_nama || '-'"></div>
                             <div class="text-[11px] text-slate-500 mt-1" x-text="activeIndustri?.alamat || '-'"></div>
@@ -1020,23 +1035,26 @@
                 </div>
 
                 <!-- Footer -->
-                <div class="bg-slate-50 px-6 py-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100">
-                    <!-- Hapus Mitra Form -->
-                    <form :action="'/admin/industri/' + activeIndustri?.id" method="POST" onsubmit="return window.confirmDeleteAction(this, 'Apakah Anda yakin ingin menghapus mitra industri ini secara permanen?')">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="flex items-center gap-1.5 px-3.5 py-2 bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-bold rounded-xl transition shadow-2xs">
-                            <svg class="w-4 h-4 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                            </svg>
-                            <span>Hapus Mitra</span>
-                        </button>
-                    </form>
+                <div class="bg-slate-50 px-6 py-4 flex flex-wrap items-center {{ $canManage ? 'justify-between' : 'justify-end' }} gap-3 border-t border-slate-100">
+                    @if($canManage)
+                        <form :action="'{{ $pageBaseUrl }}/' + activeIndustri?.id" method="POST" onsubmit="return window.confirmDeleteAction(this, 'Apakah Anda yakin ingin menghapus mitra industri ini secara permanen?')">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="flex items-center gap-1.5 px-3.5 py-2 bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-bold rounded-xl transition shadow-2xs">
+                                <svg class="w-4 h-4 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                </svg>
+                                <span>Hapus Mitra</span>
+                            </button>
+                        </form>
+                    @endif
 
                     <div class="flex items-center gap-2">
-                        <button type="button" @click="openEditModal(activeIndustri)" class="px-4 py-2 bg-white border border-slate-200 text-slate-700 text-xs font-semibold rounded-xl hover:bg-slate-100">
-                            Edit Data
-                        </button>
+                        @if($canManage)
+                            <button type="button" @click="openEditModal(activeIndustri)" class="px-4 py-2 bg-white border border-slate-200 text-slate-700 text-xs font-semibold rounded-xl hover:bg-slate-100">
+                                Edit Data
+                            </button>
+                        @endif
                         <button type="button" @click="detailModalOpen = false" class="px-4 py-2 bg-[#0f2942] hover:bg-[#1a385c] text-white text-xs font-bold rounded-xl shadow-xs">
                             Tutup
                         </button>
@@ -1055,7 +1073,7 @@
 
         <div class="flex min-h-screen items-center justify-center p-4 text-center sm:p-6">
             <div class="relative z-10 w-full max-w-2xl transform overflow-hidden rounded-2xl bg-white text-left shadow-2xl transition-all">
-                <form :action="'/admin/industri/' + editForm.id" method="POST" enctype="multipart/form-data">
+                <form :action="'{{ $pageBaseUrl }}/' + editForm.id" method="POST" enctype="multipart/form-data">
                     @csrf
                     @method('PUT')
                     <div class="p-6">
@@ -1174,9 +1192,9 @@
                             <div class="sm:col-span-2 p-3 bg-blue-50 border border-blue-100 rounded-xl text-[11px] text-blue-700">
                                 Jumlah siswa terisi tidak diubah manual. Sistem menghitungnya otomatis dari penempatan PKL yang sudah disetujui.
                             </div>
-                            <!-- Pembimbing Sekolah -->
+                            <!-- Pembimbing Lapangan (DU/DI) -->
                             <div>
-                                <label for="industri-edit-pembimbing" class="block text-sm font-bold text-slate-700 mb-2">Pembimbing Sekolah</label>
+                                <label for="industri-edit-pembimbing" class="block text-sm font-bold text-slate-700 mb-2">Pembimbing Lapangan (DU/DI)</label>
                                 <input id="industri-edit-pembimbing" type="text" name="pembimbing_nama" x-model="editForm.pembimbing_nama" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                             </div>
 
@@ -1215,7 +1233,7 @@
 
         <div class="flex min-h-screen items-center justify-center p-4 text-center sm:p-6">
             <div class="relative z-10 w-full max-w-md transform overflow-hidden rounded-2xl bg-white text-left shadow-2xl transition-all">
-                <form :action="'/admin/industri/' + activeKuotaIndustri?.id + '/update-kuota'" method="POST">
+                <form :action="'{{ $pageBaseUrl }}/' + activeKuotaIndustri?.id + '/update-kuota'" method="POST">
                     @csrf
                     <div class="p-6">
                         <div class="flex items-center justify-between border-b border-slate-100 pb-4">
@@ -1324,7 +1342,7 @@ function industriApp() {
                 if (!this.selectedIds.length) return;
                 const form = document.createElement('form');
                 form.method = 'POST';
-                form.action = '{{ route('admin.industri.bulkDelete') }}';
+                form.action = '{{ route($routePrefix . '.bulkDelete') }}';
                 form.dataset.deleteTemporary = 'true';
                 form.innerHTML = '<input type="hidden" name="_token" value="{{ csrf_token() }}">' + this.selectedIds.map(id => `<input type="hidden" name="ids[]" value="${id}">`).join('');
                 document.body.appendChild(form);

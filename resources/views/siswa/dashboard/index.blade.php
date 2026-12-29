@@ -208,7 +208,7 @@
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div class="flex-1 min-w-0">
                 <div class="flex flex-wrap items-center gap-3">
-                    <span class="w-9 h-9 rounded-xl bg-[#f1f6fa] border border-sky-100 text-[#1d516b] flex items-center justify-center shrink-0" aria-hidden="true">
+                    <span class="w-9 h-9 rounded-xl bg-slate-100 border border-slate-200/80 text-slate-600 flex items-center justify-center shrink-0" aria-hidden="true">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
                         </svg>
@@ -295,7 +295,7 @@
     <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b border-slate-100">
             <div class="flex items-start gap-3">
-                <span class="w-9 h-9 rounded-xl bg-[#f1f6fa] border border-sky-100 text-[#1d516b] flex items-center justify-center shrink-0" aria-hidden="true">
+                <span class="w-9 h-9 rounded-xl bg-slate-100 border border-slate-200/80 text-slate-600 flex items-center justify-center shrink-0" aria-hidden="true">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
                     </svg>
