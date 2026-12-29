@@ -23,9 +23,15 @@
          }
      }">
     <!-- Page Header -->
-    <div>
-        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-950">Jurnal Kegiatan Murid</h1>
-        <p class="mt-1.5 text-sm text-slate-600">Pilih siswa kelas {{ $rombelAktifNama }} untuk memantau dan meninjau logbook harian PKL.</p>
+    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-950">Jurnal Kegiatan Murid</h1>
+            <p class="mt-1.5 text-sm text-slate-600">Pilih siswa kelas {{ $rombelAktifNama }} untuk memantau dan meninjau logbook harian PKL.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+            <x-ui.export-button :href="route('wali-kelas.jurnal.export')" size="md" />
+        </div>
     </div>
 
     <!-- Summary KPI Cards -->
@@ -75,6 +81,17 @@
                 </select>
             </div>
 
+            <div class="w-full lg:w-52 shrink-0">
+                <select name="sort"
+                        onchange="this.form.submit()"
+                        aria-label="Urutkan daftar jurnal"
+                        class="w-full h-12 px-4 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition cursor-pointer">
+                    <option value="">Urutkan: Default</option>
+                    <option value="nama_asc" @selected(request('sort') === 'nama_asc')>Urutkan: A-Z</option>
+                    <option value="nama_desc" @selected(request('sort') === 'nama_desc')>Urutkan: Z-A</option>
+                </select>
+            </div>
+
             <div class="flex items-center gap-2.5 shrink-0">
                 <a href="{{ route('wali-kelas.jurnal.index') }}"
                    title="Reset filter"
@@ -84,8 +101,6 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>
                     </svg>
                 </a>
-
-                <x-ui.export-button :href="route('wali-kelas.jurnal.export')" size="md" />
             </div>
         </form>
     </div>

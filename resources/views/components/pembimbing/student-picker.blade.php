@@ -31,12 +31,17 @@
         }
     }"
     @click.outside="open = false"
-    class="bg-white border rounded-2xl p-4"
+    class="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-2xs"
 >
     <form x-ref="form" class="relative">
         <label for="student-search" class="block text-sm font-bold text-slate-700 mb-2">Pilih siswa bimbingan</label>
         <input type="hidden" name="siswa_id" :value="selected">
         <div class="relative">
+            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                </svg>
+            </div>
             <input
                 id="student-search"
                 type="search"
@@ -46,10 +51,10 @@
                 @keydown.enter.prevent="filtered[0] && choose(filtered[0])"
                 :placeholder="selectedName || 'Ketik nama, NIS, atau NISN...'"
                 autocomplete="off"
-                class="w-full px-4 py-3 pr-11 bg-slate-50 border rounded-xl outline-none focus:ring-2 focus:ring-sky-500"
+                class="w-full h-12 pl-10 pr-11 bg-slate-50/80 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
                 aria-describedby="student-search-help"
             >
-            <button type="button" @click="open = !open" class="absolute inset-y-0 right-0 px-4 text-slate-400" aria-label="Tampilkan daftar siswa">⌄</button>
+            <button type="button" @click="open = !open" class="absolute inset-y-0 right-0 px-4 text-slate-400 hover:text-slate-600 transition" aria-label="Tampilkan daftar siswa">⌄</button>
         </div>
         <p id="student-search-help" class="mt-2 text-xs text-slate-500">Cari berdasarkan nama, NIS, NISN, atau kelas.</p>
         <div x-show="open" x-cloak x-transition class="absolute z-20 mt-2 w-full overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl">

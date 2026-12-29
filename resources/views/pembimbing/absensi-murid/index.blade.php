@@ -11,87 +11,97 @@
     $isDisiplin = $totalHadir + $totalIzinSakit + $totalAlpa > 0 && $persenHadir >= 85;
 @endphp
 
-<div class="space-y-6">
-    <!-- Top Breadcrumb & Actions Bar -->
+<div class="space-y-6" x-data="{ openSiswa: false, searchSiswa: '' }" @keydown.escape.window="openSiswa = false">
+    <!-- Top Navigation (Split Left-Right) -->
+    <div class="flex items-center justify-between gap-4">
+        <a href="{{ route('pembimbing.absensi.index') }}"
+           class="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+            </svg>
+            <span>Rekap Absensi</span>
+        </a>
+
+        <!-- Student Selector Dropdown -->
+        <div class="relative shrink-0">
+            <button type="button"
+                    @click="openSiswa = !openSiswa"
+                    :aria-expanded="openSiswa ? 'true' : 'false'"
+                    class="inline-flex items-center gap-2 px-4 py-2 bg-[#0f2942] hover:bg-[#1d516b] rounded-xl text-xs font-bold text-white shadow-2xs transition">
+                <svg class="w-3.5 h-3.5 text-slate-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                </svg>
+                <span>Ganti Siswa</span>
+                <svg class="w-3.5 h-3.5 text-slate-200 transition-transform" :class="openSiswa ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                </svg>
+            </button>
+            <div x-show="openSiswa"
+                 x-cloak
+                 @click.away="openSiswa = false"
+                 class="absolute right-0 mt-2 w-72 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl z-30">
+                <div class="sticky top-0 z-10 border-b border-slate-100 bg-white p-3">
+                    <div class="mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">Pilih Siswa Bimbingan</div>
+                    <div class="relative">
+                        <svg class="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m21 21-4.35-4.35m2.1-5.4a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Z"/>
+                        </svg>
+                        <input type="search"
+                               x-model="searchSiswa"
+                               @click.stop
+                               placeholder="Cari nama atau NISN..."
+                               aria-label="Cari nama atau NISN siswa"
+                               class="w-full rounded-lg border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-xs text-slate-700 outline-none transition focus:border-[#1d516b] focus:bg-white focus:ring-2 focus:ring-[#1d516b]/15">
+                    </div>
+                </div>
+                <div class="max-h-64 overflow-y-auto divide-y divide-slate-100">
+                    @foreach($students as $s)
+                        <a href="{{ route('pembimbing.absensi.index', ['siswa_id' => $s->id, 'periode' => $periode]) }}"
+                           data-search="{{ strtolower($s->nama . ' ' . $s->nisn) }}"
+                           x-show="!searchSiswa || $el.dataset.search.includes(searchSiswa.toLowerCase())"
+                           class="flex items-center justify-between px-3 py-2 text-xs hover:bg-slate-50 {{ $s->id === $student->id ? 'bg-sky-50 font-bold text-sky-800' : 'text-slate-700' }}">
+                            <span>{{ $s->nama }}</span>
+                            <span class="text-[10px] text-slate-400 font-mono">{{ $s->nisn }}</span>
+                        </a>
+                    @endforeach
+                    <div x-show="searchSiswa && !Array.from($el.parentElement.children).some((item) => item.matches('a') && item.offsetParent !== null)" class="px-3 py-6 text-center text-xs text-slate-400">Siswa tidak ditemukan.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Title & Month Actions Bar -->
     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
-            <nav class="flex items-center gap-2 text-xs font-semibold text-slate-400 mb-1.5" aria-label="Breadcrumb">
-                <span>Guru Pembimbing</span>
-                <span class="text-slate-300">›</span>
-                <a href="{{ route('pembimbing.absensi.index') }}" class="text-slate-500 hover:text-slate-800 transition">Absensi Murid</a>
-                <span class="text-slate-300">›</span>
-                <span class="text-sky-600 font-bold">{{ $student->nama }}</span>
-            </nav>
-
-            <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-                Rekap Absensi — {{ $student->nama }}
+            <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-3">
+                <span>Rekap Absensi - {{ $student->nama }}</span>
             </h1>
 
-            <div class="flex flex-wrap items-center gap-2.5 mt-2.5 text-xs">
-                <span class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-slate-200/90 text-xs sm:text-sm text-slate-700 font-semibold shadow-xs">
+            <div class="flex flex-wrap items-center gap-2.5 mt-2 text-xs">
+                <span class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-slate-200/90 text-sm text-slate-700 font-semibold shadow-2xs">
                     <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2"/>
                     </svg>
                     <span>NIS: <strong class="font-bold text-slate-900 font-mono">{{ $nisSiswa }}</strong></span>
                 </span>
 
-                <span class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-slate-200/90 text-xs sm:text-sm text-slate-700 font-semibold shadow-xs">
+                <span class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-slate-200/90 text-sm text-slate-700 font-semibold shadow-2xs">
                     <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5l4-2.222"/>
                     </svg>
                     <span>Kelas: <strong class="font-bold text-slate-900">{{ $kelasNama }}</strong></span>
                 </span>
 
-                <span class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-slate-200/90 text-xs sm:text-sm text-slate-700 font-semibold shadow-xs">
+                <span class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-slate-200/90 text-sm text-slate-700 font-semibold shadow-2xs">
                     <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
                     </svg>
                     <span>Mitra: <strong class="font-bold text-slate-900">{{ $industriNama }}</strong></span>
                 </span>
-
-                <div class="relative" x-data="{ openSiswa: false, searchSiswa: '' }" @keydown.escape.window="openSiswa = false">
-                    <button type="button"
-                            @click="openSiswa = !openSiswa"
-                            class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-sky-50 border border-sky-200 text-xs sm:text-sm font-bold text-sky-700 hover:bg-sky-100 transition shadow-xs">
-                        <span>Pilih Siswa Lain</span>
-                        <svg class="w-4 h-4 text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-                        </svg>
-                    </button>
-                    <div x-show="openSiswa"
-                         x-cloak
-                         @click.away="openSiswa = false"
-                         class="absolute left-0 mt-2 w-72 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl z-30">
-                        <div class="sticky top-0 z-10 border-b border-slate-100 bg-white p-3">
-                            <div class="mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">Pilih Siswa Bimbingan</div>
-                            <div class="relative">
-                                <svg class="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m21 21-4.35-4.35m2.1-5.4a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Z"/>
-                                </svg>
-                                <input type="search"
-                                       x-model="searchSiswa"
-                                       @click.stop
-                                       placeholder="Cari nama atau NISN..."
-                                       class="w-full rounded-lg border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-xs text-slate-700 outline-none transition focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-500/10">
-                            </div>
-                        </div>
-                        <div class="max-h-64 overflow-y-auto divide-y divide-slate-100">
-                            @foreach($students as $s)
-                                <a href="{{ route('pembimbing.absensi.index', ['siswa_id' => $s->id, 'periode' => $periode]) }}"
-                                   data-search="{{ strtolower($s->nama . ' ' . $s->nisn) }}"
-                                   x-show="!searchSiswa || $el.dataset.search.includes(searchSiswa.toLowerCase())"
-                                   class="flex items-center justify-between px-3 py-2 text-xs hover:bg-slate-50 {{ $s->id === $student->id ? 'bg-sky-50 font-bold text-sky-800' : 'text-slate-700' }}">
-                                    <span>{{ $s->nama }}</span>
-                                    <span class="text-[10px] text-slate-400 font-mono">{{ $s->nisn }}</span>
-                                </a>
-                            @endforeach
-                        </div>
-                    </div>
-                </div>
             </div>
         </div>
 
-        <!-- Month Navigation & Back Button -->
+        <!-- Month Navigation -->
         <div class="flex flex-wrap items-center gap-3 shrink-0">
             <div class="flex items-center bg-white border border-slate-200/90 rounded-xl p-1 shadow-xs">
                 <a href="{{ route('pembimbing.absensi.index', array_merge(request()->query(), ['siswa_id' => $student->id, 'periode' => $prevPeriode])) }}"
@@ -113,12 +123,6 @@
                     </svg>
                 </a>
             </div>
-
-            <a href="{{ route('pembimbing.absensi.index') }}"
-               class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-800 text-xs font-bold shadow-xs transition">
-                <span aria-hidden="true">←</span>
-                <span>Kembali ke Rekap</span>
-            </a>
         </div>
     </div>
 
@@ -164,9 +168,6 @@
                 <div class="text-3xl font-black text-slate-900 tracking-tight mt-3 tabular-nums">{{ $totalHadir }}</div>
                 <div class="text-xs text-slate-500 font-medium mt-1">Hari Kerja</div>
             </div>
-            <div class="mt-4">
-                <span class="inline-block px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 text-[11px] font-bold">Presensi Hadir</span>
-            </div>
         </div>
 
         <div class="lg:col-span-2 bg-white border border-slate-200/90 rounded-2xl p-5 shadow-xs flex flex-col justify-between">
@@ -181,9 +182,6 @@
                 </div>
                 <div class="text-3xl font-black text-slate-900 tracking-tight mt-3 tabular-nums">{{ $totalIzinSakit }}</div>
                 <div class="text-xs text-slate-500 font-medium mt-1">Hari Tercatat</div>
-            </div>
-            <div class="mt-4">
-                <span class="inline-block px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold">Surat Keterangan</span>
             </div>
         </div>
 
@@ -200,11 +198,6 @@
                 <div class="text-3xl font-black text-slate-900 tracking-tight mt-3 tabular-nums">{{ $totalAlpa }}</div>
                 <div class="text-xs text-slate-500 font-medium mt-1">Hari</div>
             </div>
-            <div class="mt-4">
-                <span class="inline-block px-2.5 py-1 rounded-lg {{ $totalAlpa > 0 ? 'bg-rose-50 text-rose-700' : 'bg-sky-50 text-sky-700' }} text-[11px] font-bold">
-                    {{ $totalAlpa > 0 ? 'Ada Alpa' : 'Tanpa Alpa' }}
-                </span>
-            </div>
         </div>
 
         <div class="lg:col-span-2 bg-white border border-slate-200/90 rounded-2xl p-5 shadow-xs flex flex-col justify-between">
@@ -219,9 +212,6 @@
                 </div>
                 <div class="text-3xl font-black text-slate-900 tracking-tight mt-3 tabular-nums">{{ $rataJamText }}</div>
                 <div class="text-xs text-slate-500 font-medium mt-1">Jam / Hari</div>
-            </div>
-            <div class="mt-4">
-                <span class="inline-block px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold">{{ $rataMasukText }}</span>
             </div>
         </div>
     </div>

@@ -20,7 +20,17 @@
             </div>
 
             <!-- Top Right Action Buttons -->
-
+            <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                <x-ui.export-button :href="route('admin.industri.export', request()->query())" />
+                <button type="button"
+                        @click="openCreateModal()"
+                        class="h-12 min-w-[160px] shrink-0 inline-flex items-center justify-center gap-2 px-5 whitespace-nowrap bg-[#0f2942] hover:bg-[#1a385c] text-white rounded-xl text-xs font-bold shadow-xs transition active:scale-98">
+                    <svg class="w-4 h-4 text-white shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />
+                    </svg>
+                    <span>Tambah Mitra Industri</span>
+                </button>
+            </div>
         </div>
     </div>
 
@@ -343,19 +353,7 @@
                     </button>
                 </div>
 
-                <div class="hidden shrink-0 items-center gap-2.5 xl:flex">
-                    <x-ui.export-button :href="route('admin.industri.export', request()->query())" />
-                    <button type="button"
-                            @click="openCreateModal()"
-                            class="h-12 min-w-[160px] shrink-0 inline-flex items-center justify-center gap-2 px-5 whitespace-nowrap bg-[#0f2942] hover:bg-[#1a385c] text-white rounded-xl text-xs font-bold shadow-xs transition active:scale-98">
-                        <svg class="w-4 h-4 text-white shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />
-                        </svg>
-                        <span>Tambah Mitra Industri</span>
-                    </button>
-                </div>
-
-                <div class="relative shrink-0 xl:hidden" @click.outside="actionsOpen = false">
+                <div class="relative shrink-0 md:hidden" @click.outside="actionsOpen = false">
                     <button type="button"
                             @click="actionsOpen = !actionsOpen; filterPanelOpen = false"
                             aria-controls="industriActionsMenu"
@@ -374,7 +372,7 @@
                          class="absolute right-0 z-50 mt-2 w-64 space-y-1 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl">
                         <div class="md:hidden">
                             <div class="px-3 pb-1.5 pt-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">Tampilan</div>
-                            <div class="grid grid-cols-2 gap-1.5 px-1.5 pb-2">
+                            <div class="grid grid-cols-2 gap-1.5 px-1.5 pb-1">
                                 <button type="button"
                                         @click="setViewMode('grid'); actionsOpen = false"
                                         :aria-pressed="viewMode === 'grid' ? 'true' : 'false'"
@@ -396,15 +394,7 @@
                                     <span>Tabel</span>
                                 </button>
                             </div>
-                            <div class="my-1 border-t border-slate-100"></div>
                         </div>
-                        <x-ui.export-button :href="route('admin.industri.export', request()->query())" size="sm" align="start" class="w-full" />
-                        <button type="button" @click="actionsOpen = false; openCreateModal()" class="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-bold text-[#0f2942] transition hover:bg-slate-50">
-                            <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-                            </svg>
-                            <span>Tambah Mitra Industri</span>
-                        </button>
                     </div>
                 </div>
             </div>

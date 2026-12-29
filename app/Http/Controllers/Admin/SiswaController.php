@@ -65,7 +65,16 @@ class SiswaController extends Controller
 
         $perPage = $this->resolvePerPage($request);
 
-        $siswas = (clone $query)->orderByDesc('updated_at')->orderByDesc('id')->paginate($perPage)->withQueryString();
+        $sort = $request->get('sort');
+        $siswaQuery = (clone $query);
+        if ($sort === 'nama_asc') {
+            $siswaQuery->orderBy('nama', 'asc');
+        } elseif ($sort === 'nama_desc') {
+            $siswaQuery->orderBy('nama', 'desc');
+        } else {
+            $siswaQuery->orderByDesc('updated_at')->orderByDesc('id');
+        }
+        $siswas = $siswaQuery->paginate($perPage)->withQueryString();
 
         // 4 KPI Summary Stats (Always whole school)
         $totalSiswa = Siswa::count();

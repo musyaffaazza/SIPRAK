@@ -76,7 +76,16 @@ class MappingPembimbingController extends Controller
             $query->whereDoesntHave('penugasan');
         }
 
-        $pengajuans = $query->orderByDesc('updated_at')->orderByDesc('id')->paginate($this->resolvePerPage($request))->withQueryString();
+        $sort = $request->get('sort');
+        if ($sort === 'nama_asc') {
+            $query->orderBy(Siswa::select('nama')->whereColumn('siswa.id', 'pengajuan_pkl.siswa_id'), 'asc');
+        } elseif ($sort === 'nama_desc') {
+            $query->orderBy(Siswa::select('nama')->whereColumn('siswa.id', 'pengajuan_pkl.siswa_id'), 'desc');
+        } else {
+            $query->orderByDesc('updated_at')->orderByDesc('id');
+        }
+
+        $pengajuans = $query->paginate($this->resolvePerPage($request))->withQueryString();
 
         // 3 Summary Stats Cards
         $totalSiswaPkl = PengajuanPkl::where('status', 'disetujui')->count();

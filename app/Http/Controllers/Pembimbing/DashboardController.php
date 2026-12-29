@@ -61,6 +61,13 @@ class DashboardController extends Controller
                 $q->whereNull('status_pkl')->orWhere('status_pkl', '!=', 'Selesai');
             })->whereDoesntHave('pengajuanPkl', fn ($p) => $p->whereNotNull('tanggal_selesai')->where('tanggal_selesai', '<', $today));
         }
+
+        $sort = $request->get('sort');
+        if ($sort === 'nama_asc') {
+            $query->reorder()->orderBy('nama');
+        } elseif ($sort === 'nama_desc') {
+            $query->reorder()->orderByDesc('nama');
+        }
     }
 
     private function attendanceSummaryFor(array $studentIds): array
@@ -305,6 +312,13 @@ class DashboardController extends Controller
                     'persen' => $percent,
                 ];
             })->values();
+
+            $sort = $request->get('sort');
+            if ($sort === 'nama_asc') {
+                $attendanceRows = $attendanceRows->sortBy(fn ($row) => mb_strtolower($row['nama']))->values();
+            } elseif ($sort === 'nama_desc') {
+                $attendanceRows = $attendanceRows->sortByDesc(fn ($row) => mb_strtolower($row['nama']))->values();
+            }
 
             $paginatedRows = $this->paginateCollection($attendanceRows, $this->resolvePerPage($request), $request);
             $averageAttendance = $attendanceRows->where('total', '>', 0)->count() > 0
@@ -552,6 +566,56 @@ class DashboardController extends Controller
     {
         $guru = $this->guru($request);
         $students = $this->studentsFor($guru->id)->get();
+
+        if (!$request->filled('siswa_id')) {
+            $baseQuery = $this->studentsFor($guru->id);
+            $allIds = $students->pluck('id')->all();
+            $penilaianAll = empty($allIds)
+                ? collect()
+                : DB::table('penilaian')->whereIn('siswa_id', $allIds)->get()->keyBy('siswa_id');
+
+            $totalStudents = $students->count();
+            $gradedRows = $penilaianAll->filter(fn ($row) => $row->nilai_akhir !== null);
+            $totalGraded = $gradedRows->count();
+            $totalUngraded = max(0, $totalStudents - $totalGraded);
+            $averageScore = $gradedRows->isNotEmpty() ? round((float) $gradedRows->avg('nilai_akhir'), 1) : null;
+
+            $rombels = $students->pluck('rombel')->filter()->unique('id')
+                ->sortBy(fn ($rombel) => $rombel->nama_kode ?? $rombel->nama_rombel ?? '')
+                ->values();
+
+            $query = clone $baseQuery;
+            $this->applyStudentFilters($query, $request);
+
+            $statusNilai = $request->get('status_nilai');
+            $gradedIds = $gradedRows->keys()->map(fn ($id) => (int) $id)->all();
+            if ($statusNilai === 'sudah') {
+                $query->whereIn('id', empty($gradedIds) ? [0] : $gradedIds);
+            } elseif ($statusNilai === 'belum') {
+                if (!empty($gradedIds)) {
+                    $query->whereNotIn('id', $gradedIds);
+                }
+            }
+
+            $perPage = $this->resolvePerPage($request);
+            $studentDirectory = $query->paginate($perPage)->withQueryString();
+            $dirIds = $studentDirectory->pluck('id')->all();
+            $attendanceStats = $this->attendanceSummaryFor($dirIds);
+            $penilaianMap = $penilaianAll->all();
+
+            return view('pembimbing.beri-nilai.overview', compact(
+                'studentDirectory',
+                'totalStudents',
+                'totalGraded',
+                'totalUngraded',
+                'averageScore',
+                'rombels',
+                'attendanceStats',
+                'penilaianMap',
+                'perPage'
+            ));
+        }
+
         $student = $students->firstWhere('id', (int) $request->get('siswa_id')) ?? $students->first();
         $nilai = $student ? DB::table('penilaian')->where('siswa_id', $student->id)->first() : null;
         if ($nilai) {

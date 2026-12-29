@@ -12,96 +12,88 @@
         'bg-teal-100 text-teal-700',
         'bg-indigo-100 text-indigo-700',
     ];
-    $classThemes = [
-        'border-sky-200 bg-sky-50/70 text-[#1d516b]',
-        'border-indigo-200 bg-indigo-50/70 text-indigo-700',
-        'border-amber-200 bg-amber-50/70 text-amber-800',
-        'border-emerald-200 bg-emerald-50/70 text-emerald-700',
-        'border-violet-200 bg-violet-50/70 text-violet-700',
-    ];
     $hasActiveFilter = request()->filled('search') || request()->filled('status') || request()->filled('rombel_id');
 @endphp
 
 <div x-data="{ open: false, student: null }" @keydown.escape.window="open = false">
     <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-6">
         <div>
-            <nav class="flex items-center gap-1.5 text-xs font-medium text-slate-400" aria-label="Breadcrumb">
-                <span>Guru Pembimbing</span>
-                <span aria-hidden="true">›</span>
-                <span class="font-semibold text-[#1d516b]">Siswa Bimbingan Antar-Kelas</span>
-            </nav>
-            <h1 class="text-2xl sm:text-[28px] font-extrabold tracking-tight text-slate-900 mt-1.5">Daftar Murid</h1>
+            <h1 class="text-2xl sm:text-[28px] font-extrabold tracking-tight text-slate-900">Daftar Murid</h1>
             <p class="text-xs sm:text-sm text-slate-500 mt-1">
                 Kelola dan pantau seluruh siswa binaan PKL lintas kelas &amp; jurusan yang ditugaskan kepada Anda.
             </p>
         </div>
 
-        <div class="flex flex-wrap items-center gap-3 shrink-0">
-            <div class="inline-flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-xs">
-                <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0" aria-hidden="true"></span>
-                <div class="flex items-baseline text-slate-900 tabular-nums">
-                    <span class="text-xs font-medium text-slate-500">Total Bimbingan:</span>
-                    <b class="ml-2 text-2xl">{{ $totalStudents ?? $students->total() }}</b>
-                    <span class="ml-1.5 text-xs font-bold text-slate-700">Siswa</span>
-                </div>
-            </div>
-
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
             <x-ui.export-button :href="route('pembimbing.murid.export', request()->query())" />
         </div>
     </div>
 
-    <form method="GET" action="{{ route('pembimbing.murid.index') }}" class="bg-white border border-slate-200 rounded-2xl p-3.5 mb-5 flex flex-col lg:flex-row gap-3 items-stretch lg:items-center shadow-xs">
-        @if(request()->filled('per_page'))
-            <input type="hidden" name="per_page" value="{{ $perPage }}">
-        @endif
-
-        <div class="relative flex-1">
-            <svg class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m2.1-5.4a7.5 7.5 0 11-15 0 7.5 7.5 0 0115 0z"/>
-            </svg>
-            <input
-                name="search"
-                value="{{ request('search') }}"
-                placeholder="Cari nama murid, NISN, kelas, atau nama industri..."
-                class="w-full pl-10 pr-4 py-2.5 bg-slate-50/70 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 outline-none focus:bg-white focus:border-[#1d516b] focus:ring-2 focus:ring-[#1d516b]/15 transition"
-            >
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
-            <div class="flex items-center gap-2">
-                <label for="filter-status" class="text-xs font-medium text-slate-500">Status:</label>
-                <select id="filter-status"
-                        name="status"
-                        onchange="this.form.submit()"
-                        class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 outline-none focus:border-[#1d516b] focus:ring-2 focus:ring-[#1d516b]/15">
-                    <option value="">Semua Status</option>
-                    <option value="aktif" @selected(request('status') === 'aktif')>Aktif Magang</option>
-                    <option value="selesai" @selected(request('status') === 'selesai')>Selesai PKL</option>
-                </select>
+    <div class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-2xs mb-5">
+        <form method="GET" action="{{ route('pembimbing.murid.index') }}" class="admin-filter-form space-y-3">
+            <div class="relative w-full">
+                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
+                </div>
+                <input type="text"
+                       name="search"
+                       value="{{ request('search') }}"
+                       placeholder="Cari nama murid, NISN, kelas, atau nama industri..."
+                       aria-label="Cari murid"
+                       class="w-full h-12 pl-10 pr-4 bg-slate-50/80 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">
             </div>
 
-            <select aria-label="Filter kelas"
-                    name="rombel_id"
-                    onchange="this.form.submit()"
-                    class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 outline-none focus:border-[#1d516b] focus:ring-2 focus:ring-[#1d516b]/15">
-                <option value="">Semua Kelas</option>
-                @foreach($rombels as $rombel)
-                    <option value="{{ $rombel->id }}" @selected((int) request('rombel_id') === (int) $rombel->id)>
-                        {{ $rombel->nama_kode ?? $rombel->nama_rombel }}
-                    </option>
-                @endforeach
-            </select>
+            <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2.5">
+                    @if(request()->filled('per_page'))
+                        <input type="hidden" name="per_page" value="{{ $perPage }}">
+                    @endif
 
-            @if($hasActiveFilter)
-                <a href="{{ route('pembimbing.murid.index', request()->filled('per_page') ? ['per_page' => $perPage] : []) }}"
-                   class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition">
-                    Reset
-                </a>
-            @endif
-        </div>
-    </form>
+                    <select id="filter-status"
+                            aria-label="Filter status"
+                            name="status"
+                            onchange="this.form.submit()"
+                            class="h-12 px-4 rounded-xl border text-xs transition focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 shadow-2xs {{ request()->filled('status') ? 'border-sky-300 bg-sky-50/90 text-sky-900 font-bold ring-1 ring-sky-300/50' : 'border-slate-200 bg-slate-50/80 text-slate-700 font-semibold hover:bg-slate-100/70' }}">
+                        <option value="">Semua Status</option>
+                        <option value="aktif" @selected(request('status') === 'aktif')>Aktif Magang</option>
+                        <option value="selesai" @selected(request('status') === 'selesai')>Selesai PKL</option>
+                    </select>
 
-    <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-xs">
+                    <select aria-label="Filter kelas"
+                            name="rombel_id"
+                            onchange="this.form.submit()"
+                            class="h-12 px-4 rounded-xl border text-xs transition focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 shadow-2xs {{ request()->filled('rombel_id') ? 'border-sky-300 bg-sky-50/90 text-sky-900 font-bold ring-1 ring-sky-300/50' : 'border-slate-200 bg-slate-50/80 text-slate-700 font-semibold hover:bg-slate-100/70' }}">
+                        <option value="">Semua Kelas</option>
+                        @foreach($rombels as $rombel)
+                            <option value="{{ $rombel->id }}" @selected((int) request('rombel_id') === (int) $rombel->id)>
+                                {{ $rombel->nama_kode ?? $rombel->nama_rombel }}
+                            </option>
+                        @endforeach
+                    </select>
+
+                    <select aria-label="Urutkan daftar murid"
+                            name="sort"
+                            onchange="this.form.submit()"
+                            class="h-12 px-4 rounded-xl border text-xs transition focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 shadow-2xs {{ request()->filled('sort') ? 'border-sky-300 bg-sky-50/90 text-sky-900 font-bold ring-1 ring-sky-300/50' : 'border-slate-200 bg-slate-50/80 text-slate-700 font-semibold hover:bg-slate-100/70' }}">
+                        <option value="">Urutkan: Default</option>
+                        <option value="nama_asc" @selected(request('sort') === 'nama_asc')>Urutkan: A-Z</option>
+                        <option value="nama_desc" @selected(request('sort') === 'nama_desc')>Urutkan: Z-A</option>
+                    </select>
+
+                    @if($hasActiveFilter)
+                        <a href="{{ route('pembimbing.murid.index', request()->filled('per_page') ? ['per_page' => $perPage] : []) }}"
+                           class="inline-flex h-12 items-center justify-center px-4 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition shadow-2xs">
+                            Reset
+                        </a>
+                    @endif
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="bg-white border border-slate-200/80 rounded-2xl overflow-hidden shadow-2xs">
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
                 <thead>
@@ -128,7 +120,6 @@
                                 : ($stat['total'] === 0 ? 'bg-slate-300' : ($stat['pct'] >= 90 ? 'bg-emerald-500' : 'bg-amber-500'));
                             $pctTextClass = $stat['total'] > 0 && $stat['pct'] < 90 && !$isFinished ? 'text-amber-700' : 'text-slate-900';
                             $avatarClass = $avatarThemes[$index % count($avatarThemes)];
-                            $classBadgeClass = $classThemes[((int) ($student->rombel_id ?? $index)) % count($classThemes)];
                             $mulaiStr = $student->pengajuanPkl?->tanggal_mulai?->locale('id')->translatedFormat('d M Y') ?? '-';
                             $selesaiStr = $student->pengajuanPkl?->tanggal_selesai?->locale('id')->translatedFormat('d M Y') ?? '-';
                             $hadirLabel = $stat['total'] > 0 ? "{$stat['pct']}% ({$stat['hadir']} / {$stat['total']} hari)" : 'Belum ada data absensi';
@@ -147,7 +138,7 @@
                             </td>
 
                             <td class="py-4 px-4 whitespace-nowrap">
-                                <span class="inline-flex items-center rounded-lg border px-2.5 py-1 text-[11px] font-bold {{ $classBadgeClass }}">
+                                <span class="text-xs font-semibold text-slate-700">
                                     {{ $kelasNama }}
                                 </span>
                             </td>
@@ -184,7 +175,7 @@
                             <td class="py-4 px-5 text-right whitespace-nowrap">
                                 @if($isFinished)
                                     <a href="{{ route('pembimbing.nilai.index', ['siswa_id' => $student->id]) }}"
-                                       class="inline-flex items-center justify-center rounded-xl border border-sky-200 bg-sky-50/70 hover:bg-sky-100 px-3.5 py-2 text-xs font-bold text-[#1d516b] transition">
+                                       class="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white hover:bg-[#0f2942] hover:text-white hover:border-[#0f2942] px-3.5 py-2 text-xs font-bold text-slate-700 transition">
                                         Lihat Nilai
                                     </a>
                                 @else
@@ -247,9 +238,10 @@
                 <div class="flex justify-between gap-4"><span class="text-slate-500">Periode Magang:</span><b class="text-right text-slate-900" x-text="student?.periode"></b></div>
             </div>
             <div class="flex flex-wrap justify-between items-center gap-3 mt-6">
-                <div class="flex items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2">
                     <a :href="'{{ route('pembimbing.jurnal.index') }}?siswa_id=' + (student?.id ?? '')" class="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50">Lihat Jurnal</a>
                     <a :href="'{{ route('pembimbing.absensi.index') }}?siswa_id=' + (student?.id ?? '')" class="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50">Lihat Absensi</a>
+                    <a :href="'{{ route('pembimbing.nilai.index') }}?siswa_id=' + (student?.id ?? '')" class="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50">Beri Nilai</a>
                 </div>
                 <button type="button" @click="open=false" class="px-6 py-2.5 rounded-xl bg-[#0f2942] text-white text-xs font-bold hover:bg-slate-800">Tutup</button>
             </div>

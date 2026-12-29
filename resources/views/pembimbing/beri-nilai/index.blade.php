@@ -16,51 +16,26 @@
 @endphp
 
 <div class="space-y-5" x-data="{ showPicker: false }">
-    {{-- Top Breadcrumb & Actions --}}
-    <div class="flex flex-wrap items-center justify-between gap-3">
-        <nav class="flex items-center gap-1.5 text-xs font-medium text-slate-400" aria-label="Breadcrumb">
-            <span>Guru Pembimbing</span>
-            <span aria-hidden="true">›</span>
-            <span class="text-slate-500">Beri Nilai</span>
-            @if($student)
-                <span aria-hidden="true">›</span>
-                <span class="font-bold text-slate-800">{{ $student->nama }}</span>
-            @endif
-        </nav>
-
+    {{-- Top Actions --}}
+    <div class="flex flex-wrap items-center justify-end gap-3">
         <div class="flex items-center gap-2">
             @if($students->count() > 1)
                 <button type="button"
                         @click="showPicker = !showPicker"
-                        class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 px-3.5 py-2 text-xs font-bold text-slate-700 shadow-xs transition">
+                        class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 px-3.5 py-2 text-xs font-bold text-slate-700 shadow-2xs transition">
                     <span>Ganti Siswa</span>
                 </button>
             @endif
-            <a href="{{ route('pembimbing.murid.index') }}"
-               class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 px-3.5 py-2 text-xs font-bold text-slate-700 shadow-xs transition">
+            <a href="{{ route('pembimbing.nilai.index') }}"
+               class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 px-3.5 py-2 text-xs font-bold text-slate-700 shadow-2xs transition">
                 <span aria-hidden="true">←</span>
-                <span>Kembali ke Daftar Murid</span>
+                <span>Kembali ke Daftar Nilai</span>
             </a>
         </div>
     </div>
 
     <div x-show="showPicker" x-cloak x-transition>
         <x-pembimbing.student-picker :students="$students" :student="$student" />
-    </div>
-
-    {{-- Role Authorization Notice --}}
-    <div class="rounded-2xl border border-sky-100 bg-sky-50/70 px-5 py-4 flex items-start gap-3.5">
-        <span class="w-8 h-8 rounded-lg bg-white border border-sky-200 text-[#1d516b] flex items-center justify-center shrink-0 mt-0.5" aria-hidden="true">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
-            </svg>
-        </span>
-        <div class="text-xs leading-relaxed text-slate-600">
-            <p class="font-extrabold text-slate-900">Hak Akses Otorisasi Nilai Akhir (Role Pembimbing PKL)</p>
-            <p class="mt-0.5">
-                Halaman evaluasi dan menu <strong class="text-slate-800">“Beri Nilai”</strong> ini dikhususkan bagi Guru Pembimbing untuk memberikan penilaian akhir resmi bersama instruktur industri sebelum diteruskan ke kurikulum dan rapor. Akun <em>Wali Kelas</em> tidak memiliki menu ini dan hanya memantau progres kehadiran &amp; jurnal.
-            </p>
-        </div>
     </div>
 
     @if($student)
@@ -79,7 +54,7 @@
                     <span class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-bold {{ $isFinished ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-sky-200 bg-sky-50 text-[#1d516b]' }}">
                         {{ $isFinished ? 'Selesai Masa PKL' : 'Aktif Magang' }}
                     </span>
-                    <span class="inline-flex items-center rounded-lg border border-indigo-200 bg-indigo-50/70 px-2.5 py-0.5 text-[11px] font-bold text-indigo-700">
+                    <span class="text-xs font-semibold text-slate-600">
                         {{ $kelasNama }}
                     </span>
                 </div>
@@ -336,58 +311,6 @@
             </button>
         </div>
     </form>
-
-    {{-- Bottom Card: Konfirmasi Nilai Masukan Mentor Industri --}}
-    <section class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-            <h3 class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-slate-800">
-                <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
-                </svg>
-                <span>Konfirmasi Nilai Masukan Mentor Industri ({{ strtoupper($industri?->nama ?? 'DU/DI') }})</span>
-            </h3>
-
-            @if($nilai && $nilai->dinilai_pada)
-                <span class="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-bold text-emerald-700">
-                    Tercatat oleh {{ $pembimbingLapangan }}
-                </span>
-            @else
-                <span class="inline-flex items-center rounded-full border border-slate-200 bg-slate-100 px-3 py-1 text-[11px] font-semibold text-slate-600">
-                    Menunggu Penilaian Final
-                </span>
-            @endif
-        </div>
-
-        @if($nilai)
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div class="rounded-xl border border-slate-200/80 bg-slate-50/60 p-4">
-                    <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Skor Teknis Lapangan</p>
-                    <p class="mt-1.5 text-lg font-extrabold text-slate-900 tabular-nums">{{ number_format((float) ($nilai->nilai_teknis ?? $nilai->nilai_pembimbing ?? 0), 0) }} / 100</p>
-                    <p class="mt-1 text-xs text-slate-500">Evaluasi kompetensi teknis dan ketepatan pengerjaan tugas.</p>
-                </div>
-
-                <div class="rounded-xl border border-slate-200/80 bg-slate-50/60 p-4">
-                    <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Skor Softskill &amp; Budaya Industri</p>
-                    <p class="mt-1.5 text-lg font-extrabold text-slate-900 tabular-nums">{{ number_format((float) ($nilai->nilai_sikap ?? $nilai->nilai_pembimbing ?? 0), 0) }} / 100</p>
-                    <p class="mt-1 text-xs text-slate-500">Komunikasi tim, kepatuhan K3, serta etos kerja di lapangan.</p>
-                </div>
-
-                <div class="rounded-xl border border-slate-200/80 bg-slate-50/60 p-4">
-                    <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Status Kelulusan PKL</p>
-                    <p class="mt-1.5 text-lg font-extrabold {{ ($nilai->nilai_akhir ?? 0) >= 78 ? 'text-emerald-700' : 'text-amber-700' }}">
-                        {{ ($nilai->nilai_akhir ?? 0) >= 78 ? 'Layak Sertifikasi' : 'Perlu Evaluasi' }}
-                    </p>
-                    <p class="mt-1 text-xs text-slate-500">
-                        Nilai Akhir: {{ number_format((float) ($nilai->nilai_akhir ?? 0), 2) }} / 100
-                    </p>
-                </div>
-            </div>
-        @else
-            <div class="rounded-xl border border-dashed border-slate-200 bg-slate-50/50 px-4 py-5 text-xs text-slate-500">
-                Belum ada nilai akhir atau konfirmasi penilaian yang disimpan untuk siswa ini. Isi formulir di atas lalu klik <strong class="text-slate-700">Kirim Nilai Final</strong>.
-            </div>
-        @endif
-    </section>
     @else
     <div class="rounded-2xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500">
         Belum ada siswa bimbingan yang ditugaskan kepada Anda.

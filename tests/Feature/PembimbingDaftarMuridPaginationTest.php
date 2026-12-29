@@ -128,8 +128,7 @@ class PembimbingDaftarMuridPaginationTest extends TestCase
             ->assertDontSee('Selanjutnya ›')
             ->assertSee('Siswa Bimbingan 03')
             ->assertSee('Siswa Bimbingan 01')
-            ->assertDontSee('Siswa Bimbingan 10')
-            ->assertSee('<b class="ml-2 text-2xl">10</b>', false);
+            ->assertDontSee('Siswa Bimbingan 10');
     }
 
     public function test_search_and_per_page_work_with_slide_pagination(): void
@@ -179,7 +178,7 @@ class PembimbingDaftarMuridPaginationTest extends TestCase
 
         $this->get(route('pembimbing.jurnal.index'))
             ->assertOk()
-            ->assertSee('Pilih Murid untuk Review Jurnal')
+            ->assertSee('Jurnal Murid')
             ->assertSee('Buka Jurnal')
             ->assertSee('1 Menunggu Review')
             ->assertDontSee('Jurnal — Siswa Bimbingan 01');

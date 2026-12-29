@@ -61,10 +61,19 @@ class RombelController extends Controller
 
         $perPage = $this->resolvePerPage($request);
 
-        $rombels = (clone $query)
+        $sort = $request->get('sort');
+        $rombelQuery = (clone $query)
             ->where('tingkat', 'XII')
-            ->withCount('siswas')
-            ->orderBy('id')
+            ->withCount('siswas');
+        if ($sort === 'nama_asc') {
+            $rombelQuery->orderBy('nama_kode', 'asc');
+        } elseif ($sort === 'nama_desc') {
+            $rombelQuery->orderBy('nama_kode', 'desc');
+        } else {
+            $rombelQuery->orderBy('id');
+        }
+
+        $rombels = $rombelQuery
             ->paginate($perPage)
             ->withQueryString();
 

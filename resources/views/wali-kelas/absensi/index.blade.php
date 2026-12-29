@@ -117,7 +117,7 @@
             </div>
         </div>
 
-        <!-- Month Navigation & PDF Button -->
+        <!-- Month Navigation -->
         <div class="flex flex-wrap items-center gap-3 shrink-0">
             <!-- Month Navigator Card -->
             <div class="flex items-center bg-white border border-slate-200/90 rounded-xl p-1 shadow-2xs">
@@ -140,16 +140,6 @@
                     </svg>
                 </a>
             </div>
-
-            <!-- Print / Save PDF Button -->
-            <button type="button"
-                    @click="printPdf('{{ route('wali-kelas.absensi.pdf', ['siswa_id' => $selectedSiswa->uuid ?? $selectedSiswa->id, 'periode' => $periode]) }}')"
-                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 hover:text-slate-900 text-xs font-bold shadow-2xs transition cursor-pointer">
-                <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-                </svg>
-                <span>PDF</span>
-            </button>
         </div>
     </div>
 
@@ -186,14 +176,6 @@
                     <span class="{{ $persenHadir >= 85 ? 'text-emerald-600' : 'text-amber-600' }}">{{ $marginText }}</span>
                 </div>
             </div>
-
-            <!-- Footer Compliance Notice -->
-            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center gap-2 text-xs font-bold text-sky-800">
-                <svg class="w-4 h-4 text-sky-600 shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
-                </svg>
-                <span>Memenuhi Syarat Kelulusan Akhir PKL</span>
-            </div>
         </div>
 
         <!-- Card 2: Hadir Tepat (span 2) -->
@@ -209,11 +191,6 @@
                 </div>
                 <div class="text-3xl font-black text-slate-900 tracking-tight mt-3">{{ $totalHadir }}</div>
                 <div class="text-xs text-slate-500 font-medium mt-1">Hari Kerja</div>
-            </div>
-            <div class="mt-4">
-                <span class="inline-block px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 text-[11px] font-bold">
-                    Presensi Valid
-                </span>
             </div>
         </div>
 
@@ -231,11 +208,6 @@
                 <div class="text-3xl font-black text-slate-900 tracking-tight mt-3">{{ $totalIzinSakit }}</div>
                 <div class="text-xs text-slate-500 font-medium mt-1">Hari Tercatat</div>
             </div>
-            <div class="mt-4">
-                <span class="inline-block px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold">
-                    {{ $totalIzinSakit > 0 ? $totalIzinSakit . ' Hari Tercatat' : 'Nihil' }}
-                </span>
-            </div>
         </div>
 
         <!-- Card 4: Alpa (span 2) -->
@@ -252,11 +224,6 @@
                 <div class="text-3xl font-black text-slate-900 tracking-tight mt-3">{{ $totalAlpa }}</div>
                 <div class="text-xs text-slate-500 font-medium mt-1">Hari (Nihil)</div>
             </div>
-            <div class="mt-4">
-                <span class="inline-block px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 text-[11px] font-bold">
-                    Tanpa Pelanggaran
-                </span>
-            </div>
         </div>
 
         <!-- Card 5: Rata-rata (span 2) -->
@@ -272,11 +239,6 @@
                 </div>
                 <div class="text-3xl font-black text-slate-900 tracking-tight mt-3">{{ $rataJamText }}</div>
                 <div class="text-xs text-slate-500 font-medium mt-1">Jam / Hari</div>
-            </div>
-            <div class="mt-4">
-                <span class="inline-block px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold">
-                    {{ $rataMasukText }}
-                </span>
             </div>
         </div>
     </div>

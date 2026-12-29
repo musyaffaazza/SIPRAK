@@ -17,7 +17,17 @@
             </p>
         </div>
 
-
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+            <x-ui.export-button :href="route('admin.jurusan.export', request()->query())" />
+            <button type="button"
+                    @click="openCreateModal()"
+                    class="h-12 min-w-[160px] shrink-0 inline-flex items-center justify-center gap-2 px-5 whitespace-nowrap bg-[#0f2942] hover:bg-[#1a385c] text-white rounded-xl text-xs font-bold shadow-xs transition active:scale-98">
+                <svg class="w-4 h-4 text-white shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />
+                </svg>
+                <span>Tambah Jurusan</span>
+            </button>
+        </div>
     </div>
     <!-- 4 KPI Summary Cards -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -164,22 +174,20 @@
                         @endforeach
                     </div>
                 </div>
+                <select name="sort"
+                        onchange="this.form.submit()"
+                        aria-label="Urutkan daftar jurusan"
+                        class="h-12 px-4 text-xs font-semibold rounded-xl border transition focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer shadow-2xs {{ request()->filled('sort') ? 'border-sky-300 bg-sky-50/90 text-sky-900 font-bold ring-1 ring-sky-300/50' : 'border-slate-200 bg-slate-50/80 text-slate-700 hover:bg-slate-100/70' }}">
+                    <option value="">Urutkan: Default</option>
+                    <option value="nama_asc" @selected(request('sort') === 'nama_asc')>Urutkan: A-Z</option>
+                    <option value="nama_desc" @selected(request('sort') === 'nama_desc')>Urutkan: Z-A</option>
+                </select>
+
                 <a href="{{ route('admin.jurusan.index') }}" title="Reset Filter" class="h-12 w-12 shrink-0 rounded-xl border border-slate-200 text-slate-500 hover:text-slate-600 hover:bg-slate-50 transition flex items-center justify-center">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011 1h16a1 1 0 011 1v2.586a1 1 0 00-.293.707l-6.414 6.414a2 2 0 00-.293.707V17l-4 4v-6.586a2 2 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
                     </svg>
                 </a>
-            </div>
-            <div class="flex flex-wrap items-center justify-end gap-2.5 shrink-0">
-                <x-ui.export-button :href="route('admin.jurusan.export', request()->query())" />
-                <button type="button"
-                        @click="openCreateModal()"
-                        class="h-12 min-w-[160px] shrink-0 inline-flex items-center justify-center gap-2 px-5 whitespace-nowrap bg-[#0f2942] hover:bg-[#1a385c] text-white rounded-xl text-xs font-bold shadow-xs transition active:scale-98">
-                    <svg class="w-4 h-4 text-white shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />
-                    </svg>
-                    <span>Tambah Jurusan</span>
-                </button>
             </div>
         </div>
     </form>

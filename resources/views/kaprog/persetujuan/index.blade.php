@@ -36,7 +36,7 @@
 }" class="space-y-6 pb-10">
 
     <!-- Page Header -->
-    <div>
+    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div>
             <div class="flex items-center gap-3 flex-wrap">
                 <h1 class="text-xl sm:text-2xl font-extrabold text-[#0f2942] tracking-tight">
@@ -46,6 +46,10 @@
             <p class="text-xs sm:text-sm text-slate-500 mt-1 leading-relaxed max-w-3xl">
                 Periksa kesesuaian bidang magang dan berikan persetujuan untuk siswa {{ $jurusan->nama }}.
             </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+            <x-ui.export-button :href="route('kaprog.persetujuan.export', request()->query())" />
         </div>
     </div>
 
@@ -69,6 +73,14 @@
                 </div>
             </div>
             <div class="flex items-center gap-2.5 shrink-0">
+                <select name="sort"
+                        onchange="this.form.submit()"
+                        aria-label="Urutkan pengajuan"
+                        class="h-12 px-4 text-xs font-semibold rounded-xl border transition focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer shadow-2xs {{ request()->filled('sort') ? 'border-sky-300 bg-sky-50/90 text-sky-900 font-bold ring-1 ring-sky-300/50' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50' }}">
+                    <option value="">Urutkan: Default</option>
+                    <option value="nama_asc" @selected(request('sort') === 'nama_asc')>Urutkan: A-Z</option>
+                    <option value="nama_desc" @selected(request('sort') === 'nama_desc')>Urutkan: Z-A</option>
+                </select>
                 @if(request('search'))
                     <a href="{{ route('kaprog.persetujuan.index', ['tab' => $activeTab]) }}"
                        class="h-12 px-4 shrink-0 inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-xs font-semibold transition"
@@ -79,7 +91,6 @@
                         <span>Reset</span>
                     </a>
                 @endif
-                <x-ui.export-button :href="route('kaprog.persetujuan.export', request()->query())" />
             </div>
         </form>
     </div>

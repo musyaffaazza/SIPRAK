@@ -150,6 +150,13 @@ class PersetujuanPklController extends Controller
             ];
         });
 
+        $sort = $request->get('sort');
+        if ($sort === 'nama_asc') {
+            $antrean = $antrean->sortBy(fn ($item) => mb_strtolower($item['nama'] ?? ''))->values();
+        } elseif ($sort === 'nama_desc') {
+            $antrean = $antrean->sortByDesc(fn ($item) => mb_strtolower($item['nama'] ?? ''))->values();
+        }
+
         $antrean = $this->paginateCollection($antrean, $this->resolvePerPage($request), $request);
 
         // Hitung metrik dinamis riil dari database Admin

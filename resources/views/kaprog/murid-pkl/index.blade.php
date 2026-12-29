@@ -7,7 +7,7 @@
     openModalTambah: false
 }">
     <!-- Page Header -->
-    <div class="mb-6">
+    <div class="mb-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <!-- Main Title -->
         <div>
             <div class="flex items-center gap-3 flex-wrap">
@@ -18,6 +18,18 @@
             <p class="text-xs text-slate-500 mt-1.5 leading-relaxed max-w-3xl">
                 Monitoring komprehensif dan rekapitulasi penempatan, presensi, serta progres magang {{ $totalSiswa }} siswa{{ $rombels->isNotEmpty() ? ' lintas rombel (' . $rombels->pluck('nama_kode')->filter()->implode(', ') . ')' : '' }}.
             </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+            <x-ui.export-button :href="route('kaprog.murid-pkl.export', request()->query())" />
+            <button type="button"
+                    @click="openModalTambah = true"
+                    class="h-12 min-w-[160px] shrink-0 inline-flex items-center justify-center gap-2 px-5 whitespace-nowrap bg-[#0f2942] hover:bg-[#1a385c] text-white text-xs font-bold rounded-xl transition shadow-xs">
+                <svg class="w-4 h-4 text-white shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
+                </svg>
+                <span>Tambah Penempatan</span>
+            </button>
         </div>
     </div>
 
@@ -296,6 +308,17 @@
                                         </div>
                                     </div>
                                 </div>
+
+                                <div class="app-toolbar-filter-field">
+                                    <select name="sort"
+                                            onchange="this.form.submit()"
+                                            aria-label="Urutkan murid PKL"
+                                            class="w-full h-12 px-4 text-xs font-semibold rounded-xl border transition focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer shadow-2xs {{ request()->filled('sort') ? 'border-sky-300 bg-sky-50/90 text-sky-900 font-bold ring-1 ring-sky-300/50' : 'border-slate-200 bg-slate-50/70 text-slate-700 hover:bg-slate-100/70' }}">
+                                        <option value="">Urutkan: Default</option>
+                                        <option value="nama_asc" @selected(request('sort') === 'nama_asc')>Urutkan: A-Z</option>
+                                        <option value="nama_desc" @selected(request('sort') === 'nama_desc')>Urutkan: Z-A</option>
+                                    </select>
+                                </div>
                             </div>
 
                             <a href="{{ route('kaprog.murid-pkl.index') }}"
@@ -308,47 +331,6 @@
                                 <span>Reset Filter</span>
                             </a>
                         </div>
-                    </div>
-                </div>
-
-                <!-- Action Buttons (Desktop) -->
-                <div class="hidden shrink-0 items-center gap-2.5 xl:flex">
-                    <x-ui.export-button :href="route('kaprog.murid-pkl.export', request()->query())" />
-                    <button type="button"
-                            @click="openModalTambah = true"
-                            class="h-12 min-w-[160px] shrink-0 inline-flex items-center justify-center gap-2 px-5 whitespace-nowrap bg-[#0f2942] hover:bg-[#1a385c] text-white text-xs font-bold rounded-xl transition shadow-xs">
-                        <svg class="w-4 h-4 text-white shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
-                        </svg>
-                        <span>Tambah Penempatan</span>
-                    </button>
-                </div>
-
-                <!-- Action Menu (Tablet/Mobile) -->
-                <div class="relative shrink-0 xl:hidden" @click.outside="actionsOpen = false">
-                    <button type="button"
-                            @click="actionsOpen = !actionsOpen; filterPanelOpen = false"
-                            aria-controls="muridPklActionsMenu"
-                            :aria-expanded="actionsOpen ? 'true' : 'false'"
-                            aria-label="Menu aksi"
-                            :class="actionsOpen ? 'border-sky-300 bg-sky-50 text-sky-900' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'"
-                            class="inline-flex h-12 min-w-12 shrink-0 items-center justify-center gap-2 rounded-xl border px-3 text-xs font-bold transition sm:px-4">
-                        <svg class="h-4 w-4 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                            <path d="M12 6a2 2 0 110-4 2 2 0 010 4zm0 8a2 2 0 110-4 2 2 0 010 4zm0 8a2 2 0 110-4 2 2 0 010 4z"/>
-                        </svg>
-                        <span class="hidden sm:inline">Aksi</span>
-                    </button>
-                    <div id="muridPklActionsMenu"
-                         x-show="actionsOpen"
-                         x-cloak
-                         class="absolute right-0 z-50 mt-2 w-60 space-y-1 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl">
-                        <x-ui.export-button :href="route('kaprog.murid-pkl.export', request()->query())" size="sm" align="start" class="w-full" />
-                        <button type="button" @click="actionsOpen = false; openModalTambah = true" class="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-bold text-[#0f2942] transition hover:bg-slate-50">
-                            <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
-                            </svg>
-                            <span>Tambah Penempatan</span>
-                        </button>
                     </div>
                 </div>
             </div>

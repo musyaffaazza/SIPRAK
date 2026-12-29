@@ -5,9 +5,15 @@
 @section('content')
 <div class="space-y-6">
     <!-- Page Header -->
-    <div>
-        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-950">Rekap Absensi Siswa PKL</h1>
-        <p class="mt-1.5 text-sm text-slate-600">Daftar rekapitulasi kehadiran siswa perwalian kelas {{ $rombelAktifNama ?? 'Rombel Aktif' }} semester berjalan.</p>
+    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-950">Rekap Absensi Siswa PKL</h1>
+            <p class="mt-1.5 text-sm text-slate-600">Daftar rekapitulasi kehadiran siswa perwalian kelas {{ $rombelAktifNama ?? 'Rombel Aktif' }} semester berjalan.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+            <x-ui.export-button :href="route('wali-kelas.absensi.export')" size="md" />
+        </div>
     </div>
 
     <!-- Summary KPI Cards -->
@@ -73,8 +79,6 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>
                     </svg>
                 </a>
-
-                <x-ui.export-button :href="route('wali-kelas.absensi.export')" size="md" />
             </div>
         </form>
     </div>

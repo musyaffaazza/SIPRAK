@@ -153,6 +153,13 @@ class MuridPklController extends Controller
             })->values();
         }
 
+        $sort = $request->get('sort');
+        if ($sort === 'nama_asc') {
+            $formattedList = $formattedList->sortBy(fn ($item) => mb_strtolower($item->nama))->values();
+        } elseif ($sort === 'nama_desc') {
+            $formattedList = $formattedList->sortByDesc(fn ($item) => mb_strtolower($item->nama))->values();
+        }
+
         $jurusanSiswaIds = Siswa::where('jurusan_id', $jurusanId)->pluck('id');
         $totalSiswa = $jurusanSiswaIds->count();
         $sudahDitempatkan = Siswa::where('jurusan_id', $jurusanId)->whereHas('pengajuanPkl', function ($q) {

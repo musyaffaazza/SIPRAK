@@ -18,8 +18,16 @@ class LogAktivitasController extends Controller
 
         $perPage = $this->resolvePerPage($request);
 
-        $logs = $query->orderBy('dibuat_pada', 'desc')
-                      ->paginate($perPage)
+        $sort = $request->get('sort');
+        if ($sort === 'nama_asc') {
+            $query->orderBy('aksi', 'asc')->orderByDesc('id');
+        } elseif ($sort === 'nama_desc') {
+            $query->orderBy('aksi', 'desc')->orderByDesc('id');
+        } else {
+            $query->orderBy('dibuat_pada', 'desc');
+        }
+
+        $logs = $query->paginate($perPage)
                       ->withQueryString();
 
         $totalLog = (clone $visibleLogs)->count();

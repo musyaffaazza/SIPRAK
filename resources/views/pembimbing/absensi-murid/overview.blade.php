@@ -4,58 +4,77 @@
 
 @section('content')
 <div class="space-y-6">
-    <div class="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
+    <div class="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
         <div>
-            <nav class="flex items-center gap-1.5 text-xs font-medium text-slate-400 mb-1.5" aria-label="Breadcrumb">
-                <span>Guru Pembimbing</span>
-                <span aria-hidden="true">›</span>
-                <span class="font-semibold text-[#1d516b]">Absensi Murid</span>
-            </nav>
             <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-950">Rekap Absensi Siswa PKL</h1>
             <p class="mt-1.5 text-sm text-slate-600">
                 Daftar rekapitulasi kehadiran seluruh siswa binaan PKL lintas kelas &amp; jurusan yang ditugaskan kepada Anda.
             </p>
         </div>
 
-        <x-ui.export-button :href="route('pembimbing.murid.export')" />
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+            <x-ui.export-button :href="route('pembimbing.murid.export')" />
+        </div>
     </div>
 
     <div class="grid gap-4 sm:grid-cols-2">
-        <div class="rounded-2xl border border-sky-100 bg-white p-6 shadow-xs">
-            <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Rata-rata Kehadiran</div>
-            <div class="mt-4 text-4xl font-extrabold text-slate-950 tabular-nums">{{ $averageAttendance }}%</div>
+        <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Rata-rata Kehadiran</div>
+            <div class="mt-2 text-3xl font-black text-[#0f2942] tabular-nums">{{ $averageAttendance }}%</div>
         </div>
-        <div class="rounded-2xl border border-sky-100 bg-white p-6 shadow-xs">
-            <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Total Siswa Binaan</div>
-            <div class="mt-4 text-4xl font-extrabold text-slate-950 tabular-nums">
-                {{ $paginatedRows->total() }} <span class="text-lg font-bold text-slate-600">Siswa</span>
+        <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Siswa Binaan</div>
+            <div class="mt-2 text-3xl font-black text-slate-900 tabular-nums">
+                {{ $paginatedRows->total() }} <span class="text-base font-bold text-slate-500">Siswa</span>
             </div>
         </div>
     </div>
 
-    <form method="GET" action="{{ route('pembimbing.absensi.index') }}" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs flex flex-col sm:flex-row gap-3 sm:items-center">
-        <div class="relative flex-1 max-w-xl">
-            <svg class="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m21 21-4.35-4.35m2.1-5.4a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Z"/>
-            </svg>
-            <input type="search"
-                   name="search"
-                   value="{{ request('search') }}"
-                   placeholder="Cari nama siswa, NISN, kelas, atau industri..."
-                   class="w-full rounded-xl border border-slate-200 bg-[#edf3ff]/60 py-2.5 pl-11 pr-4 text-sm text-slate-800 outline-none focus:bg-white focus:border-[#0f2942] focus:ring-2 focus:ring-sky-500/20 transition">
-        </div>
-        <div class="flex items-center gap-2 shrink-0">
-            <button type="submit" class="px-4 py-2.5 rounded-xl bg-[#0f2942] text-white text-xs font-bold hover:bg-slate-800 transition">Cari</button>
-            @if(request()->filled('search'))
-                <a href="{{ route('pembimbing.absensi.index') }}" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition">Reset</a>
-            @endif
-        </div>
-    </form>
+    <div class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-2xs">
+        <form method="GET" action="{{ route('pembimbing.absensi.index') }}" class="admin-filter-form space-y-3">
+            <div class="relative w-full">
+                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
+                </div>
+                <input type="text"
+                       name="search"
+                       value="{{ request('search') }}"
+                       placeholder="Cari nama siswa, NISN, kelas, atau industri..."
+                       aria-label="Cari absensi siswa"
+                       class="w-full h-12 pl-10 pr-4 bg-slate-50/80 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">
+            </div>
+            <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <select aria-label="Urutkan daftar absensi"
+                            name="sort"
+                            onchange="this.form.submit()"
+                            class="h-12 px-4 rounded-xl border text-xs transition focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 shadow-2xs {{ request()->filled('sort') ? 'border-sky-300 bg-sky-50/90 text-sky-900 font-bold ring-1 ring-sky-300/50' : 'border-slate-200 bg-slate-50/80 text-slate-700 font-semibold hover:bg-slate-100/70' }}">
+                        <option value="">Urutkan: Default</option>
+                        <option value="nama_asc" @selected(request('sort') === 'nama_asc')>Urutkan: A-Z</option>
+                        <option value="nama_desc" @selected(request('sort') === 'nama_desc')>Urutkan: Z-A</option>
+                    </select>
 
-    <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
+                    <button type="submit"
+                            class="inline-flex h-12 items-center justify-center px-5 rounded-xl bg-[#0f2942] text-white text-xs font-bold hover:bg-slate-800 transition shadow-2xs">
+                        Cari
+                    </button>
+                    @if(request()->filled('search'))
+                        <a href="{{ route('pembimbing.absensi.index') }}"
+                           class="inline-flex h-12 items-center justify-center px-4 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition shadow-2xs">
+                            Reset
+                        </a>
+                    @endif
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-2xs">
         <div class="overflow-x-auto">
             <table class="w-full min-w-[1040px] text-left border-collapse">
-                <thead class="bg-[#edf3ff] text-[11px] font-extrabold uppercase tracking-wider text-slate-600">
+                <thead class="bg-slate-50/80 border-b border-slate-200 text-[10px] font-bold uppercase tracking-wider text-slate-500">
                     <tr>
                         <th class="px-6 py-4">No.</th>
                         <th class="px-4 py-4">Data Siswa Binaan</th>
@@ -114,13 +133,13 @@
                                     <span class="text-[11px] font-medium text-slate-400">Belum ada data</span>
                                 @endif
                             </div>
-                            <div class="mt-1.5 h-2 w-44 overflow-hidden rounded-full bg-sky-100">
+                            <div class="mt-1.5 h-1.5 w-44 overflow-hidden rounded-full bg-slate-100">
                                 <div class="h-full rounded-full {{ !$hasData ? 'bg-slate-300' : ($isLow ? 'bg-rose-600' : 'bg-emerald-500') }}" style="width: {{ min($row['persen'], 100) }}%"></div>
                             </div>
                         </td>
                         <td class="px-6 py-5 text-right">
                             <a href="{{ route('pembimbing.absensi.index', ['siswa_id' => $row['id']]) }}"
-                               class="inline-flex items-center gap-1.5 rounded-xl bg-[#e5edff] hover:bg-[#d9e6ff] px-4 py-2.5 text-xs font-bold text-slate-900 transition whitespace-nowrap">
+                               class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white hover:bg-[#0f2942] hover:text-white hover:border-[#0f2942] px-4 py-2 text-xs font-bold text-slate-700 transition whitespace-nowrap">
                                 <span>Lihat Rekap Absensi</span>
                                 <span aria-hidden="true">→</span>
                             </a>
@@ -140,7 +159,7 @@
         <x-slide-pagination
             :paginator="$paginatedRows"
             label="siswa binaan PKL"
-            wrapper-class="px-6 py-4 bg-[#f3f6fc] border-t border-slate-100"
+            wrapper-class="px-5 py-3.5 bg-white border-t border-slate-100"
         />
     </div>
 </div>

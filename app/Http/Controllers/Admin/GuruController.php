@@ -72,7 +72,16 @@ class GuruController extends Controller
 
         $perPage = $this->resolvePerPage($request);
 
-        $gurus = (clone $query)->orderBy('id', 'asc')->paginate($perPage)->withQueryString();
+        $sort = $request->get('sort');
+        $gurusQuery = (clone $query);
+        if ($sort === 'nama_asc') {
+            $gurusQuery->orderBy('nama', 'asc');
+        } elseif ($sort === 'nama_desc') {
+            $gurusQuery->orderBy('nama', 'desc');
+        } else {
+            $gurusQuery->orderBy('id', 'asc');
+        }
+        $gurus = $gurusQuery->paginate($perPage)->withQueryString();
 
         // 4 KPI Summary Stats
         $totalGuru = Guru::count();

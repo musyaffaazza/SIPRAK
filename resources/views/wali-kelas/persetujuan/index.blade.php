@@ -7,17 +7,20 @@
 <div class="space-y-4" x-data="{ confirmBatch: false }" @open-confirm-batch.window="confirmBatch = true" @keydown.escape.window="confirmBatch = false">
     <div class="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
         <div><h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900">Persetujuan PKL Siswa</h1><p class="mt-1 max-w-3xl text-xs leading-relaxed text-slate-500">Tinjau dan setujui berkas pengajuan Praktik Kerja Lapangan kelas {{ $rombelAktifNama }} sebelum diteruskan ke Kaprog.</p></div>
-        @if($menungguTabCount > 0)
-            <form action="{{ route('wali-kelas.persetujuan.batch-approve') }}" method="POST" @submit.prevent="$dispatch('open-confirm-batch')">
-                @csrf
-                <button type="submit" class="inline-flex items-center gap-2 rounded-xl bg-[#061b31] px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-[#0f2942] transition">
-                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                    </svg>
-                    <span>Setujui Semua ({{ $menungguTabCount }} Berkas)</span>
-                </button>
-            </form>
-        @endif
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+            <x-ui.export-button :href="route('wali-kelas.persetujuan.export')" size="md" />
+            @if($menungguTabCount > 0)
+                <form action="{{ route('wali-kelas.persetujuan.batch-approve') }}" method="POST" @submit.prevent="$dispatch('open-confirm-batch')">
+                    @csrf
+                    <button type="submit" class="h-12 inline-flex items-center gap-2 rounded-xl bg-[#061b31] px-4 text-xs font-bold text-white shadow-sm hover:bg-[#0f2942] transition">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        <span>Setujui Semua ({{ $menungguTabCount }} Berkas)</span>
+                    </button>
+                </form>
+            @endif
+        </div>
     </div>
 
     @if($menungguTabCount > 0)
@@ -51,8 +54,15 @@
                 </select>
             </div>
 
-            <div class="flex items-center gap-2.5 shrink-0">
-                <x-ui.export-button :href="route('wali-kelas.persetujuan.export')" size="md" />
+            <div class="w-full lg:w-52 shrink-0">
+                <select name="sort"
+                        onchange="this.form.submit()"
+                        aria-label="Urutkan daftar persetujuan"
+                        class="w-full h-12 px-4 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition cursor-pointer">
+                    <option value="">Urutkan: Default</option>
+                    <option value="nama_asc" @selected(request('sort') === 'nama_asc')>Urutkan: A-Z</option>
+                    <option value="nama_desc" @selected(request('sort') === 'nama_desc')>Urutkan: Z-A</option>
+                </select>
             </div>
         </form>
     </div>

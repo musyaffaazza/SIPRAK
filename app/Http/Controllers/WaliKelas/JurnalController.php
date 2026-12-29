@@ -110,6 +110,13 @@ class JurnalController extends WaliKelasBaseController
                 return true;
             })->values();
 
+            $sort = $request->get('sort');
+            if ($sort === 'nama_asc') {
+                $filteredRows = $filteredRows->sortBy(fn ($row) => mb_strtolower($row['nama']))->values();
+            } elseif ($sort === 'nama_desc') {
+                $filteredRows = $filteredRows->sortByDesc(fn ($row) => mb_strtolower($row['nama']))->values();
+            }
+
             $paginatedRows = $this->paginateCollection($filteredRows, $this->resolvePerPage($request), $request);
 
             return view('wali-kelas.jurnal.overview', compact(

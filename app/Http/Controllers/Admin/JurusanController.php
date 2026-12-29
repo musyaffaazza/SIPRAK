@@ -67,13 +67,23 @@ class JurusanController extends Controller
 
         $perPage = $this->resolvePerPage($request);
 
-        $jurusans = (clone $query)->orderByRaw("CASE kode 
+        $sort = $request->get('sort');
+        $jurusanQuery = (clone $query);
+        if ($sort === 'nama_asc') {
+            $jurusanQuery->orderBy('nama', 'asc');
+        } elseif ($sort === 'nama_desc') {
+            $jurusanQuery->orderBy('nama', 'desc');
+        } else {
+            $jurusanQuery->orderByRaw("CASE kode 
             WHEN 'RPL' THEN 1 
             WHEN 'KI' THEN 2 
             WHEN 'TP' THEN 3 
             WHEN 'TPL' THEN 4 
             WHEN 'TEI' THEN 5 
-            ELSE 6 END, id")
+            ELSE 6 END, id");
+        }
+
+        $jurusans = $jurusanQuery
             ->paginate($perPage)
             ->withQueryString();
 

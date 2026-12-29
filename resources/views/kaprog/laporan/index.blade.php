@@ -19,17 +19,8 @@
                 </p>
             </div>
 
-            <!-- Action Buttons: Pratinjau Cetak & Ekspor Excel -->
+            <!-- Action Buttons: Ekspor Excel -->
             <div class="flex flex-wrap items-center gap-2.5 shrink-0">
-                <button type="button"
-                        onclick="window.print()"
-                        class="h-12 inline-flex items-center justify-center gap-2 px-5 whitespace-nowrap bg-white border border-slate-200 hover:bg-slate-50 text-[#0f2942] text-xs font-bold rounded-xl transition shadow-2xs">
-                    <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
-                    </svg>
-                    <span>Pratinjau Cetak</span>
-                </button>
-
                 <x-ui.export-button :href="route('kaprog.laporan.export', request()->query())" />
             </div>
         </div>

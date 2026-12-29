@@ -154,6 +154,13 @@ class PersetujuanController extends WaliKelasBaseController
             });
         }
 
+        $sort = $request->get('sort');
+        if ($sort === 'nama_asc') {
+            $pengajuans = $pengajuans->sortBy(fn ($p) => mb_strtolower((string) $p->siswa?->nama));
+        } elseif ($sort === 'nama_desc') {
+            $pengajuans = $pengajuans->sortByDesc(fn ($p) => mb_strtolower((string) $p->siswa?->nama));
+        }
+
         $pengajuans = $this->paginateCollection($pengajuans->values(), $this->resolvePerPage($request), $request);
 
         return view('wali-kelas.persetujuan.index', compact(

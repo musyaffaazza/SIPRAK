@@ -121,6 +121,13 @@ class MuridController extends WaliKelasBaseController
             return true;
         })->values();
 
+        $sort = $request->get('sort');
+        if ($sort === 'nama_asc') {
+            $filtered = $filtered->sortBy(fn ($s) => mb_strtolower($s->nama))->values();
+        } elseif ($sort === 'nama_desc') {
+            $filtered = $filtered->sortByDesc(fn ($s) => mb_strtolower($s->nama))->values();
+        }
+
         // Format items for presentation
         $formattedItems = $filtered->map(function ($s) use ($absensiSummary, $penilaianBySiswa) {
             $abs = $absensiSummary->get($s->id);
