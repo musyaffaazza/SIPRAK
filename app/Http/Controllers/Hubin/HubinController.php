@@ -218,6 +218,8 @@ class HubinController extends Controller
             ['label' => 'Kelas', 'width' => 16],
             ['label' => 'Mitra Industri', 'width' => 30],
             ['label' => 'Guru Pembimbing', 'width' => 26],
+            ['label' => 'Mulai PKL', 'width' => 16, 'align' => 'Center'],
+            ['label' => 'Selesai PKL', 'width' => 16, 'align' => 'Center'],
             ['label' => 'Kehadiran', 'width' => 14, 'align' => 'Center'],
             ['label' => 'Status PKL', 'width' => 18, 'align' => 'Center'],
         ];
@@ -229,6 +231,8 @@ class HubinController extends Controller
             $s->rombel?->nama_kode ?? $s->rombel?->nama_rombel ?? '-',
             $s->pengajuanPkl?->industri?->nama ?? 'Belum Ditempatkan',
             $s->penugasanPembimbing?->pembimbing?->nama ?? '-',
+            $s->pengajuanPkl?->tanggal_mulai?->format('d/m/Y') ?? '-',
+            $s->pengajuanPkl?->tanggal_selesai?->format('d/m/Y') ?? '-',
             $attendanceStats[$s->id] ?? '-',
             $s->status_pkl ?: ($s->pengajuanPkl?->status ?? 'Belum Mengajukan'),
         ]);

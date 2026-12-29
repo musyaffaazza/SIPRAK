@@ -8,5 +8,6 @@
         :action="route('pembimbing.profile.update')"
         role-label="Guru Pembimbing PKL"
         title="Profil Pembimbing PKL"
+        :signature-enabled="false"
     />
 @endsection

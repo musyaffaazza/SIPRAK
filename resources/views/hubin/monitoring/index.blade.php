@@ -103,13 +103,14 @@
 
     <div class="bg-white border border-slate-200/80 rounded-2xl overflow-hidden shadow-2xs">
         <div class="overflow-x-auto">
-            <table class="w-full min-w-[960px] text-left border-collapse">
+            <table class="w-full min-w-[1080px] text-left border-collapse">
                 <thead>
                     <tr class="bg-slate-50/80 border-b border-slate-200 text-[10px] font-bold uppercase tracking-wider text-slate-500">
                         <th class="py-3.5 px-5">Nama Siswa</th>
                         <th class="py-3.5 px-4">Kelas</th>
                         <th class="py-3.5 px-4">Mitra Industri</th>
                         <th class="py-3.5 px-4">Pembimbing</th>
+                        <th class="py-3.5 px-4">Periode PKL</th>
                         <th class="py-3.5 px-4 text-center">Kehadiran</th>
                         <th class="py-3.5 px-5">Status</th>
                     </tr>
@@ -118,8 +119,11 @@
                     @forelse($siswas as $siswa)
                         @php
                             $stat = $attendanceStats[$siswa->id] ?? ['total' => 0, 'hadir' => 0, 'pct' => 0];
-                            $pengajuanStatus = $siswa->pengajuanPkl?->status;
+                            $pengajuan = $siswa->pengajuanPkl;
+                            $pengajuanStatus = $pengajuan?->status;
                             $statusText = $siswa->status_pkl ?: ($pengajuanStatus ? ucwords(str_replace('_', ' ', $pengajuanStatus)) : 'Belum Mengajukan');
+                            $mulai = $pengajuan?->tanggal_mulai?->locale('id')->translatedFormat('d M Y');
+                            $selesai = $pengajuan?->tanggal_selesai?->locale('id')->translatedFormat('d M Y');
                         @endphp
                         <tr class="hover:bg-slate-50/70 transition">
                             <td class="py-4 px-5">
@@ -130,11 +134,19 @@
                                 {{ $siswa->rombel?->nama_kode ?? $siswa->rombel?->nama_rombel ?? '-' }}
                             </td>
                             <td class="py-4 px-4">
-                                <p class="font-bold text-slate-900">{{ $siswa->pengajuanPkl?->industri?->nama ?? 'Belum Ditempatkan' }}</p>
-                                <p class="text-[11px] text-slate-400">{{ $siswa->pengajuanPkl?->industri?->bidang_usaha ?? '-' }}</p>
+                                <p class="font-bold text-slate-900">{{ $pengajuan?->industri?->nama ?? 'Belum Ditempatkan' }}</p>
+                                <p class="text-[11px] text-slate-400">{{ $pengajuan?->industri?->bidang_usaha ?? '-' }}</p>
                             </td>
                             <td class="py-4 px-4 text-slate-700">
                                 {{ $siswa->penugasanPembimbing?->pembimbing?->nama ?? '-' }}
+                            </td>
+                            <td class="py-4 px-4 whitespace-nowrap">
+                                @if($mulai || $selesai)
+                                    <p class="font-semibold text-slate-800">{{ $mulai ?? '-' }}</p>
+                                    <p class="text-[11px] text-slate-400 mt-0.5">s.d. {{ $selesai ?? '-' }}</p>
+                                @else
+                                    <span class="text-slate-400">-</span>
+                                @endif
                             </td>
                             <td class="py-4 px-4 text-center tabular-nums">
                                 @if($stat['total'] > 0)
@@ -151,7 +163,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="py-12 px-6 text-center text-slate-500">
+                            <td colspan="7" class="py-12 px-6 text-center text-slate-500">
                                 Tidak ada data siswa yang cocok dengan filter.
                             </td>
                         </tr>
