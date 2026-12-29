@@ -65,27 +65,6 @@
                  <span class="text-lg" aria-hidden="true">☾</span>
              </button>
 
-            <div class="relative">
-                <button type="button"
-                        id="siswa-notif-toggle"
-                        aria-label="Notifikasi siswa"
-                        aria-expanded="false"
-                        class="relative p-2 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1d516b]">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
-                    </svg>
-                    <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-white"></span>
-                </button>
-                <div id="siswa-notif-menu"
-                     class="hidden absolute right-0 mt-2 w-72 bg-white border border-slate-200 rounded-2xl shadow-lg p-3.5 z-40 text-xs">
-                    <div class="font-bold text-slate-900 pb-2 border-b border-slate-100">Informasi PKL</div>
-                    <div class="pt-2.5 space-y-2 text-slate-600">
-                        <p>Pastikan absensi masuk dilakukan sebelum pukul <strong class="text-slate-800">08.00 WIB</strong> dan jurnal harian diisi setiap hari kerja.</p>
-                        <a href="{{ route('siswa.jurnal') }}" class="inline-block font-bold text-[#1d516b] hover:underline">Buka Jurnal Harian →</a>
-                    </div>
-                </div>
-            </div>
-
             <a href="{{ route('siswa.profil') }}" class="flex items-center gap-2.5 rounded-xl px-2 py-1.5 hover:bg-slate-50 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1d516b]" aria-label="Buka profil siswa">
                 @if($siswa?->user?->avatar_url)
                     <img src="{{ asset('storage/' . $siswa->user->avatar_url) }}" alt="Foto {{ $siswaNama }}" width="36" height="36" class="w-9 h-9 rounded-full object-cover border border-slate-200 shrink-0">
@@ -200,8 +179,6 @@
             const toggleBtn = document.getElementById('siswa-menu-toggle');
             const sidebar = document.getElementById('siswa-sidebar');
             const backdrop = document.getElementById('siswa-backdrop');
-            const notifBtn = document.getElementById('siswa-notif-toggle');
-            const notifMenu = document.getElementById('siswa-notif-menu');
 
             function setSidebar(open) {
                 if (!sidebar || !backdrop || !toggleBtn) return;
@@ -221,27 +198,9 @@
                 backdrop.addEventListener('click', () => setSidebar(false));
             }
 
-            if (notifBtn && notifMenu) {
-                notifBtn.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    const hidden = notifMenu.classList.toggle('hidden');
-                    notifBtn.setAttribute('aria-expanded', hidden ? 'false' : 'true');
-                });
-                document.addEventListener('click', (e) => {
-                    if (!notifMenu.contains(e.target) && !notifBtn.contains(e.target)) {
-                        notifMenu.classList.add('hidden');
-                        notifBtn.setAttribute('aria-expanded', 'false');
-                    }
-                });
-            }
-
             document.addEventListener('keydown', (e) => {
                 if (e.key === 'Escape') {
                     setSidebar(false);
-                    if (notifMenu && !notifMenu.classList.contains('hidden')) {
-                        notifMenu.classList.add('hidden');
-                        if (notifBtn) notifBtn.setAttribute('aria-expanded', 'false');
-                    }
                 }
             });
         })();
