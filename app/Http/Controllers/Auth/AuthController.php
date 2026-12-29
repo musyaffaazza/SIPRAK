@@ -47,6 +47,7 @@ class AuthController extends Controller
             $account->hasRole('wali-kelas') => redirect()->route('wali-kelas.murid.index'),
             $account->hasRole('kaprog') => redirect()->route('kaprog.murid-pkl.index'),
             $account->hasRole('pembimbing') => redirect()->route('pembimbing.murid.index'),
+            $account->hasRole('hubin') => redirect()->route('hubin.persetujuan.index'),
             $account->hasRole('admin') => redirect()->route('admin.jurusan.index'),
             default => $this->logoutWithError($request),
         };

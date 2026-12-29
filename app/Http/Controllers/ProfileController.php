@@ -57,6 +57,18 @@ class ProfileController extends Controller
         return redirect()->route('wali-kelas.profile')->with('success', 'Profil berhasil diperbarui.');
     }
 
+    public function showHubin(Request $request)
+    {
+        return view('hubin.profile.index', ['user' => $request->user()]);
+    }
+
+    public function updateHubin(Request $request)
+    {
+        $this->saveProfile($request);
+
+        return redirect()->route('hubin.profile')->with('success', 'Profil berhasil diperbarui.');
+    }
+
     private function saveProfile(Request $request): void
     {
         $user = $request->user();

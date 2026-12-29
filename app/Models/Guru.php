@@ -124,6 +124,10 @@ class Guru extends Model
         if (in_array('Pembimbing', (array)$this->roles_list) && !in_array('Pembimbing PKL', $roles)) {
             $roles[] = 'Pembimbing PKL';
         }
+        // Normalize Hubinmas to Hubin
+        if (in_array('Hubinmas', (array)$this->roles_list) && !in_array('Hubin', $roles)) {
+            $roles[] = 'Hubin';
+        }
 
         // 2. Check Wali Kelas assignment from Rombel
         $rombel = Rombel::where('wali_kelas_guru_id', $this->id)->first();
@@ -158,6 +162,9 @@ class Guru extends Model
             if (in_array('Pembimbing PKL', $roles)) {
                 $this->kelas_diampu = 'Pembimbing PKL Industri';
                 $this->keterangan_diampu = 'Guru Pembimbing PKL DUDI';
+            } elseif (in_array('Hubin', $roles)) {
+                $this->kelas_diampu = 'Pokja Hubin';
+                $this->keterangan_diampu = 'Hubungan Industri (DU/DI)';
             } else {
                 $this->kelas_diampu = null;
                 $this->keterangan_diampu = null;

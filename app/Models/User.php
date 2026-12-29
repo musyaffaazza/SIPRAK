@@ -58,6 +58,10 @@ class User extends Authenticatable
             return $this->tipe_akun === 'siswa' && $this->siswa()->exists();
         }
 
+        if ($role === 'hubin' && strtolower((string) $this->username) === 'hubin') {
+            return true;
+        }
+
         $guru = $this->guru;
         if (!$guru) {
             return false;
@@ -73,6 +77,9 @@ class User extends Authenticatable
             'pembimbing' => in_array('Pembimbing PKL', $roles, true)
                 || in_array('Pembimbing', $roles, true)
                 || $guru->pembimbingPenugasan()->exists(),
+            'hubin' => in_array('Hubin', $roles, true)
+                || in_array('Hubinmas', $roles, true)
+                || strtolower((string) $this->username) === 'hubin',
             default => false,
         };
     }

@@ -138,6 +138,36 @@ Route::prefix('pembimbing')->name('pembimbing.')->middleware(['auth', 'role.only
     Route::post('/beri-nilai', [PembimbingDashboardController::class, 'simpanNilai'])->name('nilai.store');
 });
 
+// Hubin / Hubinmas Routes
+Route::prefix('hubin')->name('hubin.')->middleware(['auth', 'role.only:hubin'])->group(function () {
+    Route::get('/', fn () => redirect()->route('hubin.persetujuan.index'));
+    Route::get('/profile', [ProfileController::class, 'showHubin'])->name('profile');
+    Route::put('/profile', [ProfileController::class, 'updateHubin'])->name('profile.update');
+
+    // Persetujuan Akhir PKL
+    Route::get('/persetujuan', [\App\Http\Controllers\Hubin\HubinController::class, 'persetujuan'])->name('persetujuan.index');
+    Route::post('/persetujuan/batch-approve', [\App\Http\Controllers\Hubin\HubinController::class, 'batchApprove'])->name('persetujuan.batch-approve');
+    Route::post('/persetujuan/{id}/approve', [\App\Http\Controllers\Hubin\HubinController::class, 'approve'])->name('persetujuan.approve');
+    Route::post('/persetujuan/{id}/reject', [\App\Http\Controllers\Hubin\HubinController::class, 'reject'])->name('persetujuan.reject');
+
+    // Monitoring Siswa PKL
+    Route::get('/monitoring-siswa', [\App\Http\Controllers\Hubin\HubinController::class, 'monitoring'])->name('monitoring.index');
+    Route::get('/monitoring-siswa/export', [\App\Http\Controllers\Hubin\HubinController::class, 'exportMonitoring'])->name('monitoring.export');
+
+    // Mitra Industri & MoU
+    Route::get('/industri', [\App\Http\Controllers\Hubin\HubinController::class, 'industri'])->name('industri.index');
+    Route::post('/industri', [\App\Http\Controllers\Hubin\HubinController::class, 'storeIndustri'])->name('industri.store');
+    Route::put('/industri/{id}', [\App\Http\Controllers\Hubin\HubinController::class, 'updateIndustri'])->name('industri.update');
+
+    // Rekap & Laporan Lintas Jurusan
+    Route::get('/laporan', [\App\Http\Controllers\Hubin\HubinController::class, 'laporan'])->name('laporan.index');
+    Route::get('/laporan/export', [\App\Http\Controllers\Hubin\HubinController::class, 'exportLaporan'])->name('laporan.export');
+
+    // Surat & Dokumen
+    Route::get('/surat', [\App\Http\Controllers\Hubin\HubinController::class, 'surat'])->name('surat.index');
+    Route::get('/surat/{id}/cetak', [\App\Http\Controllers\Hubin\HubinController::class, 'cetakSurat'])->name('surat.cetak');
+});
+
 // Kaprog Routes
 Route::prefix('kaprog')->name('kaprog.')->middleware(['auth', 'role.only:kaprog'])->group(function () {
     Route::get('/', fn() => redirect()->route('kaprog.murid-pkl.index'));

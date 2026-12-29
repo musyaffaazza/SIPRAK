@@ -121,6 +121,7 @@
                         $roleLabels = [
                             'all' => 'Semua Role',
                             'Kaprog' => 'Kaprog',
+                            'Hubin' => 'Hubin',
                             'Pembimbing' => 'Pembimbing PKL',
                             'Wali Kelas' => 'Wali Kelas',
                             'Guru' => 'Guru',
@@ -174,6 +175,19 @@
                                     <span>Kepala Program (Kaprog)</span>
                                 </div>
                                 @if($activeRole === 'Kaprog')
+                                    <svg class="w-4 h-4 text-blue-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                                @endif
+                            </button>
+
+                            <!-- Hubin -->
+                            <button type="button"
+                                    @click="document.getElementById('input_role').value = 'Hubin'; document.getElementById('filterForm').submit();"
+                                    class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition text-left {{ $activeRole === 'Hubin' ? 'bg-blue-50 text-blue-700 font-bold' : 'text-slate-700 hover:bg-slate-50 hover:text-slate-900' }}">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+                                    <span>Pokja Hubin</span>
+                                </div>
+                                @if($activeRole === 'Hubin')
                                     <svg class="w-4 h-4 text-blue-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
                                 @endif
                             </button>
@@ -417,6 +431,13 @@
                                                     </svg>
                                                     <span>Wali Kelas</span>
                                                 </span>
+                                            @elseif($r === 'Hubin' || str_contains($r, 'Hubin'))
+                                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                                                    <svg class="w-3.5 h-3.5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                                                    </svg>
+                                                    <span>Hubin</span>
+                                                </span>
                                             @elseif($r === 'Pembimbing PKL' || str_contains($r, 'Pembimbing'))
                                                 <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
                                                     <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -597,6 +618,7 @@
                                 <select id="guru-create-role" name="roles_input" x-model="createRoleSelected" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer">
                                     <option value="">-- Pilih Role Penugasan --</option>
                                     <option value="Pembimbing PKL">Pembimbing PKL</option>
+                                    <option value="Hubin">Pokja Hubin (Hubungan Industri)</option>
                                     <option value="Kaprog">Kepala Program Keahlian (Kaprog)</option>
                                     <option value="Wali Kelas">Wali Kelas</option>
                                     <option value="Guru">Guru (Tanpa Role Tambahan)</option>
@@ -769,6 +791,7 @@
                                 <select id="guru-edit-role" name="roles_input" x-model="editData.role_selected" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer">
                                     <option value="">-- Pilih Role Penugasan --</option>
                                     <option value="Pembimbing PKL">Pembimbing PKL</option>
+                                    <option value="Hubin">Pokja Hubin (Hubungan Industri)</option>
                                     <option value="Kaprog">Kepala Program Keahlian (Kaprog)</option>
                                     <option value="Wali Kelas">Wali Kelas</option>
                                     <option value="Guru">Guru (Tanpa Role Tambahan)</option>
@@ -881,7 +904,7 @@
                                     <span class="text-[10px] font-bold uppercase bg-emerald-200/80 px-2 py-0.5 rounded text-emerald-800">Terkunci (Jurusan)</span>
                                 </div>
 
-                                <template x-for="r in ['Pembimbing PKL']" :key="r">
+                                <template x-for="r in ['Pembimbing PKL', 'Hubin']" :key="r">
                                     <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer text-xs font-semibold text-slate-700">
                                         <input type="checkbox" :value="r" x-model="selectedManageRoles" class="w-4 h-4 rounded text-blue-600 border-slate-300">
                                         <span x-text="r"></span>
@@ -940,6 +963,7 @@
                             <label for="guru-bulk-role-select" class="block text-sm font-bold text-slate-700 mb-2">Pilih Role</label>
                             <select id="guru-bulk-role-select" name="bulk_role" required class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500">
                                 <option value="Pembimbing PKL">Pembimbing PKL</option>
+                                <option value="Hubin">Pokja Hubin</option>
                                 <option value="Kaprog">Kepala Program (Kaprog)</option>
                                 <option value="Wali Kelas">Wali Kelas</option>
                                 <option value="Guru">Guru (Pengajar)</option>
@@ -1105,6 +1129,8 @@
                 if (Array.isArray(data.roles_list)) {
                     if (data.roles_list.some(r => r.includes('Pembimbing PKL') || r === 'Pembimbing PKL')) {
                         selectedRole = 'Pembimbing PKL';
+                    } else if (data.roles_list.some(r => r.includes('Hubin'))) {
+                        selectedRole = 'Hubin';
                     } else if (data.roles_list.some(r => r.includes('Kaprog') || r.includes('Kepala Program'))) {
                         selectedRole = 'Kaprog';
                     } else if (data.roles_list.some(r => r.includes('Wali Kelas'))) {
@@ -1119,7 +1145,7 @@
 
             openManageRoleModal(data) {
                 this.manageData = Object.assign({}, data);
-                const baseRoles = ['Pembimbing PKL'];
+                const baseRoles = ['Pembimbing PKL', 'Hubin'];
                 this.selectedManageRoles = Array.isArray(data.roles_list)
                     ? data.roles_list.filter(r => baseRoles.includes(r))
                     : [];
