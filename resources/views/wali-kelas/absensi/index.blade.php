@@ -1,42 +1,93 @@
 @extends('layouts.wali-kelas')
 
-@section('title', 'Rekap Absensi — ' . ($selectedSiswa->nama ?? 'Raka Pratama') . ' | SIPRAK')
+@section('title', 'Rekap Absensi - ' . ($selectedSiswa->nama ?? 'Siswa') . ' | SIPRAK')
 
 @section('content')
 <div class="space-y-6" x-data="{
     modalSupervisi: false,
+    modalDetail: false,
+    detailRow: null,
     selectedDate: '{{ $selectedDate }}',
-    filterText: '{{ request('q') }}'
-}">
+    filterText: '{{ request('q') }}',
+    openSiswa: false,
+    printPdf(url) {
+        const frame = this.$refs.pdfFrame;
+        if (!frame) return;
+        frame.onload = () => {
+            if (frame.contentWindow) {
+                frame.contentWindow.focus();
+                frame.contentWindow.print();
+            }
+        };
+        const sep = url.includes('?') ? '&' : '?';
+        frame.src = url + sep + '_t=' + Date.now();
+    }
+}" @keydown.escape.window="modalSupervisi = false; modalDetail = false; openSiswa = false">
 
-    <!-- Alert Notification -->
-    @if(session('success'))
-    <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between text-emerald-800 text-xs font-semibold shadow-2xs">
-        <div class="flex items-center gap-2">
-            <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+    <!-- Top Navigation (Split Left-Right) -->
+    <div class="flex items-center justify-between gap-4">
+        <a href="{{ route('wali-kelas.absensi.index') }}"
+           class="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
             </svg>
-            <span>{{ session('success') }}</span>
-        </div>
-        <button type="button" @click="$el.parentElement.remove()" class="text-emerald-500 hover:text-emerald-700">✕</button>
-    </div>
-    @endif
+            <span>Rekap Absensi</span>
+        </a>
 
-    <!-- Top Breadcrumb & Actions Bar -->
+        <!-- Student Selector Dropdown -->
+        <div class="relative shrink-0" x-data="{ searchSiswa: '' }">
+            <button type="button"
+                    @click="openSiswa = !openSiswa"
+                    :aria-expanded="openSiswa ? 'true' : 'false'"
+                    class="inline-flex items-center gap-2 px-4 py-2 bg-[#0f2942] hover:bg-[#1d516b] rounded-xl text-xs font-bold text-white shadow-2xs transition">
+                <svg class="w-3.5 h-3.5 text-slate-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                </svg>
+                <span>Ganti Siswa</span>
+                <svg class="w-3.5 h-3.5 text-slate-200 transition-transform" :class="openSiswa ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                </svg>
+            </button>
+            <div x-show="openSiswa"
+                 x-cloak
+                 @click.away="openSiswa = false"
+                 class="absolute right-0 mt-2 w-72 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl z-30">
+                <div class="sticky top-0 z-10 border-b border-slate-100 bg-white p-3">
+                    <div class="mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">Pilih Siswa Rombel</div>
+                    <div class="relative">
+                        <svg class="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m21 21-4.35-4.35m2.1-5.4a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Z"/>
+                        </svg>
+                        <input type="search"
+                               x-model="searchSiswa"
+                               @click.stop
+                               placeholder="Cari nama atau NISN..."
+                               aria-label="Cari nama atau NISN siswa"
+                               class="w-full rounded-lg border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-xs text-slate-700 outline-none transition focus:border-[#1d516b] focus:bg-white focus:ring-2 focus:ring-[#1d516b]/15">
+                    </div>
+                </div>
+                <div class="max-h-64 overflow-y-auto divide-y divide-slate-100">
+                @foreach($rombelStudents as $s)
+                <a href="{{ route('wali-kelas.absensi.index', ['siswa_id' => $s->id]) }}"
+                   data-search="{{ strtolower($s->nama . ' ' . $s->nisn) }}"
+                   x-show="!searchSiswa || $el.dataset.search.includes(searchSiswa.toLowerCase())"
+                   class="flex items-center justify-between px-3 py-2 text-xs hover:bg-slate-50 {{ $s->id == $selectedSiswa->id ? 'bg-sky-50 font-bold text-sky-800' : 'text-slate-700' }}">
+                    <span>{{ $s->nama }}</span>
+                    <span class="text-[10px] text-slate-400 font-mono">{{ $s->nisn }}</span>
+                </a>
+                @endforeach
+                <div x-show="searchSiswa && !Array.from($el.parentElement.children).some((item) => item.matches('a') && item.offsetParent !== null)" class="px-3 py-6 text-center text-xs text-slate-400">Siswa tidak ditemukan.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Title & Month Actions Bar -->
     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
-            <!-- Breadcrumbs -->
-            <nav class="flex items-center gap-2 text-xs font-semibold text-slate-400 mb-1.5">
-                <a href="{{ route('wali-kelas.murid.index') }}" class="text-slate-500 hover:text-slate-800 transition">Wali Kelas</a>
-                <span class="text-slate-300">›</span>
-                <span class="text-slate-500">Absensi Murid</span>
-                <span class="text-slate-300">›</span>
-                <span class="text-sky-600 font-bold">{{ $selectedSiswa->nama ?? 'Raka Pratama' }}</span>
-            </nav>
-
             <!-- Title & Sub Badges -->
             <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-3">
-                <span>Rekap Absensi — {{ $selectedSiswa->nama ?? 'Raka Pratama' }}</span>
+                <span>Rekap Absensi - {{ $selectedSiswa->nama ?? 'Siswa' }}</span>
             </h1>
 
             <div class="flex flex-wrap items-center gap-2.5 mt-2 text-xs">
@@ -53,7 +104,7 @@
                     <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5l4-2.222"/>
                     </svg>
-                    <span>Kelas: <strong class="font-bold text-slate-900">{{ $rombelAktifNama ?? 'XII RPL 2' }}</strong></span>
+                    <span>Kelas: <strong class="font-bold text-slate-900">{{ $rombelAktifNama ?? 'Rombel Aktif' }}</strong></span>
                 </span>
 
                 <!-- Mitra Badge -->
@@ -63,52 +114,11 @@
                     </svg>
                     <span>Mitra: <strong class="font-bold text-slate-900">{{ $industriNama }}</strong></span>
                 </span>
-
-                <!-- Ganti Siswa Dropdown -->
-                <div class="relative" x-data="{ openSiswa: false, searchSiswa: '' }">
-                    <button @click="openSiswa = !openSiswa"
-                            class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-sky-50 border border-sky-200 text-sm font-bold text-sky-700 hover:bg-sky-100 transition shadow-2xs">
-                        <span>Pilih Siswa Lain</span>
-                        <svg class="w-4 h-4 text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-                        </svg>
-                    </button>
-                    <div x-show="openSiswa"
-                         x-cloak
-                         @click.away="openSiswa = false"
-                         class="absolute left-0 mt-2 w-72 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl z-30">
-                        <div class="sticky top-0 z-10 border-b border-slate-100 bg-white p-3">
-                            <div class="mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">Pilih Siswa Rombel</div>
-                            <div class="relative">
-                                <svg class="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m21 21-4.35-4.35m2.1-5.4a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Z"/>
-                                </svg>
-                                <input type="search"
-                                       x-model="searchSiswa"
-                                       @click.stop
-                                       placeholder="Cari nama atau NISN..."
-                                       class="w-full rounded-lg border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-xs text-slate-700 outline-none transition focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-500/10">
-                            </div>
-                        </div>
-                        <div class="max-h-64 overflow-y-auto divide-y divide-slate-100">
-                        @foreach($rombelStudents as $s)
-                        <a href="{{ route('wali-kelas.absensi.index', ['siswa_id' => $s->id]) }}"
-                           data-search="{{ strtolower($s->nama . ' ' . $s->nisn) }}"
-                           x-show="!searchSiswa || $el.dataset.search.includes(searchSiswa.toLowerCase())"
-                           class="flex items-center justify-between px-3 py-2 text-xs hover:bg-slate-50 {{ $s->id == $selectedSiswa->id ? 'bg-sky-50 font-bold text-sky-800' : 'text-slate-700' }}">
-                            <span>{{ $s->nama }}</span>
-                            <span class="text-[10px] text-slate-400 font-mono">{{ $s->nisn }}</span>
-                        </a>
-                        @endforeach
-                        <div x-show="searchSiswa && !Array.from($el.parentElement.children).some((item) => item.matches('a') && item.offsetParent !== null)" class="px-3 py-6 text-center text-xs text-slate-400">Siswa tidak ditemukan.</div>
-                        </div>
-                    </div>
-                </div>
             </div>
         </div>
 
         <!-- Month Navigation & PDF Button -->
-        <div class="flex items-center gap-3 shrink-0">
+        <div class="flex flex-wrap items-center gap-3 shrink-0">
             <!-- Month Navigator Card -->
             <div class="flex items-center bg-white border border-slate-200/90 rounded-xl p-1 shadow-2xs">
                 <a href="{{ route('wali-kelas.absensi.index', array_merge(request()->query(), ['siswa_id' => $selectedSiswa->id, 'periode' => $prevPeriode])) }}"
@@ -131,15 +141,15 @@
                 </a>
             </div>
 
-            <!-- Download PDF Button -->
-            <a href="{{ route('wali-kelas.absensi.pdf', ['siswa_id' => $selectedSiswa->uuid ?? $selectedSiswa->id, 'periode' => $periode]) }}"
-               target="_blank"
-               class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0f2942] hover:bg-[#143657] text-white text-xs font-bold shadow-xs transition cursor-pointer">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <!-- Print / Save PDF Button -->
+            <button type="button"
+                    @click="printPdf('{{ route('wali-kelas.absensi.pdf', ['siswa_id' => $selectedSiswa->uuid ?? $selectedSiswa->id, 'periode' => $periode]) }}')"
+                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 hover:text-slate-900 text-xs font-bold shadow-2xs transition cursor-pointer">
+                <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                 </svg>
-                <span>Unduh Laporan PDF</span>
-            </a>
+                <span>PDF</span>
+            </button>
         </div>
     </div>
 
@@ -223,7 +233,7 @@
             </div>
             <div class="mt-4">
                 <span class="inline-block px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold">
-                    1x Izin Dokter
+                    {{ $totalIzinSakit > 0 ? $totalIzinSakit . ' Hari Tercatat' : 'Nihil' }}
                 </span>
             </div>
         </div>
@@ -283,7 +293,7 @@
                 </div>
                 <div>
                     <h2 class="text-base font-extrabold text-slate-900">Matriks Kehadiran Bulanan</h2>
-                    <p class="text-xs text-slate-500 mt-0.5">Jadwal Shift NOC: 08:00 - 17:00 WIB (Senin - Jumat)</p>
+                    <p class="text-xs text-slate-500 mt-0.5">{{ $industriNama }}</p>
                 </div>
             </div>
 
@@ -379,7 +389,7 @@
                                 <div>
                                     <div class="text-[11px] font-bold text-white tracking-tight">{{ $cell['main_text'] }}</div>
                                     <div class="text-[9px] font-bold text-sky-300 flex items-center gap-1 mt-0.5">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-sky-400 animate-pulse"></span>
+                                        <span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>
                                         Aktif Terpilih
                                     </div>
                                 </div>
@@ -431,9 +441,9 @@
                         </span>
                     </div>
                     <div class="text-xs text-slate-600 mt-0.5">
-                        Check-in: <strong class="font-bold text-slate-900">{{ $checkInText }}</strong> •
-                        Check-out: <strong class="font-bold text-slate-900">{{ $checkOutText }}</strong> •
-                        Total: <strong class="font-bold text-slate-900">9 Jam 45 Menit</strong>
+                        Check-in: <strong class="font-bold text-slate-900">{{ $checkInText }}</strong> ·
+                        Check-out: <strong class="font-bold text-slate-900">{{ $checkOutText }}</strong> ·
+                        Total: <strong class="font-bold text-slate-900">{{ $selectedDurasiText }}</strong>
                     </div>
                 </div>
             </div>
@@ -444,7 +454,7 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
                     </svg>
-                    <span>NOC PT Telkom Akses Bogor</span>
+                    <span>{{ $industriNama }}</span>
                 </div>
 
                 <a href="{{ route('wali-kelas.jurnal.index', ['siswa_id' => $selectedSiswa->id, 'tanggal' => $selectedDate]) }}"
@@ -494,57 +504,72 @@
                 <p class="text-xs text-slate-500 mt-0.5">Data tervalidasi sensor biometrik & geolokasi mobile app SIPRAK</p>
             </div>
 
-            <div class="flex items-center gap-3">
-                <!-- Search Box -->
-                <form action="{{ route('wali-kelas.absensi.index', $selectedSiswa->id) }}" method="GET" class="relative">
+            <div class="flex flex-wrap items-center gap-3">
+                <!-- Search & Status Filter Form -->
+                <form action="{{ route('wali-kelas.absensi.index', $selectedSiswa->id) }}" method="GET" class="flex flex-wrap items-center gap-2.5">
                     <input type="hidden" name="periode" value="{{ $periode }}">
-                    <input type="text"
-                           name="q"
-                           value="{{ request('q') }}"
-                           placeholder="Cari tanggal / catatan..."
-                           class="pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0f2942]/20 w-52 sm:w-64 transition">
-                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-                        </svg>
+                    <div class="relative w-64 sm:w-72">
+                        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                            </svg>
+                        </div>
+                        <input type="text"
+                               name="q"
+                               value="{{ request('q') }}"
+                               placeholder="Search"
+                               aria-label="Cari tanggal atau catatan absensi"
+                               class="w-full h-12 pl-10 pr-4 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">
                     </div>
-                </form>
 
-                <!-- Filter Button -->
-                <button type="button"
-                        onclick="alert('Filter lanjutan: Status Presensi, Rentang Tanggal, Validasi GPS')"
-                        class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-50 shadow-2xs transition cursor-pointer">
-                    <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>
-                    </svg>
-                    <span>Filter</span>
-                </button>
+                    <select name="status"
+                            onchange="this.form.submit()"
+                            aria-label="Filter status presensi"
+                            class="px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-[#1d516b]/20 shadow-2xs transition cursor-pointer">
+                        <option value="semua" {{ ($statusFilter ?? 'semua') === 'semua' ? 'selected' : '' }}>Semua Status</option>
+                        <option value="hadir" {{ ($statusFilter ?? '') === 'hadir' ? 'selected' : '' }}>Hadir</option>
+                        <option value="izin" {{ ($statusFilter ?? '') === 'izin' ? 'selected' : '' }}>Izin</option>
+                        <option value="sakit" {{ ($statusFilter ?? '') === 'sakit' ? 'selected' : '' }}>Sakit</option>
+                        <option value="alpa" {{ ($statusFilter ?? '') === 'alpa' ? 'selected' : '' }}>Alpa</option>
+                    </select>
+                </form>
             </div>
         </div>
 
         <!-- Table View -->
         <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs">
+            <table class="w-full min-w-[960px] text-left">
                 <thead>
-                    <tr class="bg-slate-50/80 border-b border-slate-200 text-slate-400 font-bold uppercase text-[10px] tracking-wider">
-                        <th class="py-3.5 px-5">TANGGAL</th>
-                        <th class="py-3.5 px-4">CHECK-IN</th>
-                        <th class="py-3.5 px-4">CHECK-OUT</th>
-                        <th class="py-3.5 px-4">DURASI KERJA</th>
-                        <th class="py-3.5 px-5">STATUS PRESENSI</th>
-                        <th class="py-3.5 px-5">GEOLOKASI / AREA</th>
-                        <th class="py-3.5 px-5">KETERANGAN / BERKAS</th>
-                        <th class="py-3.5 px-4 text-center">AKSI</th>
+                    <tr class="bg-slate-50/40 border-b border-slate-200/80 text-slate-400 font-bold uppercase text-[11px] tracking-wider">
+                        <th class="py-4 pl-6 pr-3 w-14">NO</th>
+                        <th class="py-4 px-5">TANGGAL</th>
+                        <th class="py-4 px-4">CHECK-IN</th>
+                        <th class="py-4 px-4">CHECK-OUT</th>
+                        <th class="py-4 px-4">DURASI KERJA</th>
+                        <th class="py-4 px-5">STATUS PRESENSI</th>
+                        <th class="py-4 px-5">GEOLOKASI / AREA</th>
+                        <th class="py-4 px-5">KETERANGAN / BERKAS</th>
+                        <th class="py-4 px-4 text-center">AKSI</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100">
-                    @forelse($septemberList as $row)
+                <tbody class="divide-y divide-slate-100 text-xs">
+                    @forelse($paginatedAbsensi as $index => $row)
                         @php
+                            $rowNumber = str_pad((string) ($paginatedAbsensi->firstItem() + $index), 2, '0', STR_PAD_LEFT);
                             $cDate = \Carbon\Carbon::parse($row->tanggal);
-                            $isSakit = ($row->status === 'sakit');
-                            $weekNumber = 8 + (int)$cDate->format('W') - 35; // approx week 9-12
+                            $isSakit = in_array($row->status, ['sakit', 'izin'], true);
+                            $weekNumber = (int) $cDate->weekOfYear;
+                            $rowDetail = [
+                                'tanggal' => $cDate->translatedFormat('l, d F Y'),
+                                'status' => ucfirst($row->status),
+                                'jam_masuk' => $row->jam_masuk ? substr($row->jam_masuk, 0, 5) . ' WIB' : '-',
+                                'jam_keluar' => $row->jam_keluar ? substr($row->jam_keluar, 0, 5) . ' WIB' : '-',
+                                'keterangan' => $row->keterangan ?: 'Tidak ada catatan tambahan.',
+                                'area' => $isSakit ? 'Di luar lokasi industri' : $industriNama,
+                            ];
                         @endphp
                         <tr class="hover:bg-slate-50/60 transition">
+                            <td class="py-4 pl-6 pr-3 text-xs font-semibold text-slate-400 tabular-nums">{{ $rowNumber }}</td>
                             <!-- Tanggal -->
                             <td class="py-4 px-5">
                                 <div class="font-extrabold text-slate-900 text-xs">
@@ -555,12 +580,12 @@
 
                             <!-- Check-in -->
                             <td class="py-4 px-4 font-bold text-slate-800">
-                                {{ $row->jam_masuk ? substr($row->jam_masuk, 0, 5) . ' WIB' : '—' }}
+                                {{ $row->jam_masuk ? substr($row->jam_masuk, 0, 5) . ' WIB' : '-' }}
                             </td>
 
                             <!-- Check-out -->
                             <td class="py-4 px-4 font-bold text-slate-800">
-                                {{ $row->jam_keluar ? substr($row->jam_keluar, 0, 5) . ' WIB' : '—' }}
+                                {{ $row->jam_keluar ? substr($row->jam_keluar, 0, 5) . ' WIB' : '-' }}
                             </td>
 
                             <!-- Durasi Kerja -->
@@ -575,7 +600,7 @@
                                     @endphp
                                     {{ $h }}j {{ sprintf('%02d', $m) }}m
                                 @else
-                                    —
+                                    -
                                 @endif
                             </td>
 
@@ -600,11 +625,10 @@
                                     <div class="text-xs text-slate-700 font-medium">Rumah Tinggal (Surat Terunggah)</div>
                                 @else
                                     <div class="text-xs text-slate-800 font-semibold flex items-center gap-1">
-                                        <svg class="w-3.5 h-3.5 text-sky-600 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                        <svg class="w-3.5 h-3.5 text-sky-600 shrink-0" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
                                             <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
                                         </svg>
-                                        <span>NOC Bogor</span>
-                                        <span class="text-[10px] text-slate-400 font-mono">(-6.5950, 106.8166)</span>
+                                        <span>{{ $industriNama }}</span>
                                     </div>
                                 @endif
                             </td>
@@ -612,24 +636,27 @@
                             <!-- Keterangan / Berkas -->
                             <td class="py-4 px-5">
                                 @if($row->bukti_url)
-                                    <a href="#" onclick="alert('Membuka lampiran surat: {{ $row->bukti_url }}'); return false;"
+                                    <a href="{{ route('files.absensi', $row->uuid ?? $row->id) }}"
+                                       target="_blank"
+                                       rel="noopener noreferrer"
                                        class="inline-flex items-center gap-1 text-xs font-bold text-sky-700 hover:text-sky-900 underline">
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/>
                                         </svg>
-                                        <span>{{ $row->bukti_url }}</span>
+                                        <span>Lihat Lampiran</span>
                                     </a>
                                 @else
-                                    <span class="text-xs text-slate-700">{{ $row->keterangan ?: 'Logbook selesai terverifikasi' }}</span>
+                                    <span class="text-xs text-slate-700">{{ $row->keterangan ?: '-' }}</span>
                                 @endif
                             </td>
 
                             <!-- Aksi Menu -->
                             <td class="py-4 px-4 text-center">
                                 <button type="button"
-                                        onclick="alert('Detail presensi tanggal {{ $cDate->format('d M Y') }}')"
-                                        class="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer">
-                                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                        @click="detailRow = {{ Js::from($rowDetail) }}; modalDetail = true"
+                                        aria-label="Lihat detail presensi {{ $cDate->format('d M Y') }}"
+                                        class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+                                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
                                         <path d="M10 6a2 2 0 110-4 2 2 0 010 4zM10 12a2 2 0 110-4 2 2 0 010 4zM10 18a2 2 0 110-4 2 2 0 010 4z"/>
                                     </svg>
                                 </button>
@@ -637,7 +664,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="py-12 text-center text-slate-400 text-xs font-semibold">
+                            <td colspan="9" class="py-12 text-center text-slate-400 text-xs font-semibold">
                                 Tidak ada data presensi yang sesuai kriteria pencarian.
                             </td>
                         </tr>
@@ -647,32 +674,32 @@
         </div>
 
         <!-- Pagination Bar -->
-        <div class="p-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs text-slate-500 font-semibold">
-            <div>
-                Menampilkan {{ min(count($septemberList), 4) }} dari {{ count($septemberList) }} riwayat entri {{ $periodeTitle }}
-            </div>
-            <div class="flex items-center gap-1 self-end sm:self-auto">
-                <button type="button" class="w-7 h-7 rounded-lg bg-[#0f2942] text-white font-bold flex items-center justify-center text-xs">1</button>
-                <button type="button" class="w-7 h-7 rounded-lg hover:bg-slate-100 text-slate-700 font-bold flex items-center justify-center text-xs">2</button>
-                <button type="button" class="w-7 h-7 rounded-lg hover:bg-slate-100 text-slate-700 font-bold flex items-center justify-center text-xs">3</button>
-                <span class="px-1 text-slate-400">...</span>
-                <button type="button" class="w-7 h-7 rounded-lg hover:bg-slate-100 text-slate-700 font-bold flex items-center justify-center text-xs">5</button>
-            </div>
-        </div>
+        <x-slide-pagination
+            :paginator="$paginatedAbsensi"
+            label="entri presensi"
+            wrapper-class="p-4 border-t border-slate-100 bg-slate-50/40"
+        />
     </div>
 
     <!-- Catatan Supervisi Guru Pembimbing / Wali Kelas (Bottom Box) -->
+    @php
+        $supervisorInitials = collect(explode(' ', preg_replace('/[^a-zA-Z\s]/', '', $pembimbingNama ?? 'WK')))
+            ->filter(fn ($w) => !in_array(strtolower($w), ['ir', 'drs', 'dra', 'hj', 'h', 'st', 'mpd', 'spd'], true))
+            ->map(fn ($w) => strtoupper($w[0]))
+            ->take(2)
+            ->join('') ?: 'WK';
+    @endphp
     <div class="p-5 sm:p-6 rounded-2xl bg-sky-50/50 border border-sky-200/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div class="flex items-start gap-4">
             <div class="w-11 h-11 rounded-full bg-[#0f2942] text-white font-black text-sm flex items-center justify-center shrink-0 shadow-xs">
-                BW
+                {{ $supervisorInitials }}
             </div>
             <div class="space-y-1">
                 <div class="text-xs sm:text-sm font-extrabold text-slate-900">
-                    Catatan Wali Kelas & Guru Pembimbing ({{ $pembimbingNama }})
+                    Catatan Wali Kelas &amp; Guru Pembimbing ({{ $pembimbingNama }})
                 </div>
-                <div class="text-xs text-slate-700 leading-relaxed italic">
-                    “{{ $catatanSupervisi }}”
+                <div class="text-xs text-slate-700 leading-relaxed {{ $catatanSupervisi ? 'italic' : 'text-slate-500' }}">
+                    {{ $catatanSupervisi ?: 'Belum ada catatan supervisi yang ditambahkan untuk siswa ini.' }}
                 </div>
             </div>
         </div>
@@ -680,8 +707,52 @@
         <button type="button"
                 @click="modalSupervisi = true"
                 class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-800 hover:bg-slate-50 shadow-2xs transition shrink-0 cursor-pointer self-start sm:self-auto">
-            Tambah Catatan Supervisi
+            {{ $catatanSupervisi ? 'Edit Catatan Supervisi' : 'Tambah Catatan Supervisi' }}
         </button>
+    </div>
+
+    <!-- Modal Detail Presensi -->
+    <div x-show="modalDetail"
+         x-cloak
+         class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+        <div @click.away="modalDetail = false"
+             class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <h3 class="text-sm font-extrabold text-slate-900">Detail Presensi Harian</h3>
+                <button type="button" @click="modalDetail = false" aria-label="Tutup modal detail presensi" class="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">✕</button>
+            </div>
+            <template x-if="detailRow">
+                <div class="space-y-2.5 text-xs">
+                    <div class="flex justify-between py-1 border-b border-slate-100">
+                        <span class="text-slate-500">Tanggal</span>
+                        <span class="font-bold text-slate-900" x-text="detailRow.tanggal"></span>
+                    </div>
+                    <div class="flex justify-between py-1 border-b border-slate-100">
+                        <span class="text-slate-500">Status</span>
+                        <span class="font-bold text-slate-900" x-text="detailRow.status"></span>
+                    </div>
+                    <div class="flex justify-between py-1 border-b border-slate-100">
+                        <span class="text-slate-500">Check-in</span>
+                        <span class="font-bold text-slate-900" x-text="detailRow.jam_masuk"></span>
+                    </div>
+                    <div class="flex justify-between py-1 border-b border-slate-100">
+                        <span class="text-slate-500">Check-out</span>
+                        <span class="font-bold text-slate-900" x-text="detailRow.jam_keluar"></span>
+                    </div>
+                    <div class="flex justify-between py-1 border-b border-slate-100">
+                        <span class="text-slate-500">Area</span>
+                        <span class="font-semibold text-slate-800 text-right" x-text="detailRow.area"></span>
+                    </div>
+                    <div class="pt-1">
+                        <span class="text-slate-500 block mb-1">Keterangan</span>
+                        <p class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-700" x-text="detailRow.keterangan"></p>
+                    </div>
+                </div>
+            </template>
+            <div class="flex justify-end pt-2">
+                <button type="button" @click="modalDetail = false" class="px-4 py-2 rounded-xl bg-[#0f2942] text-white text-xs font-bold">Tutup</button>
+            </div>
+        </div>
     </div>
 
     <!-- Modal Catatan Supervisi -->
@@ -695,7 +766,7 @@
                     <span class="w-2.5 h-2.5 rounded-full bg-sky-600"></span>
                     <h3 class="text-sm font-extrabold text-slate-900">Catatan Supervisi Kehadiran Siswa</h3>
                 </div>
-                <button type="button" @click="modalSupervisi = false" class="text-slate-400 hover:text-slate-700">✕</button>
+                <button type="button" @click="modalSupervisi = false" aria-label="Tutup modal catatan supervisi" class="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">✕</button>
             </div>
 
             <form action="{{ route('wali-kelas.absensi.supervisi', $selectedSiswa->id) }}" method="POST" class="space-y-4">
@@ -725,6 +796,11 @@
             </form>
         </div>
     </div>
+    <!-- Hidden iframe to trigger native Print / Save as PDF directly -->
+    <iframe x-ref="pdfFrame"
+            title="Cetak PDF Absensi Siswa"
+            style="position: fixed; right: 0; bottom: 0; width: 0; height: 0; border: 0; visibility: hidden;"
+            aria-hidden="true"></iframe>
 </div>
 @endsection
 

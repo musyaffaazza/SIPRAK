@@ -10,6 +10,9 @@ use App\Http\Controllers\Kaprog\MuridPklController;
 use App\Http\Controllers\Kaprog\PersetujuanPklController;
 use App\Http\Controllers\Kaprog\LaporanPklController;
 use App\Http\Controllers\WaliKelas\MuridController as WaliKelasMuridController;
+use App\Http\Controllers\WaliKelas\PersetujuanController as WaliKelasPersetujuanController;
+use App\Http\Controllers\WaliKelas\JurnalController as WaliKelasJurnalController;
+use App\Http\Controllers\WaliKelas\AbsensiController as WaliKelasAbsensiController;
 use App\Http\Controllers\Siswa\Absensi\AbsensiController as SiswaAbsensiController;
 use App\Http\Controllers\Siswa\AjukanPkl\AjukanPklController;
 use App\Http\Controllers\Siswa\Dashboard\DashboardController as SiswaDashboardController;
@@ -114,10 +117,11 @@ Route::prefix('admin')->name('admin.')->middleware('admin.only')->group(function
     Route::get('/log-aktivitas-export', [LogAktivitasController::class, 'export'])->name('log-aktivitas.export');
 
     // Monitoring Jurnal & Absensi
-    Route::get('/jurnal/{siswa_id?}', [WaliKelasMuridController::class, 'jurnal'])->name('jurnal.index');
-    Route::post('/jurnal/{id}/catatan', [WaliKelasMuridController::class, 'simpanCatatanJurnal'])->name('jurnal.catatan');
-    Route::get('/absensi/{siswa_id?}', [WaliKelasMuridController::class, 'absensi'])->name('absensi.index');
-    Route::get('/absensi/{siswa_id}/pdf', [WaliKelasMuridController::class, 'unduhAbsensiPdf'])->name('absensi.pdf');
+    Route::get('/jurnal/{siswa_id?}', [WaliKelasJurnalController::class, 'jurnal'])->name('jurnal.index');
+    Route::get('/jurnal/{siswa_id}/pdf', [WaliKelasJurnalController::class, 'unduhJurnalPdf'])->name('jurnal.pdf');
+    Route::post('/jurnal/{id}/catatan', [WaliKelasJurnalController::class, 'simpanCatatanJurnal'])->name('jurnal.catatan');
+    Route::get('/absensi/{siswa_id?}', [WaliKelasAbsensiController::class, 'absensi'])->name('absensi.index');
+    Route::get('/absensi/{siswa_id}/pdf', [WaliKelasAbsensiController::class, 'unduhAbsensiPdf'])->name('absensi.pdf');
 });
 
 Route::prefix('pembimbing')->name('pembimbing.')->middleware(['auth', 'role.only:pembimbing'])->group(function () {
@@ -172,18 +176,22 @@ Route::prefix('wali-kelas')->name('wali-kelas.')->middleware(['auth', 'role.only
     Route::get('/daftar-murid/cetak', [WaliKelasMuridController::class, 'cetak'])->name('murid.cetak');
 
     // Persetujuan PKL
-    Route::get('/persetujuan', [WaliKelasMuridController::class, 'persetujuan'])->name('persetujuan.index');
-    Route::get('/persetujuan/{id}', [WaliKelasMuridController::class, 'showPersetujuan'])->name('persetujuan.show');
-    Route::post('/persetujuan/batch-approve', [WaliKelasMuridController::class, 'batchApprove'])->name('persetujuan.batch-approve');
-    Route::post('/persetujuan/{id}/approve', [WaliKelasMuridController::class, 'approve'])->name('persetujuan.approve');
-    Route::post('/persetujuan/{id}/reject', [WaliKelasMuridController::class, 'reject'])->name('persetujuan.reject');
+    Route::get('/persetujuan', [WaliKelasPersetujuanController::class, 'persetujuan'])->name('persetujuan.index');
+    Route::get('/persetujuan/export', [WaliKelasPersetujuanController::class, 'export'])->name('persetujuan.export');
+    Route::get('/persetujuan/{id}', [WaliKelasPersetujuanController::class, 'showPersetujuan'])->name('persetujuan.show');
+    Route::post('/persetujuan/batch-approve', [WaliKelasPersetujuanController::class, 'batchApprove'])->name('persetujuan.batch-approve');
+    Route::post('/persetujuan/{id}/approve', [WaliKelasPersetujuanController::class, 'approve'])->name('persetujuan.approve');
+    Route::post('/persetujuan/{id}/reject', [WaliKelasPersetujuanController::class, 'reject'])->name('persetujuan.reject');
 
     // Monitoring Jurnal & Absensi
-    Route::get('/jurnal/{siswa_id?}', [WaliKelasMuridController::class, 'jurnal'])->name('jurnal.index');
-    Route::post('/jurnal/{id}/catatan', [WaliKelasMuridController::class, 'simpanCatatanJurnal'])->name('jurnal.catatan');
-    Route::get('/absensi/{siswa_id?}', [WaliKelasMuridController::class, 'absensi'])->name('absensi.index');
-    Route::post('/absensi/{siswa_id}/supervisi', [WaliKelasMuridController::class, 'simpanSupervisi'])->name('absensi.supervisi');
-    Route::get('/absensi/{siswa_id}/pdf', [WaliKelasMuridController::class, 'unduhAbsensiPdf'])->name('absensi.pdf');
+    Route::get('/jurnal/export', [WaliKelasJurnalController::class, 'export'])->name('jurnal.export');
+    Route::get('/jurnal/{siswa_id?}', [WaliKelasJurnalController::class, 'jurnal'])->name('jurnal.index');
+    Route::get('/jurnal/{siswa_id}/pdf', [WaliKelasJurnalController::class, 'unduhJurnalPdf'])->name('jurnal.pdf');
+    Route::post('/jurnal/{id}/catatan', [WaliKelasJurnalController::class, 'simpanCatatanJurnal'])->name('jurnal.catatan');
+    Route::get('/absensi/export', [WaliKelasAbsensiController::class, 'export'])->name('absensi.export');
+    Route::get('/absensi/{siswa_id?}', [WaliKelasAbsensiController::class, 'absensi'])->name('absensi.index');
+    Route::post('/absensi/{siswa_id}/supervisi', [WaliKelasAbsensiController::class, 'simpanSupervisi'])->name('absensi.supervisi');
+    Route::get('/absensi/{siswa_id}/pdf', [WaliKelasAbsensiController::class, 'unduhAbsensiPdf'])->name('absensi.pdf');
 });
 
 Route::prefix('siswa')->name('siswa.')->middleware(['auth', 'role.only:siswa'])->group(function () {

@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <title>Rekapitulasi Murid PKL — Kelas {{ $rombel->nama_rombel ?? 'XII RPL 2' }}</title>
+    <title>Rekapitulasi Murid PKL - Kelas {{ $rombel->nama_rombel ?? 'Rombel Aktif' }}</title>
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -74,7 +74,7 @@
     <div class="header">
         <h1>SMK NEGERI 1 GUNUNGPUTRI</h1>
         <h2>REKAPITULASI DATA PESERTA PRAKTIK KERJA LAPANGAN (PKL)</h2>
-        <p>Kelas: {{ $rombel->nama_rombel ?? 'XII RPL 2' }} • Tahun Ajaran 2024/2026 • Program Keahlian Rekayasa Perangkat Lunak</p>
+        <p>Kelas: {{ $rombel->nama_rombel ?? 'Rombel Aktif' }} · Program Keahlian {{ $rombel->jurusan?->nama ?? '-' }}</p>
     </div>
 
     <table>
@@ -93,11 +93,15 @@
         <tbody>
             @foreach($siswas as $idx => $s)
                 @php
-                    $p = $primaryProfiles[$s->nisn] ?? null;
-                    $status = $p ? $p['status'] : ($s->status_pkl === 'Menunggu Konfirmasi' ? 'Menunggu Persetujuan' : ($s->status_pkl === 'Selesai' ? 'Selesai' : 'Berjalan'));
-                    $posisi = $p['posisi'] ?? 'Teknisi IT & Software';
-                    $kehadiran = $p['kehadiran_persen'] ?? ($status === 'Menunggu Persetujuan' ? 0 : ($status === 'Selesai' ? 100 : (42 + ($s->id % 8)) * 2));
-                    $pembimbing = $p['pembimbing_override'] ?? ($s->penugasanPembimbing?->pembimbing?->nama ?? 'Belum Ditugaskan');
+                    $abs = $absensiSummary->get($s->id);
+                    $absTotal = (int) ($abs->total ?? 0);
+                    $absHadir = (int) ($abs->hadir ?? 0);
+                    $status = $s->status_pkl === 'Menunggu Konfirmasi'
+                        ? 'Menunggu Persetujuan'
+                        : ($s->status_pkl === 'Selesai' ? 'Selesai' : 'Berjalan');
+                    $posisi = $s->pengajuanPkl?->industri?->bidang_usaha ?? '-';
+                    $kehadiran = $absTotal > 0 ? round(($absHadir / $absTotal) * 100) : 0;
+                    $pembimbing = $s->penugasanPembimbing?->pembimbing?->nama ?? 'Belum Ditugaskan';
                     $statusClass = match($status) {
                         'Menunggu Persetujuan' => 'status-menunggu',
                         'Selesai' => 'status-selesai',
@@ -108,7 +112,7 @@
                     <td style="text-align: center;">{{ $idx + 1 }}</td>
                     <td><strong>{{ $s->nama }}</strong></td>
                     <td>{{ $s->nisn }}</td>
-                    <td>{{ $s->pengajuanPkl?->industri?->nama ?? 'PT Telkom Akses' }}</td>
+                    <td>{{ $s->pengajuanPkl?->industri?->nama ?? '-' }}</td>
                     <td>{{ $posisi }}</td>
                     <td>{{ $pembimbing }}</td>
                     <td style="text-align: center;">{{ $kehadiran }}%</td>
@@ -125,7 +129,7 @@
             <p><strong>Ir. Dian Hendrawan, S.Kom., M.T.</strong><br>NIP. 197805122005011004</p>
         </div>
         <div style="display: table-cell; width: 50%; text-align: right;">
-            <p>Gunungputri, {{ date('d F Y') }}<br>Wali Kelas {{ $rombel->nama_rombel ?? 'XII RPL 2' }}</p>
+            <p>Gunungputri, {{ date('d F Y') }}<br>Wali Kelas {{ $rombel->nama_rombel ?? 'Rombel Aktif' }}</p>
             <br><br><br>
             <p><strong>{{ $rombel->waliKelas?->nama ?? 'Endang Supriyatna, S.AP.' }}</strong><br>NIP. {{ $rombel->waliKelas?->nip ?? '197408152003121004' }}</p>
         </div>

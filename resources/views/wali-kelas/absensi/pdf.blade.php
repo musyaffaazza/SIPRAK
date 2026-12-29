@@ -2,13 +2,23 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <title>Rekap Absensi PKL — {{ $siswa->nama ?? 'Raka Pratama' }}</title>
+    <title>Rekap Absensi PKL - {{ $siswa->nama ?? 'Siswa' }}</title>
     <style>
+        @page {
+            size: A4 portrait;
+            margin: 15mm;
+        }
         body {
             font-family: Arial, sans-serif;
             font-size: 11px;
             color: #1e293b;
-            margin: 25px;
+            margin: 0;
+            padding: 0;
+            min-height: 267mm;
+            display: flex;
+            flex-direction: column;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
         }
         .header {
             text-align: center;
@@ -87,7 +97,7 @@
 
     <div class="header">
         <h1>Laporan Rekapitulasi Presensi Kehadiran Siswa PKL</h1>
-        <p>SMK NEGERI 1 GUNUNGPUTRI — TAHUN AJARAN 2024/2025</p>
+        <p>SMK NEGERI 1 GUNUNGPUTRI - TAHUN AJARAN 2024/2025</p>
         <p>Periode: {{ $periodeTitle ?? 'September 2026' }} ({{ $periodeGasalGenap ?? 'Semester Gasal' }})</p>
     </div>
 
@@ -96,17 +106,17 @@
             <td width="15%"><strong>Nama Siswa</strong></td>
             <td width="35%">: {{ $siswa->nama }}</td>
             <td width="18%"><strong>Mitra DU/DI</strong></td>
-            <td width="32%">: {{ $siswa->pengajuanPkl?->industri?->nama ?? 'PT Telkom Akses Area Bogor' }}</td>
+            <td width="32%">: {{ $siswa->pengajuanPkl?->industri?->nama ?? '-' }}</td>
         </tr>
         <tr>
             <td><strong>NISN / NIS</strong></td>
             <td>: {{ $siswa->nisn }} / {{ $siswa->nis ?: '212210408' }}</td>
             <td><strong>Unit / Divisi</strong></td>
-            <td>: Network Operations Center (NOC)</td>
+            <td>: {{ $siswa->pengajuanPkl?->industri?->bidang_usaha ?? '-' }}</td>
         </tr>
         <tr>
             <td><strong>Kelas / Jurusan</strong></td>
-            <td>: XII RPL 2 (Rekayasa Perangkat Lunak)</td>
+            <td>: {{ $siswa->rombel?->nama_rombel ?? '-' }}</td>
             <td><strong>Pembimbing Sekolah</strong></td>
             <td>: {{ $siswa->penugasanPembimbing?->pembimbing?->nama ?? 'Drs. Bambang Wijaya, M.Pd.' }}</td>
         </tr>
@@ -132,8 +142,8 @@
                 <tr>
                     <td style="text-align: center;">{{ $idx + 1 }}</td>
                     <td>{{ \Carbon\Carbon::parse($ab->tanggal)->translatedFormat('d M Y') }}</td>
-                    <td>{{ $ab->jam_masuk ? substr($ab->jam_masuk, 0, 5) . ' WIB' : '—' }}</td>
-                    <td>{{ $ab->jam_keluar ? substr($ab->jam_keluar, 0, 5) . ' WIB' : '—' }}</td>
+                    <td>{{ $ab->jam_masuk ? substr($ab->jam_masuk, 0, 5) . ' WIB' : '-' }}</td>
+                    <td>{{ $ab->jam_keluar ? substr($ab->jam_keluar, 0, 5) . ' WIB' : '-' }}</td>
                     <td>
                         @if($ab->jam_masuk && $ab->jam_keluar)
                             @php
@@ -143,7 +153,7 @@
                             @endphp
                             {{ floor($min / 60) }}j {{ sprintf('%02d', $min % 60) }}m
                         @else
-                            —
+                            -
                         @endif
                     </td>
                     <td>
@@ -151,7 +161,7 @@
                             {{ $isHadir ? 'Hadir Tepat' : 'Izin Sakit' }}
                         </span>
                     </td>
-                    <td>{{ $ab->keterangan ?: 'Presensi di unit kantor NOC' }}</td>
+                    <td>{{ $ab->keterangan ?: '-' }}</td>
                 </tr>
             @endforeach
         </tbody>
@@ -160,23 +170,21 @@
     <div style="margin-top: 25px; padding: 10px; background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px;">
         <strong>Catatan Supervisi:</strong>
         <p style="margin: 4px 0 0 0; font-style: italic; color: #475569;">
-            "Kedisiplinan ananda Raka sangat memuaskan di unit NOC PT Telkom Akses. Tidak terdapat keterlambatan maupun ketidakhadiran tanpa izin."
+            "{{ $siswa->catatan_supervisi ?: 'Belum ada catatan supervisi yang ditambahkan.' }}"
         </p>
     </div>
 
-    <table style="width: 100%; margin-top: 30px;">
+    <table style="width: 100%; margin-top: auto; padding-top: 28px; break-inside: avoid; page-break-inside: avoid;">
         <tr>
             <td style="width: 50%; text-align: center;">
                 Mengetahui,<br>
                 <strong>Mentor Lapangan DU/DI</strong><br><br><br><br>
-                <u>Hendra Kurniawan, S.T.</u><br>
-                Senior Network Engineer
+                <u>{{ $siswa->pengajuanPkl?->industri?->kontak_nama ?: '( ................................. )' }}</u>
             </td>
             <td style="width: 50%; text-align: center;">
-                Bogor, 22 September 2026<br>
+                Gunungputri, {{ now('Asia/Jakarta')->locale('id')->translatedFormat('d F Y') }}<br>
                 <strong>Guru Pembimbing PKL</strong><br><br><br><br>
-                <u>Drs. Bambang Wijaya, M.Pd.</u><br>
-                NIP. 197503152002121002
+                <u>{{ $siswa->penugasanPembimbing?->pembimbing?->nama ?: '( ................................. )' }}</u>
             </td>
         </tr>
     </table>

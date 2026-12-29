@@ -135,7 +135,8 @@ function enhanceSelect(select) {
 
         const query = filter.trim().toLowerCase();
         const totalOptions = select.options.length;
-        searchWrap.hidden = totalOptions < 8;
+        const alwaysSearchable = select.hasAttribute('data-searchable');
+        searchWrap.hidden = !alwaysSearchable && totalOptions < 8;
 
         let visibleCount = 0;
 

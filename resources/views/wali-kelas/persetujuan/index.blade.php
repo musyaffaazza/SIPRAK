@@ -1,62 +1,124 @@
 @extends('layouts.wali-kelas')
 
-@section('title', 'Persetujuan PKL Siswa — ' . ($rombelAktifNama ?? 'XII RPL 2') . ' | SIPRAK')
+@section('title', 'Persetujuan PKL Siswa - ' . ($rombelAktifNama ?? 'Rombel Aktif') . ' | SIPRAK')
 
 @section('content')
 @php $isPending = $activeTab === 'menunggu'; @endphp
-<div class="space-y-4">
-    <nav class="flex items-center gap-2 text-xs font-semibold text-slate-400"><span class="text-slate-500">Wali Kelas</span><span>›</span><span class="text-slate-500">Rombel {{ $rombelAktifNama }}</span><span>›</span><span class="text-slate-900">Persetujuan PKL</span></nav>
-
+<div class="space-y-4" x-data="{ confirmBatch: false }" @open-confirm-batch.window="confirmBatch = true" @keydown.escape.window="confirmBatch = false">
     <div class="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
         <div><h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900">Persetujuan PKL Siswa</h1><p class="mt-1 max-w-3xl text-xs leading-relaxed text-slate-500">Tinjau dan setujui berkas pengajuan Praktik Kerja Lapangan kelas {{ $rombelAktifNama }} sebelum diteruskan ke Kaprog.</p></div>
         @if($menungguTabCount > 0)
-            <form action="{{ route('wali-kelas.persetujuan.batch-approve') }}" method="POST">@csrf<button class="inline-flex items-center gap-2 rounded-xl bg-[#061b31] px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-[#0f2942]">✥ Setujui Semua ({{ $menungguTabCount }} Berkas)</button></form>
+            <form action="{{ route('wali-kelas.persetujuan.batch-approve') }}" method="POST" @submit.prevent="$dispatch('open-confirm-batch')">
+                @csrf
+                <button type="submit" class="inline-flex items-center gap-2 rounded-xl bg-[#061b31] px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-[#0f2942] transition">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <span>Setujui Semua ({{ $menungguTabCount }} Berkas)</span>
+                </button>
+            </form>
         @endif
     </div>
 
-    <div class="flex flex-col gap-3 border-b border-slate-200 pb-3 sm:flex-row sm:items-center sm:justify-between">
-        <div class="inline-flex w-fit items-center gap-1 rounded-xl bg-[#eef3fc] p-1 text-xs font-bold">
-            <a href="{{ route('wali-kelas.persetujuan.index', ['tab' => 'menunggu']) }}" class="rounded-lg px-4 py-2 {{ $isPending ? 'bg-white text-slate-950 shadow-sm' : 'text-slate-600' }}">Menunggu Tinjauan ({{ $menungguTabCount }})</a>
-            <a href="{{ route('wali-kelas.persetujuan.index', ['tab' => 'semua']) }}" class="rounded-lg px-4 py-2 {{ $activeTab === 'semua' ? 'bg-white text-slate-950 shadow-sm' : 'text-slate-600' }}">Semua ({{ $menungguTabCount + $disetujuiTabCount + $ditolakTabCount }})</a>
-            <a href="{{ route('wali-kelas.persetujuan.index', ['tab' => 'disetujui']) }}" class="rounded-lg px-4 py-2 {{ $activeTab === 'disetujui' ? 'bg-white text-slate-950 shadow-sm' : 'text-slate-600' }}">Sudah Disetujui ({{ $disetujuiTabCount }})</a>
-        </div>
-        @if($menungguTabCount > 0)<div class="flex items-center gap-2 text-xs text-slate-600"><span class="h-2.5 w-2.5 rounded-full bg-amber-500"></span>{{ $menungguTabCount }} berkas memerlukan verifikasi Anda</div>@endif
+    @if($menungguTabCount > 0)
+        <div class="flex items-center gap-2 text-xs text-slate-600"><span class="h-2.5 w-2.5 rounded-full bg-amber-500"></span>{{ $menungguTabCount }} berkas memerlukan verifikasi Anda</div>
+    @endif
+
+    <div class="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-2xs">
+        <form method="GET" action="{{ route('wali-kelas.persetujuan.index') }}" class="flex flex-col sm:flex-row sm:items-center gap-3">
+            <div class="relative min-w-0 flex-1">
+                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
+                </div>
+                <input type="text"
+                       name="search"
+                       value="{{ request('search') }}"
+                       placeholder="Search"
+                       aria-label="Cari nama siswa atau NISN"
+                       class="w-full h-12 pl-10 pr-4 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">
+            </div>
+
+            <div class="w-full lg:w-56 shrink-0">
+                <select name="tab"
+                        onchange="this.form.submit()"
+                        aria-label="Filter status persetujuan"
+                        class="w-full h-12 px-4 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition cursor-pointer">
+                    <option value="menunggu" {{ $isPending ? 'selected' : '' }}>Menunggu Tinjauan ({{ $menungguTabCount }})</option>
+                    <option value="semua" {{ $activeTab === 'semua' ? 'selected' : '' }}>Semua ({{ $menungguTabCount + $disetujuiTabCount + $ditolakTabCount }})</option>
+                    <option value="disetujui" {{ $activeTab === 'disetujui' ? 'selected' : '' }}>Sudah Disetujui ({{ $disetujuiTabCount }})</option>
+                </select>
+            </div>
+
+            <div class="flex items-center gap-2.5 shrink-0">
+                <x-ui.export-button :href="route('wali-kelas.persetujuan.export')" size="md" />
+            </div>
+        </form>
     </div>
 
-    <form method="GET" action="{{ route('wali-kelas.persetujuan.index') }}" class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <input type="hidden" name="tab" value="{{ $activeTab }}">
-        <div class="relative w-full max-w-md">
-            <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">⌕</span>
-            <input type="search" name="search" value="{{ request('search') }}" placeholder="Cari nama siswa atau NISN..." class="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-xs text-slate-800 shadow-2xs outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-500/10">
-        </div>
-        <button type="submit" class="rounded-xl bg-[#0f2942] px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-slate-800">Cari Siswa</button>
-    </form>
-
-    <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xs">
+    <div class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-2xs">
         <div class="overflow-x-auto"><table class="w-full min-w-[900px] text-left">
-            <thead class="bg-[#eef3fc] text-[11px] font-bold uppercase tracking-wider text-slate-500"><tr><th class="px-5 py-3.5">Nama Siswa / NISN</th><th class="px-5 py-3.5">Mitra Industri & Pembimbing</th><th class="px-5 py-3.5">Berkas Pengajuan</th><th class="px-5 py-3.5">Status</th><th class="px-5 py-3.5 text-right">Aksi</th></tr></thead>
+            <thead>
+                <tr class="bg-slate-50/40 border-b border-slate-200/80 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    <th class="py-4 pl-6 pr-3 w-14">NO</th>
+                    <th class="px-5 py-4">NAMA SISWA</th>
+                    <th class="px-5 py-4">MITRA INDUSTRI &amp; PEMBIMBING</th>
+                    <th class="px-5 py-4">BERKAS PENGAJUAN</th>
+                    <th class="px-5 py-4">STATUS</th>
+                    <th class="px-6 py-4 text-right">AKSI</th>
+                </tr>
+            </thead>
             <tbody class="divide-y divide-slate-100">
-            @forelse($pengajuans as $p)
-                @php $siswa = $p->siswa; $ind = $p->industri; $name = $siswa?->nama ?? 'Siswa PKL'; $initials = collect(explode(' ', $name))->filter()->map(fn($word) => strtoupper(substr($word, 0, 1)))->take(2)->join(''); $pending = in_array($p->status, ['menunggu_walikelas', 'menunggu'], true); $approved = in_array($p->status, ['disetujui', 'menunggu_kaprog', 'menunggu_hubinmas'], true); @endphp
-                <tr class="align-middle hover:bg-slate-50/70">
-                    <td class="px-5 py-4"><div class="flex items-center gap-3"><div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sky-100 text-xs font-extrabold text-sky-700">{{ $initials ?: 'S' }}</div><div><div class="text-sm font-bold text-slate-900">{{ $name }}</div><div class="mt-0.5 font-mono text-xs text-slate-500">NISN: {{ $siswa?->nisn ?? '-' }}</div></div></div></td>
-                    <td class="px-5 py-4"><div class="text-sm font-bold text-slate-900">{{ $ind?->nama ?? 'Mitra Industri' }}</div><div class="mt-0.5 text-xs text-slate-500">{{ $ind?->bidang_usaha ?? 'Teknologi Informasi' }} · Pembimbing: <span class="text-slate-800">{{ $p->penugasan?->pembimbing?->nama ?? 'Belum Ditugaskan' }}</span></div></td>
-                    <td class="px-5 py-4"><div class="flex items-start gap-1.5 text-sm font-semibold text-slate-900">▤ <span>Form 1A & Surat Ketersediaan</span></div><div class="mt-0.5 text-xs text-slate-500">Kesesuaian: <span class="text-emerald-700">98% Relevan</span></div></td>
+            @forelse($pengajuans as $index => $p)
+                @php
+                    $rowNumber = str_pad((string) ($pengajuans->firstItem() + $index), 2, '0', STR_PAD_LEFT);
+                    $siswa = $p->siswa;
+                    $ind = $p->industri;
+                    $name = $siswa?->nama ?? 'Siswa PKL';
+                    $initials = collect(explode(' ', $name))->filter()->map(fn($word) => strtoupper(substr($word, 0, 1)))->take(2)->join('');
+                    $pending = in_array($p->status, ['menunggu_walikelas', 'menunggu'], true);
+                    $approved = in_array($p->status, ['disetujui', 'menunggu_kaprog', 'menunggu_hubinmas'], true);
+                @endphp
+                <tr class="align-middle hover:bg-slate-50/60 transition">
+                    <td class="py-4 pl-6 pr-3 text-xs font-semibold text-slate-400 tabular-nums">{{ $rowNumber }}</td>
+                    <td class="px-5 py-4"><div class="flex items-center gap-3.5"><div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-sky-50 border border-sky-200/70 text-xs font-bold text-[#1d516b]">{{ $initials ?: 'S' }}</div><div><div class="text-sm font-bold text-slate-900">{{ $name }}</div><div class="mt-0.5 text-xs text-slate-400 tabular-nums">NISN: {{ $siswa?->nisn ?? '-' }}</div></div></div></td>
+                    <td class="px-5 py-4"><div class="text-sm font-bold text-slate-900">{{ $ind?->nama ?? 'Mitra Industri' }}</div><div class="mt-0.5 text-xs text-slate-500">{{ $ind?->bidang_usaha ?? 'Teknologi Informasi' }} · Pembimbing: <span class="text-slate-700">{{ $p->penugasan?->pembimbing?->nama ?? 'Belum Ditugaskan' }}</span></div></td>
+                    <td class="px-5 py-4"><div class="flex items-center gap-1.5 text-sm font-semibold text-slate-900"><svg class="w-4 h-4 text-[#1d516b] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg><span>Form 1A &amp; Surat Ketersediaan</span></div><div class="mt-0.5 text-xs text-slate-500">Status berkas: <span class="font-semibold text-slate-700">{{ $p->surat_pengantar_url || $p->surat_balasan_url ? 'Terlampir' : 'Perlu dicek' }}</span></div></td>
                     <td class="px-5 py-4">@if($pending)<span class="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-700"><span class="h-2 w-2 rounded-full bg-amber-500"></span>Menunggu Tinjauan</span>@elseif($approved)<span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700"><span class="h-2 w-2 rounded-full bg-emerald-500"></span>Sudah Disetujui</span>@else<span class="inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-3 py-1 text-xs font-bold text-rose-700">Ditolak</span>@endif</td>
-                    <td class="px-5 py-4 text-right whitespace-nowrap">@if($pending)<a href="{{ route('wali-kelas.persetujuan.show', $p->uuid ?? $p->id) }}" class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-amber-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-amber-700"><svg class="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg><span>Tinjau Berkas</span></a>@else<a href="{{ route('wali-kelas.persetujuan.show', $p->uuid ?? $p->id) }}" class="text-xs font-bold text-slate-900 hover:text-sky-700">Detail Murid →</a>@endif</td>
+                    <td class="px-6 py-4 text-right whitespace-nowrap">@if($pending)<a href="{{ route('wali-kelas.persetujuan.show', $p->uuid ?? $p->id) }}" class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-amber-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-amber-700"><svg class="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg><span>Tinjau Berkas</span></a>@else<a href="{{ route('wali-kelas.persetujuan.show', $p->uuid ?? $p->id) }}" class="text-xs font-bold text-slate-900 hover:text-sky-700">Detail Murid</a>@endif</td>
                 </tr>
             @empty
-                <tr><td colspan="5" class="px-5 py-12 text-center text-xs text-slate-500">Tidak ada berkas pada tab ini.</td></tr>
+                <tr><td colspan="6" class="px-5 py-12 text-center text-xs text-slate-400">Tidak ada berkas pada tab ini.</td></tr>
             @endforelse
             </tbody>
         </table></div>
         <x-slide-pagination
             :paginator="$pengajuans"
             :label="'siswa kelas ' . $rombelAktifNama"
-            wrapper-class="px-5 py-3.5 bg-[#eef3fc]"
+            wrapper-class="px-5 py-4 bg-white border-t border-slate-100"
         />
     </div>
 
-    <div class="flex items-center justify-between rounded-2xl border border-slate-200 bg-white px-5 py-3.5 text-xs text-slate-600 shadow-2xs"><span>✓ Tervalidasi dengan e-Sign digital resmi <strong class="text-slate-900">SMK Negeri 1 Gunungputri</strong> sesuai pedoman vokasi Kemendikbudristek RI.</span><x-ui.export-button :href="route('wali-kelas.murid.export')" size="sm" /></div>
+    @if($menungguTabCount > 0)
+    <div x-show="confirmBatch" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-xs">
+        <div @click.away="confirmBatch = false" class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <h2 class="text-sm font-extrabold text-slate-900">Konfirmasi Persetujuan Massal</h2>
+                <button type="button" @click="confirmBatch = false" aria-label="Tutup konfirmasi" class="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">✕</button>
+            </div>
+            <p class="text-xs leading-relaxed text-slate-600">
+                Anda akan menyetujui <strong>{{ $menungguTabCount }} berkas pengajuan PKL</strong> yang sedang menunggu tinjauan dan meneruskannya ke Kepala Program Keahlian. Lanjutkan?
+            </p>
+            <div class="flex items-center justify-end gap-2 pt-2">
+                <button type="button" @click="confirmBatch = false" class="rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50">Batal</button>
+                <form action="{{ route('wali-kelas.persetujuan.batch-approve') }}" method="POST">
+                    @csrf
+                    <button type="submit" class="rounded-xl bg-[#0f2942] px-4 py-2 text-xs font-bold text-white hover:bg-[#1d516b]">Ya, Setujui Semua</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    @endif
 </div>
 @endsection

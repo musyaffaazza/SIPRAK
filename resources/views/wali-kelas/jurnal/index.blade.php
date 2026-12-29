@@ -1,6 +1,6 @@
 @extends('layouts.wali-kelas')
 
-@section('title', 'Jurnal Kegiatan Murid — ' . ($selectedSiswa->nama ?? 'Raka Pratama') . ' | SIPRAK')
+@section('title', 'Jurnal Kegiatan Murid - ' . ($selectedSiswa->nama ?? 'Siswa') . ' | SIPRAK')
 
 @section('content')
 <div class="space-y-6" x-data="{
@@ -16,87 +16,62 @@
     }
 }">
 
-    <!-- Alert Success / Info -->
-    @if(session('success'))
-    <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between text-emerald-800 text-xs font-semibold shadow-2xs">
-        <div class="flex items-center gap-2">
-            <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+    <!-- Top Navigation (Split Left-Right) -->
+    <div class="flex items-center justify-between gap-4">
+        <!-- Back to Journal List Link -->
+        <a href="{{ route('wali-kelas.jurnal.index') }}"
+           class="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
             </svg>
-            <span>{{ session('success') }}</span>
-        </div>
-        <button type="button" @click="$el.parentElement.remove()" class="text-emerald-500 hover:text-emerald-700">✕</button>
-    </div>
-    @endif
+            <span>Daftar Jurnal</span>
+        </a>
 
-    <!-- Top Navigation & Breadcrumbs -->
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <nav class="flex items-center gap-2 text-xs font-semibold text-slate-500">
-            <a href="{{ route('wali-kelas.murid.index') }}" class="hover:text-slate-800 flex items-center gap-1.5 transition">
-                <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+        <!-- Student Selector Dropdown -->
+        <div class="relative shrink-0" x-data="{ searchMurid: '' }">
+            <button type="button"
+                    @click="openMurid = !openMurid"
+                    :aria-expanded="openMurid ? 'true' : 'false'"
+                    class="inline-flex items-center gap-2 px-4 py-2 bg-[#0f2942] hover:bg-[#1d516b] rounded-xl text-xs font-bold text-white shadow-2xs transition">
+                <svg class="w-3.5 h-3.5 text-slate-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
                 </svg>
-                <span>Wali Kelas</span>
-            </a>
-            <span class="text-slate-300">›</span>
-            <a href="{{ route('wali-kelas.jurnal.index') }}" class="text-slate-500 hover:text-slate-800 transition">Jurnal Murid</a>
-            <span class="text-slate-300">›</span>
-            <span class="text-slate-900 font-extrabold">{{ $selectedSiswa->nama ?? 'Raka Pratama' }}</span>
-        </nav>
-
-        <div class="flex items-center gap-3">
-            <!-- Student Selector Dropdown -->
-            <div class="relative" x-data="{ searchMurid: '' }">
-                <button @click="openMurid = !openMurid"
-                        class="inline-flex items-center gap-2 px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-50 shadow-2xs transition">
-                    <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
-                    </svg>
-                    <span>Ganti Siswa</span>
-                    <svg class="w-3 h-3 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-                    </svg>
-                </button>
-                <div x-show="openMurid"
-                     x-cloak
-                     @click.away="openMurid = false"
-                     class="absolute right-0 mt-2 w-72 bg-white border border-slate-200 rounded-xl shadow-xl z-30 overflow-hidden">
-                    <div class="sticky top-0 z-10 bg-white p-3 border-b border-slate-100">
-                        <div class="mb-2 text-[10px] font-bold uppercase text-slate-400 tracking-wider">Pilih Siswa Rombel</div>
-                        <div class="relative">
-                            <svg class="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m21 21-4.35-4.35m2.1-5.4a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Z"/>
-                            </svg>
-                            <input type="search"
-                                   x-model="searchMurid"
-                                   @click.stop
-                                   placeholder="Cari nama atau NISN..."
-                                   class="w-full rounded-lg border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-xs text-slate-700 outline-none transition focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-500/10">
-                        </div>
-                    </div>
-                    <div class="max-h-64 overflow-y-auto divide-y divide-slate-100">
-                    @foreach($rombelStudents as $s)
-                    <a href="{{ route('wali-kelas.jurnal.index', ['siswa_id' => $s->id]) }}"
-                       data-search="{{ strtolower($s->nama . ' ' . $s->nisn) }}"
-                       x-show="!searchMurid || $el.dataset.search.includes(searchMurid.toLowerCase())"
-                       class="flex items-center justify-between px-3 py-2 text-xs hover:bg-slate-50 {{ $s->id == $selectedSiswa->id ? 'bg-sky-50/70 font-bold text-sky-800' : 'text-slate-700' }}">
-                        <span>{{ $s->nama }}</span>
-                        <span class="text-[10px] text-slate-400 font-mono">{{ $s->nisn }}</span>
-                    </a>
-                    @endforeach
-                    <div x-show="searchMurid && !Array.from($el.parentElement.children).some((item) => item.matches('a') && item.offsetParent !== null)" class="px-3 py-6 text-center text-xs text-slate-400">Siswa tidak ditemukan.</div>
+                <span>Ganti Siswa</span>
+                <svg class="w-3.5 h-3.5 text-slate-200 transition-transform" :class="openMurid ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                </svg>
+            </button>
+            <div x-show="openMurid"
+                 x-cloak
+                 @click.away="openMurid = false"
+                 class="absolute right-0 mt-2 w-72 bg-white border border-slate-200 rounded-xl shadow-xl z-30 overflow-hidden">
+                <div class="sticky top-0 z-10 bg-white p-3 border-b border-slate-100">
+                    <div class="mb-2 text-[10px] font-bold uppercase text-slate-400 tracking-wider">Pilih Siswa Rombel</div>
+                    <div class="relative">
+                        <svg class="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m21 21-4.35-4.35m2.1-5.4a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Z"/>
+                        </svg>
+                        <input type="search"
+                               x-model="searchMurid"
+                               @click.stop
+                               placeholder="Cari nama atau NISN..."
+                               aria-label="Cari nama atau NISN siswa"
+                               class="w-full rounded-lg border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-xs text-slate-700 outline-none transition focus:border-[#1d516b] focus:bg-white focus:ring-2 focus:ring-[#1d516b]/15">
                     </div>
                 </div>
+                <div class="max-h-64 overflow-y-auto divide-y divide-slate-100">
+                @foreach($rombelStudents as $s)
+                <a href="{{ route('wali-kelas.jurnal.index', ['siswa_id' => $s->id]) }}"
+                   data-search="{{ strtolower($s->nama . ' ' . $s->nisn) }}"
+                   x-show="!searchMurid || $el.dataset.search.includes(searchMurid.toLowerCase())"
+                   class="flex items-center justify-between px-3 py-2 text-xs hover:bg-slate-50 {{ $s->id == $selectedSiswa->id ? 'bg-sky-50/70 font-bold text-sky-800' : 'text-slate-700' }}">
+                    <span>{{ $s->nama }}</span>
+                    <span class="text-[10px] text-slate-400 font-mono">{{ $s->nisn }}</span>
+                </a>
+                @endforeach
+                <div x-show="searchMurid && !Array.from($el.parentElement.children).some((item) => item.matches('a') && item.offsetParent !== null)" class="px-3 py-6 text-center text-xs text-slate-400">Siswa tidak ditemukan.</div>
+                </div>
             </div>
-
-            <!-- Back to Journal List Button -->
-            <a href="{{ route('wali-kelas.jurnal.index') }}"
-               class="inline-flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-700 hover:text-slate-900 hover:bg-slate-50 shadow-2xs transition">
-                <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
-                </svg>
-                <span>Kembali ke Daftar Jurnal</span>
-            </a>
         </div>
     </div>
 
@@ -126,7 +101,7 @@
                         Aktif Magang
                     </span>
                     <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700 border border-slate-200/60">
-                        {{ $rombelAktifNama ?? 'XII RPL 2' }}
+                        {{ $rombelAktifNama ?? 'Rombel Aktif' }}
                     </span>
                 </div>
                 <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 leading-relaxed">
@@ -152,52 +127,79 @@
         </div>
     </div>
 
-    <!-- Date Selection & Jump Bar -->
+    <!-- Date Stepper Bar -->
     @if(count($datesList) > 0)
-    <div class="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <!-- Jump to Date Dropdown -->
-        <div class="flex items-center gap-3">
-            <label for="date-jump" class="text-xs font-bold text-slate-600 whitespace-nowrap">
-                Lompat ke tanggal:
-            </label>
-            <div class="relative">
+    @php
+        $totalDates = count($datesList);
+        $activeIdx = collect($datesList)->search(fn ($d) => $d['tanggal'] === $selectedDate);
+        if ($activeIdx === false) {
+            $activeIdx = 0;
+        }
+        // $datesList ordered newest-first: index+1 is older (prev), index-1 is newer (next)
+        $olderDate = $datesList[$activeIdx + 1] ?? null;
+        $newerDate = $datesList[$activeIdx - 1] ?? null;
+        $positionNumber = $totalDates - $activeIdx;
+    @endphp
+    <div class="bg-white border border-slate-200/80 rounded-2xl p-3 sm:p-4 shadow-2xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="flex items-center gap-2 min-w-0 flex-1">
+            @if($olderDate)
+                <a href="{{ route('wali-kelas.jurnal.index', ['siswa_id' => $selectedSiswa->id, 'tanggal' => $olderDate['tanggal']]) }}"
+                   title="Jurnal sebelumnya ({{ \Carbon\Carbon::parse($olderDate['tanggal'])->locale('id')->translatedFormat('d M Y') }})"
+                   aria-label="Jurnal sebelumnya"
+                   class="h-10 w-10 shrink-0 inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                    </svg>
+                </a>
+            @else
+                <button type="button" disabled
+                        aria-label="Tidak ada jurnal sebelumnya"
+                        class="h-10 w-10 shrink-0 inline-flex items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-300 cursor-not-allowed">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                    </svg>
+                </button>
+            @endif
+
+            <div class="min-w-0 flex-1 sm:max-w-md">
                 <select id="date-jump"
+                        data-searchable
                         onchange="location.href = this.value"
-                        class="appearance-none pl-3.5 pr-8 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0f2942]/20 cursor-pointer">
+                        aria-label="Pilih tanggal jurnal"
+                        class="w-full h-10 px-3.5 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition cursor-pointer">
                     @foreach($datesList as $d)
-                    <option value="{{ route('wali-kelas.jurnal.index', ['siswa_id' => $selectedSiswa->id, 'tanggal' => $d['tanggal']]) }}"
-                            {{ $selectedDate === $d['tanggal'] ? 'selected' : '' }}>
-                        {{ \Carbon\Carbon::parse($d['tanggal'])->translatedFormat('l, d M Y') }} ({{ $d['sub'] }}) {{ $d['is_today'] ? '— Terbaru' : '' }}
-                    </option>
+                        <option value="{{ route('wali-kelas.jurnal.index', ['siswa_id' => $selectedSiswa->id, 'tanggal' => $d['tanggal']]) }}"
+                                {{ $selectedDate === $d['tanggal'] ? 'selected' : '' }}>
+                            {{ \Carbon\Carbon::parse($d['tanggal'])->locale('id')->translatedFormat('l, d M Y') }} ({{ $d['sub'] }})
+                        </option>
                     @endforeach
                 </select>
-                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2.5 text-slate-400">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-                    </svg>
-                </div>
             </div>
+
+            @if($newerDate)
+                <a href="{{ route('wali-kelas.jurnal.index', ['siswa_id' => $selectedSiswa->id, 'tanggal' => $newerDate['tanggal']]) }}"
+                   title="Jurnal berikutnya ({{ \Carbon\Carbon::parse($newerDate['tanggal'])->locale('id')->translatedFormat('d M Y') }})"
+                   aria-label="Jurnal berikutnya"
+                   class="h-10 w-10 shrink-0 inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                    </svg>
+                </a>
+            @else
+                <button type="button" disabled
+                        aria-label="Tidak ada jurnal berikutnya"
+                        class="h-10 w-10 shrink-0 inline-flex items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-300 cursor-not-allowed">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                    </svg>
+                </button>
+            @endif
         </div>
 
-        <!-- Horizontal Date Pills (Real DB Dates) -->
-        <div class="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0 scrollbar-none">
-            @foreach($datesList as $d)
-                @php $isActive = ($selectedDate === $d['tanggal']); @endphp
-                <a href="{{ route('wali-kelas.jurnal.index', ['siswa_id' => $selectedSiswa->id, 'tanggal' => $d['tanggal']]) }}"
-                   class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition shrink-0 {{ $isActive ? 'bg-[#0f2942] text-white shadow-xs font-bold' : 'bg-slate-50 border border-slate-200/80 text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}">
-                    @if($isActive)
-                        <svg class="w-3.5 h-3.5 text-sky-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                        </svg>
-                        <span>{{ $d['label'] }}{{ $d['is_today'] ? ' (Terbaru)' : '' }}</span>
-                        <span class="px-1.5 py-0.5 rounded-md bg-white/20 text-[10px] text-white font-mono">{{ $d['sub'] }}</span>
-                    @else
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
-                        <span>{{ $d['label'] }}</span>
-                        <span class="text-[10px] text-slate-400 font-mono">{{ $d['sub'] }}</span>
-                    @endif
-                </a>
-            @endforeach
+        <div class="flex items-center justify-between sm:justify-end gap-2.5 shrink-0">
+            <span class="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-700">
+                <span>{{ $positionNumber }} / {{ $totalDates }} entri</span>
+            </span>
         </div>
     </div>
     @else
@@ -379,8 +381,10 @@
                 <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-2xs space-y-4">
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                         <div class="flex items-center gap-2">
-                            <div class="w-7 h-7 rounded-lg bg-[#0f2942]/10 text-[#0f2942] flex items-center justify-center font-bold">
-                                💬
+                            <div class="w-7 h-7 rounded-lg bg-[#0f2942]/10 text-[#0f2942] flex items-center justify-center">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
+                                </svg>
                             </div>
                             <h3 class="text-sm font-extrabold text-slate-900">
                                 Catatan Pembinaan untuk Siswa

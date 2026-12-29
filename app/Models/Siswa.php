@@ -29,6 +29,7 @@ class Siswa extends Model
         'foto_url',
         'status_akun',
         'status_pkl',
+        'catatan_supervisi',
     ];
 
     public function getRouteKeyName(): string
